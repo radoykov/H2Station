@@ -1,4 +1,9 @@
+# Clion
+*.xml
+*.iml
+
 # Prerequisites
+
 *.d
 
 # Compiled Object files
