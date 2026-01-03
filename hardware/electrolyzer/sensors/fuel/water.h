@@ -1,5 +1,9 @@
 #ifndef WATER_H
 #define WATER_H
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 //water tank functionality
 
 #define MIN_LEVEL 2
@@ -8,10 +12,6 @@
 #define MAX_TEMPERATURE 99
 #define MAX_CONDUCTIVITY 800
 #define OPTIMAL_CONDUCTIVITY 5
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 float read_current_level();
 float read_temperature_sensor();
