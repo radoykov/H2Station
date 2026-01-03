@@ -2,9 +2,7 @@
 *.xml
 *.iml
 
-*.exe
 # Prerequisites
-
 *.d
 
 # Compiled Object files
@@ -45,3 +43,6 @@
 
 # debug information files
 *.dwo
+
+#custom
+/build
