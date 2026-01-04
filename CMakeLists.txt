@@ -1,19 +1,47 @@
-cmake_minimum_required(VERSION 4.2.1)
-project(H2StationCoreProject)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-#set(CMAKE_C_STANDARD 11)
-#set(CMAKE_CXX_STANDARD 17)
+cmake_minimum_required(VERSION 3.25)
+project(H2StationCoreProject LANGUAGES C CXX)
 
-add_executable(MyProgram)
-
-target_sources(MyProgram
-        PRIVATE
-        engine/main.cpp
-        hardware/electrolyzer/hal/hal.c
+add_library(Sensors
         hardware/electrolyzer/sensors/fuel/water.c
 )
 
+target_include_directories(Sensors
+        PRIVATE
+        hardware/electrolyzer/sensors/fuel
+)
 
-#to strat the program
-#g++ engine/main.cpp hardware/electrolyzer/sensors/fuel/water.c hardware/electrolyzer/hal/hal.c -o H2StationCore.exe
-#./H2StationCore.exe
+add_library(HAL
+        hardware/electrolyzer/hal/hal.c
+)
+
+target_include_directories(HAL
+        PUBLIC
+        hardware/electrolyzer/hal
+        PRIVATE
+        hardware/electrolyzer/sensors/fuel
+)
+
+# HAL uses Sensors internally only
+target_link_libraries(HAL PRIVATE Sensors)
+
+add_executable(MyProgram engine/main.cpp)
+
+target_link_libraries(MyProgram PRIVATE HAL)
+
+# Language standards
+set_target_properties(MyProgram PROPERTIES
+        CXX_STANDARD 17
+        CXX_STANDARD_REQUIRED YES
+)
+
+set_target_properties(HAL PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED YES
+)
+
+set_target_properties(Sensors PROPERTIES
+        C_STANDARD 11
+        C_STANDARD_REQUIRED YES
+)
