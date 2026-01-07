@@ -1,10 +1,14 @@
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+cmake_minimum_required(VERSION 4.1)
+project(H2Station)
 
-cmake_minimum_required(VERSION 3.25)
-project(H2StationCoreProject LANGUAGES C CXX)
+set(CMAKE_CXX_STANDARD 20)
 
 add_library(Sensors
         hardware/electrolyzer/sensors/fuel/water.c
+        hardware/electrolyzer/sensors/cooling/cooling.c
+        hardware/electrolyzer/sensors/core/cell.c
+        hardware/electrolyzer/sensors/outputGas/h2.c
+        hardware/electrolyzer/sensors/power/powerSupply.c
 )
 
 target_include_directories(Sensors
@@ -26,12 +30,12 @@ target_include_directories(HAL
 # HAL uses Sensors internally only
 target_link_libraries(HAL PRIVATE Sensors)
 
-add_executable(MyProgram engine/main.cpp)
+add_executable(H2Station engine/main.cpp)
 
-target_link_libraries(MyProgram PRIVATE HAL)
+target_link_libraries(H2Station PRIVATE HAL)
 
 # Language standards
-set_target_properties(MyProgram PROPERTIES
+set_target_properties(H2Station PROPERTIES
         CXX_STANDARD 17
         CXX_STANDARD_REQUIRED YES
 )
