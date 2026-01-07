@@ -1,23 +1,36 @@
-# H2StationCore
+# H2 Station
 
-Software system for control and simulation of a hydrogen production station.
+## Software managing multiple decentralized hydrogen stations.
 
-##       
+This code implements intelligent system that produces hydrogen using the greenest possible energy sources.
+The stations can significantly reduce CO₂ emissions, especially for heavy-duty vehicles.
+Some of main advantages are modularity, scalability and multi-controllability.
+Due to absence of real stations the program will be able to create virtual ones based on assigned properties.
+This will give us status of the machines as well as full data needed to be analyzed.
 
-HAL - hardware abstraction layer
+## Deep dive into code
 
-## Code
+Station uses electrolysis to produce green fuel, which is divided into multiple PEM(Proton Exchange Membrane)
+cells. We use PEM because it is the most efficient and deployable green hydrogen technology available today.
+Station operates using pure water and the national power grid, deciding when to work to utilize renewable
+energy as much as possible. Also, can run on direct multiple renewable energy sources - solar, wind, water.
 
-Software managing H2 station as well as grid of multiple separate stations.
-Each station can use multimple sources → solar panels, wind turbines, water turbines ... green sources,
-this for electrolysis machine station can be with bio panel or something else. Hybrid grid.
+***Two modules so far.***
 
-# To start the program :
+### Engine
 
-#### cmake -B build -G "MinGW Makefiles"
+This is the most important and complicated net in the app.
+It has to control the hardware - using properties of the machine and current energy sources. Inspecting for breakdown
+and if noticed any, immediately stop production or stop the specific part. Report the errors, state, data to upper layer
+that is going to show it to the person it concerns (microservices).
 
-#### cmake --build build
+### Hardware
 
-#### cd build
+Recreating real low-level functions. They give data as it shall be in real live. Demonstrating the system behavior in
+critical situation we added corrupted data passed to engine.
 
-#### .\MyProgram.exe
+Additional AI tools for foreshadowing will be added ...
+
+###### To start the program :
+
+`./build.ps1`
