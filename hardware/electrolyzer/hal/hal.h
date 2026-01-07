@@ -1,8 +1,9 @@
 #ifndef HAL_H
 #define HAL_H
-
+//hardware abstraction layer
 #ifdef __cplusplus
 extern "C" {
+
 #endif
 
 //==========FUEL==========//

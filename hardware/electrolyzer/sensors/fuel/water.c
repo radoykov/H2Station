@@ -6,13 +6,13 @@ float read_current_level() {
 
 //simple linear increasing in temperature
 float read_temperature_sensor() {
-	static int t = 50;
-	t++;
+    static float t = 50;
+    t += 0.1f;
     return t;
 }
-float get_current_flow_per_hour() {
-    return 2.2;
-}
+
+float get_current_flow_per_hour() { return 2.2f; }
+
 float read_conductivity_sensor() {
     return 3;
 }
