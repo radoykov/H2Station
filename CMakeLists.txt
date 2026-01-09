@@ -4,27 +4,27 @@ project(H2Station)
 set(CMAKE_CXX_STANDARD 20)
 
 add_library(Sensors
-        hardware/electrolyzer/sensors/fuel/water.c
-        hardware/electrolyzer/sensors/cooling/cooling.c
-        hardware/electrolyzer/sensors/core/cell.c
-        hardware/electrolyzer/sensors/outputGas/h2.c
-        hardware/electrolyzer/sensors/power/powerSupply.c
+        hardware/sensors/fuel/water.c
+        hardware/sensors/cooling/cooling.c
+        hardware/sensors/core/cell.c
+        hardware/sensors/outputGas/h2.c
+        hardware/sensors/power/powerSupply.c
 )
 
 target_include_directories(Sensors
         PRIVATE
-        hardware/electrolyzer/sensors/fuel
+        hardware/sensors/fuel
 )
 
 add_library(HAL
-        hardware/electrolyzer/hal/hal.c
+        hardware/hal/hal.c
 )
 
 target_include_directories(HAL
         PUBLIC
-        hardware/electrolyzer/hal
+        hardware/hal
         PRIVATE
-        hardware/electrolyzer/sensors/fuel
+        hardware/sensors/fuel
 )
 
 # HAL uses Sensors internally only
