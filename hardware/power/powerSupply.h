@@ -1,19 +1,21 @@
-#ifndef POWERSUPPLY_H
-#define POWERSUPPLY_H
+#pragma once
 //power supply for machine
 
-#define MAX_AC_CURRENT 30
-#define MAX_AC_VOLTAGE 100
-#define MAX_DC_CURRENT 30
-#define MAX_DC_VOLTAGE 100
-#define WORKING_FREQUENCY 10000 //Hz
+namespace power {
+    class PowerSupply {
+    private:
+        float AC;
+        float DC;
 
-float read_current_ac_supply();
+    public:
+        PowerSupply();
 
-float read_voltage_ac_supply();
+        ~PowerSupply();
 
-float read_current_dc_supply();
+        void simulate();
 
-float reaf_voltage_dc_supply();
+        float getACCurrent() const;
 
-#endif //POWERSUPPLY_H
+        float getDCCurrent() const;
+    };
+}

@@ -1,14 +1,19 @@
-#ifndef H2_H
-#define H2_H
+#pragma once
 // H2 tank logic
 // O2 will be released during production
-#define MAX_PRESSURE 350 //trucks
-#define MAX_LEAKING_PRESSURE 0.001 //for leaking
 
-int read_pressure();
+namespace outputGases {
+    class H2 {
+    private:
+        int pressure;
 
-float read_purity_sensor();
+    public:
+        H2();
 
-float read_current_flow();
+        ~H2();
 
-#endif //H2_H
+        void simulate();
+
+        int getPressure() const;
+    };
+} // output
