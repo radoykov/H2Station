@@ -1,51 +1,21 @@
 cmake_minimum_required(VERSION 4.1)
-project(H2Station)
+project(ARH2)
 
 set(CMAKE_CXX_STANDARD 20)
-
-add_library(Sensors
-        hardware/sensors/fuel/water.c
-        hardware/sensors/cooling/cooling.c
-        hardware/sensors/core/cell.c
-        hardware/sensors/outputGas/h2.c
-        hardware/sensors/power/powerSupply.c
+#Creating Hardware as a library
+file(GLOB_RECURSE HARDWARE_SOURCES
+        hardware/fuel/*.cpp
+        hardware/fuel/*.h
 )
+add_library(Hardware ${HARDWARE_SOURCES})
 
-target_include_directories(Sensors
-        PRIVATE
-        hardware/sensors/fuel
+#Shorter include
+target_include_directories(Hardware PUBLIC
+        hardware
 )
-
-add_library(HAL
-        hardware/hal/hal.c
+#Main program
+add_executable(ARH2
+        engine/main.cpp
 )
-
-target_include_directories(HAL
-        PUBLIC
-        hardware/hal
-        PRIVATE
-        hardware/sensors/fuel
-)
-
-# HAL uses Sensors internally only
-target_link_libraries(HAL PRIVATE Sensors)
-
-add_executable(H2Station engine/main.cpp)
-
-target_link_libraries(H2Station PRIVATE HAL)
-
-# Language standards
-set_target_properties(H2Station PROPERTIES
-        CXX_STANDARD 17
-        CXX_STANDARD_REQUIRED YES
-)
-
-set_target_properties(HAL PROPERTIES
-        C_STANDARD 11
-        C_STANDARD_REQUIRED YES
-)
-
-set_target_properties(Sensors PROPERTIES
-        C_STANDARD 11
-        C_STANDARD_REQUIRED YES
-)
+#Dependencies
+target_link_libraries(ARH2 PRIVATE Hardware)
