@@ -8,5 +8,6 @@ namespace cooler {
         ~CoreCooler();
         void simulate();
         bool getState()const;
+        void setState(const bool);
     };
 }
