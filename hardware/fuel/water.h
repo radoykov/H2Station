@@ -1,16 +1,25 @@
 #pragma once
+#include "../hal/ifuel.h"
 
 namespace fuel {
-    class Water {
+    class Water : public IFuelTank {
     private:
         float temperature;
         float level;
+        float flow;
 
     public:
         Water();
-        ~Water();
-        void simulate();
-        float getLevel() const;
-        float getTemperature() const;
+
+        float getLevel() const override;
+
+        float getTemperature() const override;
+
+        float getFlow() const override;
+
+        /**
+        * @brief Calculates the current flow (Liters per second).
+        */
+        void calculateFlow();
     };
 }
