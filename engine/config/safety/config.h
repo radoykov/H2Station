@@ -20,9 +20,9 @@ constexpr int max_pressure = 350;
 constexpr float max_leaking_pressure = 0.001f;
 
 //PEM cells are using only DC
-constexpr float max_operating_temperature = 80; //degrees
 constexpr float min_operating_temperature = 50;
-constexpr float min_current = 2; //A
+constexpr float max_operating_temperature = 80; //degrees
+constexpr float min_current = 1; //A
 constexpr float max_current = 3;
-constexpr float min_voltage = 1.23;//V
-constexpr float max_voltage = 1.5;
+constexpr float min_voltage = 1.8;//V
+constexpr float max_voltage = 2.2;
