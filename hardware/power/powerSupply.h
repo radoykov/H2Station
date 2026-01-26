@@ -1,7 +1,6 @@
 #pragma once
 //power supply for machine
-
-namespace power {
+namespace hardware {
     class PowerSupply {
     private:
         float AC;
@@ -11,8 +10,6 @@ namespace power {
         PowerSupply();
 
         ~PowerSupply();
-
-        void simulate();
 
         float getACCurrent() const;
 

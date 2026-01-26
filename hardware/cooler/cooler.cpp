@@ -1,17 +1,15 @@
 #include "cooler.h"
 
-using namespace cooler;
-
-CoreCooler::CoreCooler() : state(false) {
+hardware::CoreCooler::CoreCooler() : state(false) {
 }
 
-CoreCooler::~CoreCooler() {
+hardware::CoreCooler::~CoreCooler() {
 }
 
-bool CoreCooler::getState() const {
+bool hardware::CoreCooler::getState() const {
     return this->state;
 }
 
-void CoreCooler::setState(const bool state) {
+void hardware::CoreCooler::setState(const bool state) {
     this->state = state;
 }

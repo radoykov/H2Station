@@ -2,7 +2,7 @@
 // H2 tank logic
 // O2 will be released during production
 
-namespace outputGases {
+namespace hardware {
     class H2 {
     private:
         int pressure;
@@ -12,8 +12,7 @@ namespace outputGases {
 
         ~H2();
 
-        void simulate();
 
         int getPressure() const;
     };
-} // output
+}

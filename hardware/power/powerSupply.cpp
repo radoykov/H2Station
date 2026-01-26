@@ -1,17 +1,15 @@
 #include "powerSupply.h"
 
-using namespace power;
-
-PowerSupply::PowerSupply() : AC(0), DC(0) {
+hardware::PowerSupply::PowerSupply() : AC(0), DC(0) {
 }
 
-PowerSupply::~PowerSupply() {
+hardware::PowerSupply::~PowerSupply() {
 }
 
-float PowerSupply::getACCurrent() const {
+float hardware::PowerSupply::getACCurrent() const {
     return this->AC;
 }
 
-float PowerSupply::getDCCurrent() const {
+float hardware::PowerSupply::getDCCurrent() const {
     return this->DC;
 }

@@ -1,8 +1,8 @@
 #pragma once
 #include "../hal/ifuel.h"
 
-namespace fuel {
-    class Water : public IFuelTank {
+namespace hardware {
+    class Water : public interface::IFuelTank {
     private:
         float temperature;
         float level;
