@@ -1,0 +1,14 @@
+{
+  "stacks": [
+    {
+      "name": "stack 1",
+      "cellCount": 3,
+      "cellActiveArea": 300
+    },
+    {
+      "name": "experimental stack",
+      "cellCount": 1,
+      "cellActiveArea": 500
+    }
+  ]
+}
