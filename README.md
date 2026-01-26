@@ -1,4 +1,4 @@
-# H2 Station
+# ARH2
 
 ## Software managing multiple decentralized hydrogen stations.
 
@@ -24,6 +24,15 @@ It has to control the hardware - using properties of the machine and current ene
 and if noticed any, immediately stop production or stop the specific part. Report the errors, state, data to upper layer
 that is going to show it to the person it concerns (microservices).
 
+#### Engine Modules
+1. Core, control logic, security management  → control and guaranteed that machine works properly
+2. Maintenance → here authorized users must request and receive permission(from core) before performing any maintenance on the machine
+
+There are 2 types of human interfere :
+1) request/permission → engine knows what have been changed 
+2) unpredicted(ONLY IN VIRTUAL MACHINE) → water/cooling liquid adding, 
+3) on other threat we can access directly hal (ONLY FOR SIMULATION) to trigger problems and anticipate engine to respond
+
 ### Hardware
 
 Recreating real low-level functions. They give data as it shall be in real live. Demonstrating the system behavior in
@@ -31,6 +40,4 @@ critical situation we added corrupted data passed to engine.
 
 Additional AI tools for foreshadowing will be added ...
 
-###### To start the program :
-
-`./build.ps1`
+## The machine will use firstly only grid power and then can use net metering(use some green resources somewhere else)
