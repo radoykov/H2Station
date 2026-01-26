@@ -16,9 +16,10 @@ add_library(Hardware
         hardware/power/powerSupply.h
         engine/config/safety/config.h
 
-        hal/icore.h
-#        hardware/main/main.cpp
-#        hardware/main/main.h
+        hardware/core/stack.cpp
+        hardware/core/stack.h
+        #        hardware/main/main.cpp
+        #        hardware/main/main.h
 )
 
 #Shorter include
@@ -28,8 +29,15 @@ target_include_directories(Hardware PUBLIC
 #Main program
 add_executable(ARH2
         engine/main.cpp
-#        engine/plugins/core/cell.cpp
-#        engine/plugins/core/cell.h
+        engine/startup/setup.cpp
+        engine/startup/setup.h
+        #        engine/plugins/core/cell.cpp
+        #        engine/plugins/core/cell.h
 )
 #Dependencies
 target_link_libraries(ARH2 PRIVATE Hardware)
+
+#Config path
+target_compile_definitions(ARH2 PRIVATE
+        CONFIG_PATH_CORE="${CMAKE_SOURCE_DIR}/engine/config/core.json"
+)
