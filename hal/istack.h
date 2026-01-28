@@ -9,20 +9,29 @@ namespace interface {
         virtual ~ICellStack() = default;
 
         /**
-         * @brief Provides temperature of the stack.
-         */
+        * @brief Provides temperature
+        */
         virtual float getTemperature() const = 0;
 
         /**
-       * @brief Gives overall current.
-       */
+        * @brief Gives overall current
+        */
         virtual float getCurrent() const = 0;
 
+        /**
+        * @brief Set current dencity
+        */
         virtual void setCurrent(float currentDencity) = 0;
 
         /**
-       * @brief Returns voltage measured on the stack.
-       */
+        * @brief Returns voltage measured
+        */
         virtual float getVoltage() const = 0;
+
+        /**
+        * @brief Updates temperature value
+        * @param sec Period of working with these parameters
+        */
+        virtual void updateTemperature(float sec) = 0;
     };
 }
