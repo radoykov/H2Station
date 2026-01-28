@@ -1,14 +1,13 @@
 #pragma once
-#include "../../hal/icell.h"
 
 namespace hardware {
-    class Cell : public interface::ICell {
+    class Cell {
     private:
         float voltage; // V
     public:
         Cell();
 
-        float getVoltage() const override;
+        float getVoltage() const;
 
         /**
         * @brief Calculates the current voltage supply of the cell.
