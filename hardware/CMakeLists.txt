@@ -1,0 +1,26 @@
+#Hardware library
+add_library(HardwareLib
+        cooler/cooler.cpp
+        cooler/cooler.h
+        core/cell.cpp
+        core/cell.h
+        core/stack.cpp
+        core/stack.h
+        fuel/water.cpp
+        fuel/water.h
+        outputGas/h2.cpp
+        outputGas/h2.h
+        power/powerSupply.cpp
+        power/powerSupply.h
+)
+target_include_directories(HardwareLib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
+#HardwareLib depend on HAL
+target_link_libraries(HardwareLib PUBLIC HAL)
+
+# Standalone hardware executable
+add_executable(Symulation
+        main/main.cpp
+)
+
+target_link_libraries(Symulation PRIVATE HardwareLib)
