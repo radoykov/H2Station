@@ -1,28 +1,26 @@
 #pragma once
-#include <string>
+#include <memory>
 #include <vector>
 #include "./cell.h"
-#include "../../hal/istack.h"
+#include "istack.h"
+#include "../config/stack/structure.h"
 
 namespace hardware {
     class CellStack : public interface::ICellStack {
     private:
-        std::string name;
         std::vector<Cell> cells;
         float temperature; // deg.C
         float cellCurrentDensity; // A/cm2
-        float cellActiveArea; // cm2 only per stack
+        //config
+        std::unique_ptr<CellStackStructure> config;
+
     public:
         CellStack();
 
         /**
-        * @param name The name/id of the class
-        * @param cellActiveArea Active area of cell
-        * @param cellsCount Count of cells in the stack
-        *
-        * @return void
+        * @param structure Configuration needed
         */
-        CellStack(const std::string &name, float cellActiveArea, int cellsCount);
+        explicit CellStack(std::unique_ptr<CellStackStructure> structure);
 
         float getTemperature() const override;
 
@@ -31,5 +29,7 @@ namespace hardware {
         float getCurrent() const override;
 
         void setCurrent(float currentDencity) override;
+
+        void updateTemperature(float sec) override;
     };
 }

@@ -1,0 +1,30 @@
+{
+  "stacks": [
+    {
+      "name": "stack 1",
+      "cellCount": 3,
+      "cellActiveArea": 300,
+
+      "float cellVoltage": 1.85,
+      "float thermoneutralVoltage": 1.48,
+      "float thermalCapacitance": 5000.0,
+      "float thermalResistance": 0.15,
+      "float coolantTemperature": 25.0,
+      "float min_operating_temperature": 50,
+      "float max_operating_temperature": 80
+    },
+    {
+      "name": "experimental stack",
+      "cellCount": 1,
+      "cellActiveArea": 500,
+
+      "float cellVoltage": 1.90,
+      "float thermoneutralVoltage": 1.48,
+      "float thermalCapacitance": 5000.0,
+      "float thermalResistance": 0.20,
+      "float coolantTemperature": 25.0,
+      "float min_operating_temperature": 50,
+      "float max_operating_temperature": 80
+    }
+  ]
+}
