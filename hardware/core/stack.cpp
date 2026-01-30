@@ -4,12 +4,12 @@ hardware::CellStack::CellStack()
     : cells(std::vector<Cell>()), temperature(0), cellCurrentDensity(0), config(nullptr) {
 }
 
-hardware::CellStack::CellStack(std::unique_ptr<CellStackStructure> structure)
+hardware::CellStack::CellStack(std::unique_ptr<hardwareConfig::CellStackStructure> structure)
     : cells(std::vector<Cell>()), temperature(structure->min_operating_temperature), cellCurrentDensity(0),
       config(std::move(structure)) {
-    this->cells.reserve(structure->cellCount);
+    this->cells.reserve(config->cellCount);
 
-    for (int i = 0; i < structure->cellCount; i++) {
+    for (int i = 0; i < config->cellCount; i++) {
         cells.push_back(Cell());
     }
 }

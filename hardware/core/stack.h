@@ -3,7 +3,7 @@
 #include <vector>
 #include "./cell.h"
 #include "istack.h"
-#include "../config/stack/structure.h"
+#include "./config/stack/structure.h"
 
 namespace hardware {
     class CellStack : public interface::ICellStack {
@@ -12,15 +12,14 @@ namespace hardware {
         float temperature; // deg.C
         float cellCurrentDensity; // A/cm2
         //config
-        std::unique_ptr<CellStackStructure> config;
-
+        std::unique_ptr<hardwareConfig::CellStackStructure> config;
     public:
         CellStack();
 
         /**
         * @param structure Configuration needed
         */
-        explicit CellStack(std::unique_ptr<CellStackStructure> structure);
+        explicit CellStack(std::unique_ptr<hardwareConfig::CellStackStructure> structure);
 
         float getTemperature() const override;
 
