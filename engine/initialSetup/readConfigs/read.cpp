@@ -3,18 +3,19 @@
 #include <iostream>
 #include <memory>
 #include <vector>
+#include "exceptions/crucial.h"
 
 std::vector<Composed> read() {
     //Open the file Core
     std::ifstream CoreFile(PATH_CONFIG_STACK);
     if (!CoreFile.is_open()) {
-        throw std::runtime_error("Could not open stack.json");
+        throw exceptions::Crucial("Could not open stack.json");
     }
     nlohmann::json coreJFile;
     try {
         CoreFile >> coreJFile;
     } catch (std::exception &e) {
-        std::cerr << e.what() << std::endl;
+        throw exceptions::Crucial(e.what());
     }
     //Close the file
     CoreFile.close();
