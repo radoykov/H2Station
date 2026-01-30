@@ -41,3 +41,9 @@ critical situation we added corrupted data passed to engine.
 Additional AI tools for foreshadowing will be added ...
 
 ## The machine will use firstly only grid power and then can use net metering(use some green resources somewhere else)
+
+In the real machine, instead of symulation in hardware will be Modbus communication.
+And when initializing objects will pass configuration (ip, modbus ips ...) in our case we pass hardware elements data.
+
+![img.png](img.png)
+### If something bug we will see it in the data, and won't block the whole thread.

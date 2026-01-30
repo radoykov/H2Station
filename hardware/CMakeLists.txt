@@ -18,6 +18,12 @@ target_include_directories(HardwareLib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 #HardwareLib depend on HAL
 target_link_libraries(HardwareLib PUBLIC HAL)
 
+add_library(HarwareConfig
+        config/stack/structure.h
+)
+target_include_directories(HarwareConfig PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(HarwareConfig PUBLIC HAL EngineLib)
+
 # Standalone hardware executable
 add_executable(Symulation
         main/main.cpp
