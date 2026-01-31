@@ -7,7 +7,6 @@
       "hardware": {
         "cellCount": 3,
         "cellActiveArea": 300,
-        "cellVoltage": 1.85,
         "thermoneutralVoltage": 1.48,
         "thermalCapacitance": 5000.0,
         "thermalResistance": 0.15,
@@ -18,18 +17,35 @@
     },
     {
       "software": {
-        "name": "stack 1"
+        "name": "stack 2"
       },
       "hardware": {
         "cellCount": 1,
         "cellActiveArea": 500,
-        "cellVoltage": 1.90,
         "thermoneutralVoltage": 1.48,
         "thermalCapacitance": 5000.0,
         "thermalResistance": 0.20,
         "coolantTemperature": 25.0,
         "min_operating_temperature": 50,
         "max_operating_temperature": 80
+      }
+    }
+  ],
+  "waterTanks": [
+    {
+      "software": {
+        "name": "tank 1"
+      },
+      "hardware": {
+        "cellActiveArea": 300
+      }
+    },
+    {
+      "software": {
+        "name": "tank 2"
+      },
+      "hardware": {
+        "cellActiveArea": 500
       }
     }
   ]

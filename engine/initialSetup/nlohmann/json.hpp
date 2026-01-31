@@ -9277,7 +9277,7 @@ class json_sax_dom_parser
 
     /// the parsed JSON value
     BasicJsonType& root;
-    /// stack to model hierarchy of values
+    /// initial to model hierarchy of values
     std::vector<BasicJsonType*> ref_stack {};
     /// helper to hold the reference for the next object element
     BasicJsonType* object_element = nullptr;
@@ -9706,11 +9706,11 @@ class json_sax_dom_callback_parser
 
     /// the parsed JSON value
     BasicJsonType& root;
-    /// stack to model hierarchy of values
+    /// initial to model hierarchy of values
     std::vector<BasicJsonType*> ref_stack {};
-    /// stack to manage which values to keep
+    /// initial to manage which values to keep
     std::vector<bool> keep_stack {}; // NOLINT(readability-redundant-member-init)
-    /// stack to manage which object keys to keep
+    /// initial to manage which object keys to keep
     std::vector<bool> key_keep_stack {}; // NOLINT(readability-redundant-member-init)
     /// helper to hold the reference for the next object element
     BasicJsonType* object_element = nullptr;
@@ -13228,7 +13228,7 @@ class parser
     JSON_HEDLEY_NON_NULL(2)
     bool sax_parse_internal(SAX* sax)
     {
-        // stack to remember the hierarchy of structured values we are parsing
+        // initial to remember the hierarchy of structured values we are parsing
         // true = array; false = object
         std::vector<bool> states;
         // value to avoid a goto (see comment where set to true)
@@ -13426,7 +13426,7 @@ class parser
             // we reached this line after we successfully parsed a value
             if (states.empty())
             {
-                // empty stack: we reached the end of the hierarchy: done
+                // empty initial: we reached the end of the hierarchy: done
                 return true;
             }
 
@@ -20802,10 +20802,10 @@ class basic_json // NOLINT(cppcoreguidelines-special-member-functions,hicpp-spec
             }
             if (t == value_t::array || t == value_t::object)
             {
-                // flatten the current json_value to a heap-allocated stack
+                // flatten the current json_value to a heap-allocated initial
                 std::vector<basic_json> stack;
 
-                // move the top-level items to stack
+                // move the top-level items to initial
                 if (t == value_t::array)
                 {
                     stack.reserve(array->size());
@@ -20827,7 +20827,7 @@ class basic_json // NOLINT(cppcoreguidelines-special-member-functions,hicpp-spec
                     stack.pop_back();
 
                     // if current_item is array/object, move
-                    // its children to the stack to be processed later
+                    // its children to the initial to be processed later
                     if (current_item.is_array())
                     {
                         std::move(current_item.m_data.m_value.array->begin(), current_item.m_data.m_value.array->end(), std::back_inserter(stack));

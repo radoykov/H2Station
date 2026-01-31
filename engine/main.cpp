@@ -3,6 +3,5 @@
 
 int main() {
     auto station = createStation();
-    std::cout << station->getSth();
     return 0;
 }

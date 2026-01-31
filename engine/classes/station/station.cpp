@@ -1,12 +1,12 @@
 #include "station.h"
 
-software::Station::Station() : stacks{} {
+software::Station::Station() : machineState(1) {
 }
 
-software::Station::Station(std::vector<std::unique_ptr<software::Stack> > arr)
-    : stacks(std::move(arr)) {
+void software::Station::setStackVector(std::vector<std::unique_ptr<Stack> > arr) {
+    stacks = std::move(arr);
 }
 
-int software::Station::getSth() {
-    return stacks.size();
+void software::Station::setTankVector(std::vector<std::unique_ptr<Tank> > arr) {
+    tanks = std::move(arr);
 }

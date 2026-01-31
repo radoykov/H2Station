@@ -4,7 +4,7 @@
 //in reality have to be ip, ip in modebus,
 //but now I use it for data needed from simulation
 namespace softwareConfig {
-    typedef struct {
+    struct StackStruct {
         std::string name;
-    } StackStructure;
+    };
 }
