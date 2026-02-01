@@ -1,13 +1,14 @@
 #Engine
 add_library(EngineLib
-        initialSetup/readConfigs/read.cpp
         initialSetup/readConfigs/read.h
         classes/stack/stack.cpp
         classes/stack/stack.h
-        classes/fuel/Tank.cpp
-        classes/fuel/Tank.h
+        classes/water/Tank.cpp
+        classes/water/Tank.h
         classes/station/station.cpp
         classes/station/station.h
+        exceptions/crucial.cpp
+        exceptions/crucial.h
 )
 
 target_include_directories(EngineLib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
@@ -22,8 +23,7 @@ add_executable(EngineApp
 #Dependens on both
 target_link_libraries(EngineApp PRIVATE EngineLib HardwareLib)
 
-
 #Config path
-target_compile_definitions(EngineLib PRIVATE
-        PATH_CONFIG_STACK="${CMAKE_SOURCE_DIR}/engine/config/stack/stack.json"
+target_compile_definitions(EngineApp PRIVATE
+        PATH_CONFIG="${CMAKE_SOURCE_DIR}/engine/config/initial/station.json"
 )

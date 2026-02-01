@@ -3,10 +3,10 @@
 #include <vector>
 #include "./cell.h"
 #include "istack.h"
-#include "./config/stack/structure.h"
+#include "./config/stack.h"
 
 namespace hardware {
-    class CellStack : public interface::ICellStack {
+    class CellStack : public interface::ICellStack{
     private:
         std::vector<Cell> cells;
         float temperature; // deg.C
@@ -30,5 +30,6 @@ namespace hardware {
         void setCurrent(float currentDencity) override;
 
         void updateTemperature(float sec) override;
+
     };
 }

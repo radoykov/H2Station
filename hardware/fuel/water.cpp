@@ -1,6 +1,11 @@
 #include "water.h"
 
-hardware::Water::Water() : temperature(25.0f), level(10.0f), flow(0.0f) {
+hardware::Water::Water() : flow(0.0f), temperature(25.0f), level(0.0f) {
+}
+
+hardware::Water::Water(std::unique_ptr<hardwareConfig::WaterStructure> structure)
+    : Water() {
+    config = std::move(structure);
 }
 
 float hardware::Water::getLevel() const {
@@ -15,10 +20,9 @@ float hardware::Water::getFlow() const {
     return this->flow;
 }
 
-void hardware::Water::calculateFlow() {
+void hardware::Water::calculateFlow(float cellCurrentDensity) {
     int F = 96485; // C/mol,
-    double molarVolume = 24.45;
+    float molarVolume = 24.45;
     //from spec. FILE
-    flow = (2 * 200 / (2 * F)) * molarVolume;
-    //(cellCurrentDensity * cellActiveArea / (2 * F)) * molarVolume; // Liters/s
+    flow = (cellCurrentDensity * config->cellActiveArea / (2 * F)) * molarVolume; // Liters/s
 }

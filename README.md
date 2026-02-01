@@ -47,3 +47,5 @@ And when initializing objects will pass configuration (ip, modbus ips ...) in ou
 
 ![img.png](img.png)
 ### If something bug we will see it in the data, and won't block the whole thread.
+
+in JSON data that repeats MUST be the same , in reality this will be other things

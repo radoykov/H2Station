@@ -12,6 +12,8 @@ add_library(HardwareLib
         outputGas/h2.h
         power/powerSupply.cpp
         power/powerSupply.h
+        simulation/update.cpp
+        simulation/update.h
 )
 target_include_directories(HardwareLib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
@@ -19,7 +21,7 @@ target_include_directories(HardwareLib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(HardwareLib PUBLIC HAL)
 
 add_library(HarwareConfig
-        config/stack/structure.h
+        config/stack.h
 )
 target_include_directories(HarwareConfig PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(HarwareConfig PUBLIC HAL EngineLib)
