@@ -6,5 +6,11 @@
 namespace softwareConfig {
     struct StackStruct {
         std::string name;
+        float min_operating_temperature;
+        float max_operating_temperature;
+        float min_current;
+        float max_current;
+        float min_voltage;
+        float max_voltage;
     };
 }
