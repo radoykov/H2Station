@@ -14,21 +14,22 @@ add_library(HardwareLib
         power/powerSupply.h
         simulation/update.cpp
         simulation/update.h
+        fuel/tank1.json
 )
 target_include_directories(HardwareLib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 #HardwareLib depend on HAL
 target_link_libraries(HardwareLib PUBLIC HAL)
 
-add_library(HarwareConfig
-        config/stack.h
-)
-target_include_directories(HarwareConfig PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(HarwareConfig PUBLIC HAL EngineLib)
+#add_library(HarwareConfig
+#        config/read.h
+#)
+#target_include_directories(HarwareConfig PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+#target_link_libraries(HarwareConfig PUBLIC HAL EngineLib)
 
 # Standalone hardware executable
 add_executable(Symulation
-        main/main.cpp
+        fuel/main.cpp
 )
 
 target_link_libraries(Symulation PRIVATE HardwareLib)

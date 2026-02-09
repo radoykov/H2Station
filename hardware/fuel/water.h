@@ -1,7 +1,7 @@
 #pragma once
-#include "./ifuel.h"
 #include <memory>
-#include "./config/water.h"
+#include "ifuel.h"
+#include "waterConfig.h"
 
 namespace hardware {
     class Water : public interface::IFuelTank {

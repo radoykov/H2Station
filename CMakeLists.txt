@@ -3,6 +3,6 @@ project(ARH2)
 
 add_subdirectory(hal)
 add_subdirectory(hardware)
-add_subdirectory(engine)
+#add_subdirectory(engine)
 
 set(CMAKE_CXX_STANDARD 20)
