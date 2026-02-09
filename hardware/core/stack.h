@@ -2,8 +2,8 @@
 #include <memory>
 #include <vector>
 #include "./cell.h"
+#include "./stackConfig.h"
 #include "istack.h"
-#include "./config/stack.h"
 
 namespace hardware {
     class CellStack : public interface::ICellStack{

@@ -1,13 +1,14 @@
 #pragma once
 #include <fstream>
-#include "./nlohmann/json.hpp"
+#include "./core/stackConfig.h"
 #include "./fuel/waterConfig.h"
+#include "./nlohmann/json.hpp"
 
 namespace hardwareConfig {
     // Stack
-    // NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(hardwareConfig::CellStackStructure, cellCount, cellActiveArea,
-    //                                    thermoneutralVoltage, thermalCapacitance, thermalResistance, coolantTemperature,
-    //                                    min_operating_temperature, max_operating_temperature)
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(hardwareConfig::CellStackStructure, cellCount, cellActiveArea,
+                                       thermoneutralVoltage, thermalCapacitance, thermalResistance, coolantTemperature,
+                                       min_operating_temperature, max_operating_temperature)
 
     // Water tank
     NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(hardwareConfig::WaterStructure, cellActiveArea)

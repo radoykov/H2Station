@@ -1,4 +1,5 @@
 #include <iostream>
+#include <zmq_addon.hpp>
 #include "./water.h"
 #include "./waterConfig.h"
 #include "config/read.h"
@@ -14,8 +15,20 @@ int main(int argc, char *argv[]) {
     auto res = read<hardwareConfig::WaterStructure>(path.c_str());
 
     auto tank = hardware::Water(std::move(res));
+    std::cout << "Working " << tank.getTemperature() << std::endl;
+
+    //MQ
+
+    zmq::context_t ctx(1);
+    zmq::socket_t sock(ctx, zmq::socket_type::push);
+
+    sock.connect("tcp://127.0.0.1:5555");
+    std::cout << "Writer connected to tcp://127.0.0.1:5555\n";
+
     while (true) {
-        std::cout << "Working " << tank.getTemperature() << std::endl;
+        std::string text;
+        std::getline(std::cin, text);
+        sock.send(zmq::buffer(text), zmq::send_flags::none);
     }
 
     return 0;
