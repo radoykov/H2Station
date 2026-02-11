@@ -1,8 +1,8 @@
 #pragma once
 #include <fstream>
-#include "./core/stackConfig.h"
-#include "./fuel/waterConfig.h"
-#include "./nlohmann/json.hpp"
+#include "../core/config/stackConfig.h"
+#include "../fuel/config/waterConfig.h"
+#include "nlohmann/json.hpp"
 
 namespace hardwareConfig {
     // Stack

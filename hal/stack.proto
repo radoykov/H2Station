@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package interface.stack;
+
+message StackData {
+
+  /**
+  * @brief Provides temperature
+  */
+  float temperature = 1;
+
+  /**
+  * @brief Gives overall current
+  */
+  float current = 2;
+
+  /**
+  * @brief Returns voltage measured
+  */
+  float voltage = 3;
+
+}
+message StackCommand{
+  enum CommandType {
+    /**
+    * @brief Set current dencity
+    */
+    SET_CURRENT = 0;
+  }
+
+  CommandType type = 1;
+
+  //Oneof ensures that only one of this
+  oneof payload {
+    float currentData = 2;
+  }
+}

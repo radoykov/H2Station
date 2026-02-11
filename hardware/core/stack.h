@@ -2,17 +2,17 @@
 #include <memory>
 #include <vector>
 #include "./cell.h"
-#include "./stackConfig.h"
-#include "istack.h"
+#include "config/stackConfig.h"
 
 namespace hardware {
-    class CellStack : public interface::ICellStack{
+    class CellStack {
     private:
         std::vector<Cell> cells;
         float temperature; // deg.C
         float cellCurrentDensity; // A/cm2
         //config
         std::unique_ptr<hardwareConfig::CellStackStructure> config;
+
     public:
         CellStack();
 
@@ -21,15 +21,14 @@ namespace hardware {
         */
         explicit CellStack(std::unique_ptr<hardwareConfig::CellStackStructure> structure);
 
-        float getTemperature() const override;
+        float getTemperature() const;
 
-        float getVoltage() const override;
+        float getVoltage() const;
 
-        float getCurrent() const override;
+        float getCurrent() const;
 
-        void setCurrent(float currentDencity) override;
+        void setCurrent(float currentDencity);
 
-        void updateTemperature(float sec) override;
-
+        void updateTemperature(float sec);
     };
 }

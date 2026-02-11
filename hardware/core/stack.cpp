@@ -1,7 +1,7 @@
 #include "stack.h"
 
 hardware::CellStack::CellStack()
-    : cells(std::vector<Cell>()), temperature(0), cellCurrentDensity(0), config(nullptr) {
+    : cells(std::vector<Cell>()), temperature(20), cellCurrentDensity(0), config(nullptr) {
 }
 
 hardware::CellStack::CellStack(std::unique_ptr<hardwareConfig::CellStackStructure> structure)

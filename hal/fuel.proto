@@ -1,0 +1,17 @@
+syntax = "proto3";
+package interface.fuelTank;
+
+message FuelTank {
+  /**
+  * @brief Water level in liters.
+  */
+  float level = 1;
+  /**
+  * @brief Water temperature in the tank.
+  */
+  float temperature = 2;
+  /**
+  * @brief Water flow to cell modules in liters per second.
+  */
+  float flow = 3;
+}

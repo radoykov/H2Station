@@ -1,10 +1,9 @@
 #pragma once
 #include <memory>
-#include "ifuel.h"
-#include "waterConfig.h"
+#include "config/waterConfig.h"
 
 namespace hardware {
-    class Water : public interface::IFuelTank {
+    class Water {
     private:
         float flow;
         float temperature;
@@ -17,11 +16,11 @@ namespace hardware {
 
         explicit Water(std::unique_ptr<hardwareConfig::WaterStructure> structure);
 
-        float getLevel() const override;
+        float getLevel() const;
 
-        float getTemperature() const override;
+        float getTemperature() const;
 
-        float getFlow() const override;
+        float getFlow() const;
 
         /**
         * @brief Calculates the current flow (Liters per second).
