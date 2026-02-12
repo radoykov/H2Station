@@ -1,9 +1,10 @@
 #pragma once
 #include <memory>
 #include "config/waterConfig.h"
+#include "simulation/update.h"
 
 namespace hardware {
-    class Water {
+    class Water : public simulation::UpdateObj{
     private:
         float flow;
         float temperature;
@@ -11,6 +12,12 @@ namespace hardware {
         //config
         std::unique_ptr<hardwareConfig::WaterStructure> config;
 
+        /**
+        * @brief Calculates the current flow (Liters per second).
+        */
+        void calculateFlow(float cellCurrentDensity);
+
+        void update() override;
     public:
         Water();
 
@@ -22,9 +29,8 @@ namespace hardware {
 
         float getFlow() const;
 
-        /**
-        * @brief Calculates the current flow (Liters per second).
-        */
-        void calculateFlow(float cellCurrentDensity);
+
+
+
     };
 }

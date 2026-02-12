@@ -1,10 +1,11 @@
 {
   "cellCount": 3,
   "cellActiveArea": 300,
-  "thermoneutralVoltage": 1.48,
+  "thermoneutralVoltage": 1.01,
   "thermalCapacitance": 5000.0,
   "thermalResistance": 0.15,
-  "coolantTemperature": 25.0,
+  "coolantTemperature": 20.0,
   "min_operating_temperature": 50,
-  "max_operating_temperature": 80
+  "max_operating_temperature": 80,
+  "initial_temperaturfe" : 20
 }

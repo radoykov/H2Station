@@ -1,11 +1,11 @@
 #include "stack.h"
 
 hardware::CellStack::CellStack()
-    : cells(std::vector<Cell>()), temperature(20), cellCurrentDensity(0), config(nullptr) {
+    : cells(std::vector<Cell>()), temperature(25), cellCurrentDensity(0), config(nullptr) {
 }
 
 hardware::CellStack::CellStack(std::unique_ptr<hardwareConfig::CellStackStructure> structure)
-    : cells(std::vector<Cell>()), temperature(structure->min_operating_temperature), cellCurrentDensity(0),
+    : cells(std::vector<Cell>()), temperature(20), cellCurrentDensity(0),
       config(std::move(structure)) {
     this->cells.reserve(config->cellCount);
 
@@ -18,9 +18,9 @@ float hardware::CellStack::getTemperature() const {
     return this->temperature;
 }
 
-float hardware::CellStack::getVoltage() const {
+float hardware::CellStack::getVoltage() {
     float sum = 0.0f;
-    for (auto cell: cells) {
+    for (auto& cell: cells) {
         cell.calculateVoltage(temperature, cellCurrentDensity);
         sum += cell.getVoltage();
     }
@@ -52,8 +52,15 @@ void hardware::CellStack::updateTemperature(float sec) {
     temperature += dTdt * sec;
 
     // Clamp to operating limits
-    if (temperature < config->min_operating_temperature)
-        temperature = config->min_operating_temperature;
+    // if (temperature < config->min_operating_temperature)
+    //     temperature = config->min_operating_temperature;
     if (temperature > config->max_operating_temperature)
         temperature = config->max_operating_temperature;
+}
+
+void hardware::CellStack::update() {
+    for (auto& cell  : cells) {
+        cell.calculateVoltage(temperature, cellCurrentDensity);
+    }
+    updateTemperature(static_cast<float>(getTimeInterval().count()));
 }

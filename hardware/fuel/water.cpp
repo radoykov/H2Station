@@ -21,8 +21,12 @@ float hardware::Water::getFlow() const {
 }
 
 void hardware::Water::calculateFlow(float cellCurrentDensity) {
-    int F = 96485; // C/mol,
-    float molarVolume = 24.45;
-    //from spec. FILE
+    int F = 96485; // C/mol
+    float molarVolume = 0.018f; // L/mol (liquid)
     flow = (cellCurrentDensity * config->cellActiveArea / (2 * F)) * molarVolume; // Liters/s
+}
+
+void hardware::Water::update() {
+    //Need data form other class
+    this->calculateFlow(2);
 }

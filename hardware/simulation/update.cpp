@@ -1,33 +1,33 @@
 #include "update.h"
 
-#include <algorithm>
-simulation::UpdateService::UpdateService(std::chrono::milliseconds interval)
-    : interval(interval), running(true),
-      worker(&UpdateService::run, this) {
+simulation::UpdateObj::UpdateObj() {
 }
 
-simulation::UpdateService::~UpdateService() {
-    running = false;
-    if (worker.joinable())
-        worker.join();
+simulation::UpdateObj::~UpdateObj() {
+    stopSim();
 }
 
-void simulation::UpdateService::run() {
-    while (running) {
-        std::lock_guard lock(mtx);
-        for (auto &obj: objects) {
-            obj->update();
+void simulation::UpdateObj::startSim(std::chrono::seconds interval) {
+    if (running || interval <= std::chrono::seconds(0)) return;
+    running = true;
+    this->interval = interval;
+
+    // Start while on new thread
+    worker = std::thread([this, interval]() {
+        while (running) {
+            update();
+            std::this_thread::sleep_for(interval);
         }
-        std::this_thread::sleep_for(interval);
+    });
+}
+
+void simulation::UpdateObj::stopSim() {
+    running = false;
+    if (worker.joinable()) {
+        worker.join(); // Wait thread to finish
     }
 }
 
-void simulation::UpdateService::registerObject(const std::shared_ptr<IUpdatable> &obj) {
-    std::lock_guard lock(mtx);
-    objects.push_back(obj);
-}
-
-void simulation::UpdateService::removeObject(const std::shared_ptr<IUpdatable> &obj) {
-    std::lock_guard lock(mtx);
-    objects.erase(std::remove(objects.begin(), objects.end(), obj), objects.end());
+std::chrono::seconds simulation::UpdateObj::getTimeInterval() {
+    return this->interval;
 }

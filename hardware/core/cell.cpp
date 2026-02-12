@@ -10,20 +10,17 @@ float hardware::Cell::getVoltage() const {
 }
 
 void hardware::Cell::calculateVoltage(float temperature, float currentDensity) {
+    //Preventing error in calculations
+    if (currentDensity <= 0.0f) return;
     // Convert units
     float T = temperature + 273.15f; // K
 
     // Reversible voltage (simple linear approx)
     float Erev = 1.23f - 0.0008f * (T - 298.15f);
 
-    // Lumped parameters
-    float a = 0.05f; // V
-    float b = 0.03f; // V
-    float R = 0.002f; // oms.m2
-
     // Compute voltage
     float eta_act = a + b * logf(currentDensity);
     float eta_ohm = currentDensity * R;
 
-    voltage = Erev + eta_act + eta_ohm;
+    this->voltage = Erev + eta_act + eta_ohm;
 }

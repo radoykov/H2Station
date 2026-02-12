@@ -1,44 +1,36 @@
 #Hardware library
-add_library(HardwareLib
-        cooler/cooler.cpp
-        cooler/cooler.h
-        core/cell.cpp
-        core/cell.h
-        core/stack.cpp
-        core/stack.h
-        fuel/water.cpp
-        fuel/water.h
-        fuel/config/tank1.json
-        outputGas/h2.cpp
-        outputGas/h2.h
-        power/powerSupply.cpp
-        power/powerSupply.h
-        simulation/update.cpp
-        simulation/update.h
+add_library(MessageQueues messageQueues/Telemetry.cpp messageQueues/Telemetry.h)
+
+add_library(JsonRead INTERFACE)
+target_sources(JsonRead INTERFACE jsonTools/read.h)
+
+add_library(Simulation simulation/update.cpp simulation/update.h)
+
+target_include_directories(MessageQueues PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(JsonRead INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(Simulation PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
+#Fuel
+file(GLOB_RECURSE FUEL_SOURCES
+        "fuel/*.cpp"
+        "fuel/*.h"
+        "fuel/*.json"
 )
-target_include_directories(HardwareLib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+add_executable(Fuel ${FUEL_SOURCES})
+target_link_libraries(Fuel PRIVATE HAL external_deps MessageQueues JsonRead Simulation)
 
-#HardwareLib depend on HAL
-target_link_libraries(HardwareLib PUBLIC HAL)
-
-#External libraries
-find_package(cppzmq CONFIG REQUIRED)
-find_package(nlohmann_json CONFIG REQUIRED)
-find_package(protobuf CONFIG REQUIRED)
-find_package(absl CONFIG REQUIRED)
-
-# Standalone hardware executable
-add_executable(Simulation1
-        fuel/main.cpp
+#Core
+file(GLOB_RECURSE CORE_SOURCES
+        "core/*.cpp"
+        "core/*.h"
+        "core/*.json"
 )
-add_executable(Simulation2
-        core/main.cpp
-)
+add_executable(Core ${CORE_SOURCES})
+target_link_libraries(Core PRIVATE HAL external_deps MessageQueues JsonRead Simulation)
 
-target_link_libraries(Simulation1 PRIVATE nlohmann_json::nlohmann_json cppzmq HardwareLib ${Protobuf_LIBRARIES}  absl::abseil_dll)
-#Add proto
-target_sources(Simulation1 PRIVATE ${PROTO_SRCS})
-
-target_link_libraries(Simulation2 PRIVATE nlohmann_json::nlohmann_json cppzmq HardwareLib ${Protobuf_LIBRARIES}  absl::abseil_dll)
-#Add proto
-target_sources(Simulation2 PRIVATE ${PROTO_SRCS})
+#cooler/cooler.cpp
+#cooler/cooler.h
+#outputGas/h2.cpp
+#outputGas/h2.h
+#power/powerSupply.cpp
+#power/powerSupply.h

@@ -3,9 +3,10 @@
 #include <vector>
 #include "./cell.h"
 #include "config/stackConfig.h"
+#include "simulation/update.h"
 
 namespace hardware {
-    class CellStack {
+    class CellStack : public simulation::UpdateObj {
     private:
         std::vector<Cell> cells;
         float temperature; // deg.C
@@ -13,6 +14,8 @@ namespace hardware {
         //config
         std::unique_ptr<hardwareConfig::CellStackStructure> config;
 
+        void update() override;
+        void updateTemperature(float sec);
     public:
         CellStack();
 
@@ -23,12 +26,12 @@ namespace hardware {
 
         float getTemperature() const;
 
-        float getVoltage() const;
+        float getVoltage();
 
         float getCurrent() const;
 
         void setCurrent(float currentDencity);
 
-        void updateTemperature(float sec);
+
     };
 }
