@@ -1,9 +1,9 @@
 #pragma once
-#include <fstream>
+/*#include <fstream>
 #include <memory>
 #include <vector>
 #include "composed.h"
-#include "../nlohmann/json.hpp"
+#include "nlohmann/json.hpp"
 #include "config/stack.h"
 #include "config/water.h"
 #include "config/initial/h2.h"
@@ -40,7 +40,7 @@ namespace hardwareConfig {
 * @param jsonKey Key that referes to data
 * @param path
 * @return returns value concerning on the key
-*/
+*//*
 template<typename T, typename U>
 std::vector<Composed<T, U> > read(std::string jsonKey, const char *path) {
     //Open the file Core
@@ -77,3 +77,4 @@ std::vector<Composed<T, U> > read(std::string jsonKey, const char *path) {
 
     return structs;
 }
+*/

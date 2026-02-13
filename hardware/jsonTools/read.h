@@ -5,7 +5,7 @@
 /**
  *@brief Function that retrive data from JSON file
 * @tparam T Type of software configuration
-* @param path
+* @param path Path related to file configuration
 * @return returns value concerning on the key
 */
 template<typename T>

@@ -4,6 +4,9 @@ hardware::CellStack::CellStack()
     : cells(std::vector<Cell>()), temperature(25), cellCurrentDensity(0), config(nullptr) {
 }
 
+hardware::CellStack::~CellStack() {
+}
+
 hardware::CellStack::CellStack(std::unique_ptr<hardwareConfig::CellStackStructure> structure)
     : cells(std::vector<Cell>()), temperature(20), cellCurrentDensity(0),
       config(std::move(structure)) {
@@ -20,7 +23,7 @@ float hardware::CellStack::getTemperature() const {
 
 float hardware::CellStack::getVoltage() {
     float sum = 0.0f;
-    for (auto& cell: cells) {
+    for (auto &cell: cells) {
         cell.calculateVoltage(temperature, cellCurrentDensity);
         sum += cell.getVoltage();
     }
@@ -59,7 +62,7 @@ void hardware::CellStack::updateTemperature(float sec) {
 }
 
 void hardware::CellStack::update() {
-    for (auto& cell  : cells) {
+    for (auto &cell: cells) {
         cell.calculateVoltage(temperature, cellCurrentDensity);
     }
     updateTemperature(static_cast<float>(getTimeInterval().count()));

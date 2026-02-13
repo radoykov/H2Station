@@ -13,18 +13,30 @@ namespace simulation {
         std::chrono::seconds interval;
 
     protected:
+        /**
+        * @brief Updates properties in the derived class
+        */
         virtual void update() = 0;
 
     public:
         UpdateObj();
 
-        ~UpdateObj();
+        virtual ~UpdateObj();
 
+        /**
+        * @brief Begins simulation continulously
+        * @param interval The duration of pause between updates
+        */
         void startSim(std::chrono::seconds interval);
 
+        /**
+        * @brief Shut down the whole simulation
+        */
         void stopSim();
 
-
+        /**
+        * @return Returns the interval time
+        */
         std::chrono::seconds getTimeInterval();
     };
 }

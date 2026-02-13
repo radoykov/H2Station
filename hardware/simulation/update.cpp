@@ -1,19 +1,19 @@
 #include "update.h"
 
-simulation::UpdateObj::UpdateObj() {
+simulation::UpdateObj::UpdateObj() : interval(std::chrono::seconds(0)) {
 }
 
 simulation::UpdateObj::~UpdateObj() {
     stopSim();
 }
 
-void simulation::UpdateObj::startSim(std::chrono::seconds interval) {
-    if (running || interval <= std::chrono::seconds(0)) return;
+void simulation::UpdateObj::startSim(std::chrono::seconds time) {
+    if (running || time <= std::chrono::seconds(0)) return;
     running = true;
-    this->interval = interval;
+    this->interval = time;
 
     // Start while on new thread
-    worker = std::thread([this, interval]() {
+    worker = std::thread([this, time]() {
         while (running) {
             update();
             std::this_thread::sleep_for(interval);

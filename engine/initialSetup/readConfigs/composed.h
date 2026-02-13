@@ -1,4 +1,4 @@
-#pragma once
+#pragma once/*
 #include <memory>
 
 template <typename T, typename U>
@@ -18,3 +18,4 @@ struct Composed {
     Composed(Composed&&) = default;
     Composed& operator=(Composed&&) = default;
 };
+*/

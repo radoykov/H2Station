@@ -1,15 +1,22 @@
 #include "cooler.h"
 
-hardware::CoreCooler::CoreCooler() : state(false) {
+hardware::Cooler::Cooler() : isActive(false), temperature(20) {
 }
 
-hardware::CoreCooler::~CoreCooler() {
+hardware::Cooler::Cooler(std::unique_ptr<hardwareConfig::CoolerStructure> config) : isActive(false), temperature(20) {
+    this->config = std::move(config);
 }
 
-bool hardware::CoreCooler::getState() const {
-    return this->state;
+hardware::Cooler::~Cooler() {
 }
 
-void hardware::CoreCooler::setState(const bool state) {
-    this->state = state;
+bool hardware::Cooler::getStatus() const {
+    return isActive;
+}
+
+void hardware::Cooler::setStatus(bool state) {
+    this->isActive = state;
+}
+void hardware::Cooler::update() {
+
 }

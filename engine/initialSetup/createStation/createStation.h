@@ -1,4 +1,4 @@
-#pragma once
+#pragma once/*
 #include <memory>
 #include "classes/station/station.h"
 
@@ -13,6 +13,7 @@ std::unique_ptr<software::Station> createStation();
 * @param jsonKey Key that referes to data
 * @param path
 * @return returns vector containing records of given class type
-*/
+*//*
 template<typename T, typename U, typename V, typename W>
 std::vector<std::unique_ptr<V>> helperFunc(std::string jsonKey, const char *path) ;
+*/

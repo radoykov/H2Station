@@ -1,18 +1,20 @@
 #pragma once
+#include "simulation/update.h"
+
 //power supply for machine
 namespace hardware {
-    class PowerSupply {
+    class PowerSupply : public simulation::UpdateObj {
     private:
-        float AC;
-        float DC;
+        float max_total_power_kW;
+        float conversion_efficiency; //Station need DC
+        float dc_voltage_max;
+        float dc_current_max;
+        float current_power_output_kW;
 
     public:
         PowerSupply();
 
-        ~PowerSupply();
+        ~PowerSupply() override;
 
-        float getACCurrent() const;
-
-        float getDCCurrent() const;
     };
 }

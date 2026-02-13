@@ -3,6 +3,9 @@
 hardware::Water::Water() : flow(0.0f), temperature(25.0f), level(0.0f) {
 }
 
+hardware::Water::~Water() {
+}
+
 hardware::Water::Water(std::unique_ptr<hardwareConfig::WaterStructure> structure)
     : Water() {
     config = std::move(structure);

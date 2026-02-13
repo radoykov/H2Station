@@ -3,7 +3,7 @@
 //Exposed from hardware in reality have to be ip, ip in modebus
 //constants only not inital values
 namespace hardwareConfig {
-    typedef struct {
+    struct CellStackStructure {
         int cellCount;
         float cellActiveArea;
 
@@ -14,7 +14,7 @@ namespace hardwareConfig {
         float min_operating_temperature;
         float max_operating_temperature;
         float initial_temperaturfe;
-    } CellStackStructure;
+    };
 
     //Specification for reading JSON format
     NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(hardwareConfig::CellStackStructure, cellCount, cellActiveArea,

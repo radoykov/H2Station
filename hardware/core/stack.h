@@ -18,9 +18,10 @@ namespace hardware {
         void updateTemperature(float sec);
     public:
         CellStack();
+        ~CellStack() override ;
 
         /**
-        * @param structure Configuration needed
+        * @param structure Configuration
         */
         explicit CellStack(std::unique_ptr<hardwareConfig::CellStackStructure> structure);
 

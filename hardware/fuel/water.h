@@ -20,6 +20,7 @@ namespace hardware {
         void update() override;
     public:
         Water();
+        ~Water() override;
 
         explicit Water(std::unique_ptr<hardwareConfig::WaterStructure> structure);
 
@@ -28,9 +29,6 @@ namespace hardware {
         float getTemperature() const;
 
         float getFlow() const;
-
-
-
 
     };
 }

@@ -1,18 +1,22 @@
 #pragma once
+#include "./config/CoolerStructure.h"
+#include "simulation/update.h"
+
 namespace hardware {
-    class CoreCooler {
+    class Cooler : public simulation::UpdateObj {
     private:
-        bool state;
-
+        bool isActive;
+        void update() override;
+        float temperature;
+        std::unique_ptr<hardwareConfig::CoolerStructure> config;
     public:
-        CoreCooler();
+        Cooler();
+        explicit Cooler(std::unique_ptr<hardwareConfig::CoolerStructure> config);
 
-        ~CoreCooler();
+        ~Cooler() override;
 
-        void simulate();
+        bool getStatus() const;
 
-        bool getState() const;
-
-        void setState(const bool);
+        void setStatus(bool);
     };
 }
