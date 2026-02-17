@@ -61,9 +61,9 @@ void hardware::CellStack::updateTemperature(float sec) {
         temperature = config->max_operating_temperature;
 }
 
-void hardware::CellStack::update() {
-    for (auto &cell: cells) {
-        cell.calculateVoltage(temperature, cellCurrentDensity);
-    }
-    updateTemperature(static_cast<float>(getTimeInterval().count()));
-}
+// void hardware::CellStack::update() {
+//     for (auto &cell: cells) {
+//         cell.calculateVoltage(temperature, cellCurrentDensity);
+//     }
+//     updateTemperature(static_cast<float>(getTimeInterval().count()));
+// }

@@ -14,8 +14,7 @@ int hardware::H2Tank::getPressure() const {
     return this->pressure;
 }
 
-void hardware::H2Tank::update() {
-}
+
 
 // void hardware::Water::calculateFlow(float cellCurrentDensity) {
 //     int F = 96485; // C/mol

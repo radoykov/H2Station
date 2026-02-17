@@ -10,5 +10,3 @@ hardware::O2Tank::O2Tank(std::unique_ptr<hardwareConfig::O2Structure> config) {
 hardware::O2Tank::~O2Tank() {
 }
 
-void hardware::O2Tank::update() {
-}

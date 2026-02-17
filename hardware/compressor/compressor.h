@@ -1,8 +1,7 @@
 #pragma once
-#include "simulation/update.h"
 
 namespace hardware {
-    class Compressor : public simulation::UpdateObj {
+    class Compressor {
     private:
         float max_outlet_pressure_bar;
         float max_mass_flow_kg_h;
@@ -10,11 +9,10 @@ namespace hardware {
         float motor_max_power_kW;
         float current_load_percentage;
 
-        void update() override;
 
     public:
         Compressor();
 
-        ~Compressor() override;
+        ~Compressor();
     };
 }

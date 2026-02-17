@@ -13,5 +13,4 @@ int main(int argc, char *argv[]) {
     auto res = read<hardwareConfig::O2Structure>(path.c_str());
     auto h2Tank = hardware::O2Tank(std::move(res));
 
-    std::cout << h2Tank.getTimeInterval().count() << std::endl;
 }

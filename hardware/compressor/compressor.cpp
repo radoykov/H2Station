@@ -6,7 +6,3 @@ hardware::Compressor::Compressor() : max_outlet_pressure_bar(0), max_mass_flow_k
 hardware::Compressor::~Compressor() {
 
 }
-
-void hardware::Compressor::update() {
-
-}
