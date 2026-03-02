@@ -20,18 +20,3 @@ message StackData {
   float voltage = 3;
 
 }
-message StackCommand{
-  enum CommandType {
-    /**
-    * @brief Set current dencity
-    */
-    SET_CURRENT = 0;
-  }
-
-  CommandType type = 1;
-
-  //Oneof ensures that only one of this
-  oneof payload {
-    float currentData = 2;
-  }
-}

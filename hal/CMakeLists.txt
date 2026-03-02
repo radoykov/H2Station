@@ -5,6 +5,8 @@ find_package(Protobuf CONFIG REQUIRED)
 add_library(HAL STATIC
         fuel.proto
         stack.proto
+        controller.proto
+        commands.proto
 )
 
 # Generates protos

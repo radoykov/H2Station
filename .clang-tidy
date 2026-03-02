@@ -1,0 +1,5 @@
+Checks: >
+  -*,
+  clang-diagnostic-*,
+  -clang-diagnostic-narrowing,
+  -clang-diagnostic-*,

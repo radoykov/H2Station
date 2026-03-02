@@ -1,0 +1,13 @@
+syntax = "proto3";
+package interface.controller;
+
+message ClockMsg{
+}
+
+message ClockData {
+  oneof payload {
+    float cellCurrentDensity = 2;
+    int32 state = 3;
+  }
+}
+

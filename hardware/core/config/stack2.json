@@ -1,4 +1,6 @@
 {
+  "serialNumber": "SN-2026-0002",
+  "mqId": "stack_hw_02",
   "cellCount": 1,
   "cellActiveArea": 500,
   "thermoneutralVoltage": 1.48,
@@ -7,5 +9,5 @@
   "coolantTemperature": 25.0,
   "min_operating_temperature": 50,
   "max_operating_temperature": 80,
-  "initial_temperaturfe" : 20
+  "initial_temperaturfe": 20
 }

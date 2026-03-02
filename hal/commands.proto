@@ -1,0 +1,24 @@
+syntax = "proto3";
+package interface.commands;
+
+message WaterCommand{
+  enum CommandType{
+    EMERGENCY_STOP = 0;
+    START = 1;
+    ADJUSTMENT = 2;
+  }
+  CommandType type = 1;
+  //Only if strats
+  int32 percentThrust = 2;
+}
+
+message StackCommand{
+  enum CommandType {
+    /**
+    * @brief Set current dencity
+    */
+    SET_CURRENT = 0;
+  }
+
+  CommandType type = 1;
+}

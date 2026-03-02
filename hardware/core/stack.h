@@ -2,35 +2,51 @@
 #include <memory>
 #include <vector>
 #include "./cell.h"
+#include "controller.pb.h"
+#include "stack.pb.h"
+#include "./superClass/superClass.h"
 #include "config/stackConfig.h"
 
 namespace hardware {
-    class CellStack {
+    class CellStack : public base::SuperClass<hardwareConfig::CellStackStructure, interface::stack::StackData, interface::controller::ClockData> {
     private:
         std::vector<Cell> cells;
+        float voltage; //V
         float temperature; // deg.C
         float cellCurrentDensity; // A/cm2
-        //config
-        std::unique_ptr<hardwareConfig::CellStackStructure> config;
+        /**
+         * @brief Updates temperature on passed duration
+         */
+        void updateTemperature(std::chrono::duration<double> sec);
+        void calculateVoltage();
 
-        void updateTemperature(float sec);
+        interface::stack::StackData getData() override;
+
+        interface::controller::ClockData giveData();
 
     public:
         CellStack();
 
-        ~CellStack();
+        ~CellStack() override;
 
-        /**
-        * @param structure Configuration
-        */
         explicit CellStack(std::unique_ptr<hardwareConfig::CellStackStructure> structure);
 
+        //Getters
         float getTemperature() const;
 
-        float getVoltage();
+        float getVoltage() const;
 
         float getCurrent() const;
 
+        //Setters for simulation
+        void setTemperature(float temperature);
+
+        void setVoltage(float voltage);
+
+        //Setter for engine
         void setCurrent(float currentDencity);
+
+
+        void updateObj() override;
     };
 }

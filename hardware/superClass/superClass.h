@@ -1,42 +1,64 @@
 #pragma once
-#include <string>
-#include "messageQueues/telemetry.h"
+#include "./update.h"
+#include "./messageQueues/Telemetry.h"
+#include "messageQueues/synchronizer.h"
 
 namespace base {
+    // A dummy type to represent "no setter"
     /**
-    * @brief Abstract base class for all hardware module classes
-    * @tparam T Type of configuration
-    */
-    template<typename T, typename U>
-    class SuperClass : public messageQueues::ImsgQueue<U> {
+  * @brief Abstract base class for all hardware module classes
+  *  Super class
+  * @tparam T Type of configuration
+  * Telemetry
+  * @tparam U Return type of data for telemetry communication
+  * Synchronizer
+  * @tparam V Function returns data type
+  * @tparam W Argument type to setter function
+  */
+    template<typename T, typename U, typename V, typename W = messageQueues::NoOp>
+    class SuperClass : public update::IUpdate, messageQueues::ITelemetry<U> {
     private:
 
     protected:
-        std::string id;
-        int state; //0 or 1 later in
+        int statePct; //in percentage
         std::unique_ptr<T> config;
-        //Commmunication modules
 
-        //Sinhrolyzer
-        //h2Engine1
-        //h2Engine2
+        //Change visibility
+        //Telemetry
         U getData() override = 0;
 
-        //between
-        void initCommunication(SuperClass *derivedThis) {
-            telemetryCommunication = std::make_unique<messageQueues::telemetry<U>>(derivedThis);
-
-        }
+        //Update
+        void updateObj() override = 0;
 
     public:
-        std::unique_ptr<messageQueues::telemetry<U>> telemetryCommunication;
-        SuperClass() : state(0), config(nullptr), telemetryCommunication(nullptr) {
+        //Telemetry module
+        messageQueues::Telemetry<U> telemetryCommunication;
+        //Update module
+        update::Update update;
+        //Synchronizer module
+        messageQueues::Synchronizer<V, W> sync;
+
+
+        SuperClass()
+            : statePct(0) {
         }
 
-        ~SuperClass() override {
+        //Connecting children classes with msgQ modules
+        //Function set is not mandatory to be passed
+        SuperClass(std::unique_ptr<T> configP, SuperClass *derivedThis, std::function<V()> funcGet,
+                   std::conditional_t<std::is_same_v<W, messageQueues::NoOp>, std::nullptr_t, std::function<void(W)> >
+                   funcSet = nullptr)
+            : statePct(0),
+              config(std::move(configP)),
+              telemetryCommunication(derivedThis),
+              sync(config->mqId, funcGet, funcSet) {
         }
 
-        //Create new names for functions in thread runner
-        virtual void updateObj() = 0;
+        int getState() {
+            return this->statePct;
+        }
+        void setState(int state) {
+            this->statePct = state;
+        }
     };
-}
+};

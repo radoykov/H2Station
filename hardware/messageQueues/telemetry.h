@@ -1,42 +1,51 @@
 #pragma once
-#include <zmq_addon.hpp>
 #include <thread>
+#include <zmq_addon.hpp>
 
 namespace messageQueues {
     /**
-     * @brief Interface for message queues
+     * @brief Telemetry interface
      */
     template<typename T>
-    class ImsgQueue {
+    class ITelemetry {
     public:
-        virtual ~ImsgQueue() = default;
-
+        virtual ~ITelemetry() = default;
+        /**
+        * @brief Function implemented to returns class data
+        */
         virtual T getData() = 0;
     };
 
+    /**
+    * @brief Communication class that sends working data to engine continuously
+    */
     template<typename T>
-    class telemetry {
+    class Telemetry {
     private:
-        zmq::socket_t socket;
         zmq::context_t ctx;
-        ImsgQueue<T> *iobj;
+        zmq::socket_t socket;
+        //Obj with function returning data needed
+        ITelemetry<T> *iobj;
 
     public:
-        telemetry() : iobj(nullptr) {
+        Telemetry() : ctx(1), socket(ctx, zmq::socket_type::pub), iobj(nullptr) {
         }
 
 
-        explicit telemetry(ImsgQueue<T> *obj) : iobj(obj) {
+        explicit Telemetry(ITelemetry<T> *obj) : iobj(obj) {
             this->ctx = zmq::context_t(1);
             this->socket = zmq::socket_t(this->ctx, zmq::socket_type::pub);
         }
 
-        ~telemetry() {
+        ~Telemetry() {
             socket.close();
             ctx.shutdown();
             ctx.close();
         }
 
+        /**
+        * @brief Sends telemetry data each time the function is invoked.
+        */
         void send() {
             if (!this->socket) {
                 return;
@@ -46,17 +55,23 @@ namespace messageQueues {
             try {
                 data.SerializeToString(&msg);
             } catch (std::exception &e) {
-                std::cerr << "Error when serializing data to telemetry" << e.what() << std::endl;
+                std::cerr << "Error when serializing data to Telemetry" << e.what() << std::endl;
             }
             socket.send(zmq::buffer(msg), zmq::send_flags::none);
         }
 
+        /**
+        * @brief Configure the port and initialize communication
+        */
         void startTransmittingTelemetry(const std::string &port) {
-            this->socket.bind("tcp://127.0.0.1:" + port);
+            this->socket.connect("tcp://127.0.0.1:" + port);
             //Wait to bind on some port
             std::this_thread::sleep_for(std::chrono::milliseconds(500));
         }
 
+        /**
+        * @brief Terminates communication
+        */
         void stopTransmittingTelemetry() {
             this->socket.close();
         }
