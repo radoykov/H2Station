@@ -3,8 +3,7 @@ find_package(Protobuf CONFIG REQUIRED)
 
 #Add proto files for compilation
 add_library(HAL STATIC
-        fuel.proto
-        stack.proto
+        telemetry.proto
         controller.proto
         commands.proto
 )

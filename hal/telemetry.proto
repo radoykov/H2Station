@@ -1,5 +1,5 @@
 syntax = "proto3";
-package interface.fuelTank;
+package interface.telemetry;
 
 message FuelTank {
   /**
@@ -14,4 +14,23 @@ message FuelTank {
   * @brief Water flow to cell modules in liters per second.
   */
   float flow = 3;
+}
+
+message StackData {
+
+  /**
+  * @brief Provides temperature
+  */
+  float temperature = 1;
+
+  /**
+  * @brief Gives overall current
+  */
+  float current = 2;
+
+  /**
+  * @brief Returns voltage measured
+  */
+  float voltage = 3;
+
 }

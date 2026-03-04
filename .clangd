@@ -1,0 +1,20 @@
+CompileFlags:
+  Add:
+    - -Wno-unused-variable
+    - -Wno-infinite-recursion
+    - -Wno-array-bounds
+    - -Wno-return-stack-address
+    - -Werror=implicit-function-declaration
+    - -Wshadow
+    - -Wno-shadow-field-in-constructor-modified
+    - -Wno-shadow-ivar
+    - -Wuninitialized
+    - -Wunused-label
+    - -Wunused-lambda-capture
+    - -Wno-shadow
+    - -Wno-narrowing
+
+Diagnostics:
+  Suppress:
+    - err_template_arg_void
+    - unknown-warning-option

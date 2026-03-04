@@ -1,94 +1,52 @@
 {
   "stacks": [
     {
-      "software": {
-        "name": "experimental stack",
-        "min_operating_temperature": 50,
-        "max_operating_temperature": 80,
-        "min_current": 1,
-        "max_current": 3,
-        "min_voltage": 1.8,
-        "max_voltage": 2.2
-      },
-      "hardware": {
-        "cellCount": 3,
-        "cellActiveArea": 300,
-        "thermoneutralVoltage": 1.48,
-        "thermalCapacitance": 5000.0,
-        "thermalResistance": 0.15,
-        "coolantTemperature": 25.0,
-        "min_operating_temperature": 50,
-        "max_operating_temperature": 80
-      }
+      "name": "experimental stack",
+      "mqId" : "stack_hw_01",
+      "min_operating_temperature": 50,
+      "max_operating_temperature": 80,
+      "min_current": 1,
+      "max_current": 3,
+      "min_voltage": 1.8,
+      "max_voltage": 2.2
     },
     {
-      "software": {
-        "name": "stack 2",
-        "min_operating_temperature": 50,
-        "max_operating_temperature": 80,
-        "min_current": 1,
-        "max_current": 3,
-        "min_voltage": 1.8,
-        "max_voltage": 2.2
-      },
-      "hardware": {
-        "cellCount": 1,
-        "cellActiveArea": 500,
-        "thermoneutralVoltage": 1.48,
-        "thermalCapacitance": 5000.0,
-        "thermalResistance": 0.20,
-        "coolantTemperature": 25.0,
-        "min_operating_temperature": 50,
-        "max_operating_temperature": 80
-      }
+      "name": "stack 2",
+      "mqId" : "stack_hw_02",
+      "min_operating_temperature": 50,
+      "max_operating_temperature": 80,
+      "min_current": 1,
+      "max_current": 3,
+      "min_voltage": 1.8,
+      "max_voltage": 2.2
     }
   ],
   "waterTanks": [
     {
-      "software": {
-        "name": "tank 1",
-        "min_temperature": 5.0,
-        "ideal_temperature_min": 15.0,
-        "ideal_temperature_max": 25.0,
-        "max_temperature": 40.0,
-        "min_level": 2.0
-      },
-      "hardware": {
-        "cellActiveArea": 300
-      }
+      "name": "tank 1",
+      "mqId" : "water_hw_01",
+      "min_temperature": 5.0,
+      "ideal_temperature_min": 15.0,
+      "ideal_temperature_max": 25.0,
+      "max_temperature": 40.0,
+      "min_level": 2.0
     },
     {
-      "software": {
-        "name": "tank 2",
-        "min_temperature": 5.0,
-        "ideal_temperature_min": 15.0,
-        "ideal_temperature_max": 25.0,
-        "max_temperature": 40.0,
-        "min_level": 2.0
-      },
-      "hardware": {
-        "cellActiveArea": 500
-      }
+      "name": "tank 2",
+      "mqId" : "water_hw_02",
+      "min_temperature": 5.0,
+      "ideal_temperature_min": 15.0,
+      "ideal_temperature_max": 25.0,
+      "max_temperature": 40.0,
+      "min_level": 2.0
     }
   ],
-  "power": [
+  "h2Tanks": [
     {
-      "software": {
-        "max_ac_current": 30,
-        "max_ac_voltage": 220,
-        "max_dc_current": 15,
-        "max_dc_voltage": 200
-      },
-      "hardware": {}
-    }
-  ],
-  "h2": [
-    {
-      "software": {
-        "max_pressure": 350,
-        "max_leaking_pressure": 0.001
-      },
-      "hardware": {}
+      "name" : "H2 tank",
+      "mqId" : "h2_hw_01",
+      "max_pressure": 350,
+      "max_leaking_pressure": 0.001
     }
   ]
 }

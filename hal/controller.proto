@@ -1,13 +1,27 @@
 syntax = "proto3";
 package interface.controller;
 
-message ClockMsg{
-}
-
-message ClockData {
-  oneof payload {
-    float cellCurrentDensity = 2;
-    int32 state = 3;
+message HandshakeMsg{
+  enum Handshake{
+    Hello = 0;
+    ACK = 1; //acknowledge
   }
+  Handshake type = 1;
 }
 
+message Clock {
+}
+
+message DataTypes{
+  oneof types {
+    StackData stack = 1;
+    WaterTankData water = 2;
+  }
+};
+
+message StackData {
+  float cellCurrentDensity = 2;
+}
+message WaterTankData {
+  int32 state = 3;
+}

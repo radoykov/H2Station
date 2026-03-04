@@ -1,24 +1,58 @@
 syntax = "proto3";
 package interface.commands;
 
-message WaterCommand{
-  enum CommandType{
-    EMERGENCY_STOP = 0;
-    START = 1;
-    ADJUSTMENT = 2;
+message HandshakeMsg{
+  enum Handshake{
+    Hello = 0;
+    ACK = 1;
   }
-  CommandType type = 1;
-  //Only if strats
-  int32 percentThrust = 2;
+  enum ModuleType{
+    WaterTank = 0;
+    Stack = 1;
+  }
+  Handshake type = 1;
+  ModuleType module = 2;
 }
 
-message StackCommand{
-  enum CommandType {
-    /**
-    * @brief Set current dencity
-    */
-    SET_CURRENT = 0;
+//Engine Messages
+message EngineMsg{
+  oneof msgs{
+    Stack stack = 1;
+    WaterTank water = 2;
+    Crucial crucial = 3;
   }
+}
+message Crucial{
+  enum msg{
+    Stop = 0;
+    FullShutDown = 1;
+  }
+}
+message Stack{
+  enum CommandType{
+    SetCurrent = 0;
+  }
+  CommandType command = 1;
+  float value = 2;
+}
 
-  CommandType type = 1;
+message WaterTank{
+  enum CommandType{
+    SetWaterFlow = 0;
+  }
+  CommandType command = 1;
+  float value = 2;
+}
+
+//Hardware Messages
+message HardwareMsg{
+  enum Commands{
+    FiledToStart = 0;
+    UndefError = 1;
+  }
+  Commands command = 2;
+  string errorMsg = 1;
+}
+
+message ModuleACK{
 }
