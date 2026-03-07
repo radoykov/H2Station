@@ -8,13 +8,17 @@ namespace controller {
     private:
         zmq::context_t ctx;
         zmq::socket_t socket;
-        std::vector<std::pair<std::string, interface::controller::ClockData> > messages;
-        void handleHandshakes();
+        //Types that can be stored
 
-    public:
+        std::vector<std::pair<std::string, interface::controller::DataTypes> > messages;
+        std::vector<std::string> waterTanks, stacks;
+
         std::string missedId;
         int missedCount;
-        std::vector<std::string> waterTanks, stacks;
+
+        void handshakes();
+
+    public:
         Controller();
 
         ~Controller();

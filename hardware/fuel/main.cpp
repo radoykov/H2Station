@@ -3,71 +3,212 @@
 #include "./water.h"
 #include "./config/waterConfig.h"
 #include "jsonTools/read.h"
+#include "scheduler/scheduler.h"
+
+void printMenu();
+
+bool executeCommand(hardware::Water &tank, int number, bool printText);
+
 /**
  * Start point for water tank
  * @param argc 2
- * @param argv File (configuragion name), telemetry port, sync port
+ * @param argv File (configuragion name), command port, telemetry port, sync port
  *
  */
 int main(int argc, char *argv[]) {
     //Check number of arguments
-    if (argc < 3) return 1;
+    if (argc > 5) return 1;
     //Loading configuration file
-
     std::string path = "C:\\Users\\alexr\\Projects\\H2Station\\hardware\\fuel\\config\\" + std::string(argv[1]);
     auto res = read<hardwareConfig::WaterStructure>(path.c_str());
 
     //Ceate obj water tank
     auto tank = hardware::Water(std::move(res));
-    //Initialize communivation modules
-    tank.telemetryCommunication.startTransmittingTelemetry(argv[2]);
-    tank.update.initUpdate(std::chrono::milliseconds(500));
-    if (!tank.sync.initSynchronizer(argv[3]))return 1;
 
+    //Initialize communivation modules
+    // tank.commands.initCommandQ(argv[2]);
+    tank.telemetry.startTransmittingTelemetry(argv[3]);
+    // if (!tank.sync.initSynchronizer(argv[4]))return 1;
+
+    scheduler::Scheduler scheduler;
+    scheduler.addTask("Sync", 20, [&]() { tank.sync.checkForMsg(); });
+    scheduler.addTask("Telemetry", 50, [&]() { tank.telemetry.send(); });
+    scheduler.addTask("Commands", 200, [&]() { tank.commands.checkMsgs(); });
+    scheduler.addTask("Terminal", 20, [&]() {
+        static bool menuPrinted = false;
+        static bool promptPrinted = false;
+        static int num = -1;
+
+        if (!menuPrinted) {
+            printMenu();
+            std::cout << "Choice: ";
+            menuPrinted = true;
+            return;
+        }
+
+        if (num == -1) {
+            if (auto x = tryRead<int>()) {
+                num = *x;
+            }
+            return;
+        }
+
+        // Have a command — execute it
+        if (executeCommand(tank, num, !promptPrinted)) {
+            // Done — reset everything
+            menuPrinted = false;
+            promptPrinted = false;
+            num = -1;
+        } else {
+            promptPrinted = true; // prompt was printed, don't repeat it
+        }
+    });
+    //Start
+    scheduler.run();
+    return 0;
+}
+
+void printMenu() {
     std::cout << "Water tank menu : " << std::endl;
     std::cout << "1) Set level" << std::endl;
     std::cout << "2) Set flow" << std::endl;
     std::cout << "3) Set temperature" << std::endl;
     std::cout << "4) Start transmitting telemetry data" << std::endl;
     std::cout << "5) Stop transmitting telemetry data" << std::endl;
-    tank.setState(100);
-    while (true) {
-        tank.sync.checkForMsg();
-        std::cout << tank.cellCurrentDensity << std::endl;
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+    std::cout << "6) Start command communication" << std::endl;
+    std::cout << "7) Stop command communication" << std::endl;
+    std::cout << "8) Start synchronizer" << std::endl;
+    std::cout << "9) Stop synchronizer" << std::endl;
+}
+
+bool executeCommand(hardware::Water &tank, int number, bool printText) {
+    if (printText) {
+        switch (number) {
+            case 1: {
+                std::cout << "Current level: " << tank.getLevel() << std::endl;
+                std::cout << "New level: ";
+                break;
+            }
+            case 2: {
+                std::cout << "Current flow: " << tank.getFlow() << std::endl;
+                std::cout << "New flow: ";
+                break;
+            }
+            case 3: {
+                std::cout << "Current temperature: " << tank.getTemperature() << std::endl;
+                std::cout << "New temperature: ";
+                break;
+            }
+            case 4: {
+                std::cout << "New telemetry port: ";
+                break;
+            }
+            case 5: {
+                std::cout << "Stop transmitting telemetry data on port : " <<
+                        (tank.telemetry.getCurrentPort() ? *tank.telemetry.getCurrentPort() : "no port") << std::endl;
+                std::cout << " (Y/n): ";
+                break;
+            }
+            case 6: {
+                std::cout << "New command port: ";
+                break;
+            }
+            case 7: {
+                std::cout << "Stop command queue on port : " <<
+                        (tank.commands.getCurrentPort() ? *tank.commands.getCurrentPort() : "no port") << std::endl;
+                std::cout << " (Y/n): ";
+                break;
+            }
+            case 8: {
+                std::cout << "New synchronizer port: ";
+                break;
+            }
+            case 9: {
+                std::cout << "Stop synchronizer communication on port : " <<
+                        (tank.sync.getCurrentPort() ? *tank.sync.getCurrentPort() : "no port") << std::endl;
+                std::cout << " (Y/n): ";
+                break;
+            }
+            default:
+                return true;
+        }
     }
 
-    //Program start point  update 1s; send 10s ~15ms code
-    auto lastUpdate = std::chrono::steady_clock::now();
-    auto lastTelemetry = std::chrono::steady_clock::now();
+    switch (number) {
+        case 1: {
+            if (auto val = tryRead<float>()) {
+                tank.setLevel(*val);
+                return true;
+            }
+            break;
+        }
 
-    auto now = std::chrono::steady_clock::now();
-    auto durUpdate = std::chrono::steady_clock::now();
+        case 2: {
+            if (auto val = tryRead<float>()) {
+                tank.setFlow(*val);
+                return true;
+            }
+            break;
+        }
 
-    //-500ms send, update controller(200ms), check hot line 50ms
-    unsigned long long i = 0;
-    /* while (true) {
-         now = std::chrono::steady_clock::now();
+        case 3: {
+            if (auto val = tryRead<float>()) {
+                tank.setTemperature(*val);
+                return true;
+            }
+            break;
+        }
 
-         durUpdate = now - lastUpdate;
-         // Updating obj
-         if (durUpdate >= std::chrono::seconds(1)) {
-             tank.updateObj();
-             lastUpdate = now; // Reset timer
-         }
+        case 4: {
+            if (auto val = tryRead<std::string>()) {
+                tank.telemetry.startTransmittingTelemetry(*val);
+                return true;
+            }
+            break;
+        }
 
-         // Sending telemetry
-         if (now - lastTelemetry >= std::chrono::seconds(10)) {
-             tank.telemetryCommunication->send();
-             lastTelemetry = now; // Reset timer
-         }
+        case 5: {
+            if (auto ok = tryConfirm()) {
+                if (*ok) tank.telemetry.stopTransmittingTelemetry();
+                return true;
+            }
+            break;
+        }
 
-         // Pause
-         std::cout << i++ << std::endl;
-         // std::this_thread::sleep_for(std::chrono::milliseconds(1));
-     }
-     // auto now = std::chrono::steady_clock::now();
-     // auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::high_resolution_clock::now() - lastUpdate);
-     // std::cout << duration.count() << "ms" << std::endl;*/
-    return 0;
+        case 6: {
+            if (auto val = tryRead<std::string>()) {
+                tank.commands.initCommandQ(*val);
+                return true;
+            }
+            break;
+        }
+
+        case 7: {
+            if (auto ok = tryConfirm()) {
+                if (*ok) tank.commands.destroyCommandQ();
+                return true;
+            }
+            break;
+        }
+
+        case 8: {
+            if (auto val = tryRead<std::string>()) {
+                tank.sync.initSynchronizer(*val);
+                return true;
+            }
+            break;
+        }
+
+        case 9: {
+            if (auto ok = tryConfirm()) {
+                if (*ok) tank.sync.stopSynchronizer();
+                return true;
+            }
+            break;
+        }
+
+        default:
+            return true;
+    }
+    return false;
 }

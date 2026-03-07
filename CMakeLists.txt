@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 4.1)
 project(ARH2)
 
+set(CMAKE_CXX_STANDARD 20)
+
 #Load external libraries
 find_package(cppzmq CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
@@ -20,5 +22,3 @@ target_link_libraries(external_deps INTERFACE
 add_subdirectory(hal)
 add_subdirectory(hardware)
 add_subdirectory(engine)
-
-set(CMAKE_CXX_STANDARD 20)

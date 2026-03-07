@@ -3,10 +3,10 @@
 hardware::Water::Water() : flow(0.0f), temperature(25.0f), level(10.0f), cellCurrentDensity(0) {
 }
 
-hardware::Water::Water(std::unique_ptr<hardwareConfig::WaterStructure> structure)
-    : SuperClass(std::move(structure), this, std::bind(&Water::commCommitData, this),
-                 std::bind(&Water::retrieveData, this, std::placeholders::_1)), flow(0.0f), temperature(25.0f), level(10.0f), cellCurrentDensity(0)  {
-
+hardware::Water::Water(std::unique_ptr<configS> structure)
+    : SuperClass(std::move(structure), this, std::bind(&Water::recvComnQData, this, std::placeholders::_1), std::bind(&Water::comnCommitData, this),
+                 std::bind(&Water::retrieveData, this, std::placeholders::_1)), flow(0.0f), temperature(25.0f),
+      level(10.0f), cellCurrentDensity(0) {
 }
 
 hardware::Water::~Water() {
@@ -44,26 +44,31 @@ void hardware::Water::calculateFlow() {
 }
 
 void hardware::Water::updateObj() {
-    //Need data form other class
+    //Need data from other class
     this->calculateFlow();
 }
 
-//interface::fuelTank::FuelTank hardware::Water::getData() {
-interface::fuelTank::FuelTank hardware::Water::getData() {
+hardware::telemetrySendS hardware::Water::getData() {
     //Allocate only once and encapsulated in the method
-    static interface::fuelTank::FuelTank itank;
+    static telemetrySendS itank;
     itank.set_flow(getFlow());
     itank.set_temperature(getTemperature());
     itank.set_level(getLevel());
     return itank;
 }
 
-interface::controller::ClockData hardware::Water::commCommitData() {
-    static interface::controller::ClockData clockData;
-    clockData.set_state(this->statePct);
+void hardware::Water::recvComnQData(const comndQRecvS &data) {
+    if (data.command() == comndQRecvS::SetWaterFlow) {
+        this->setFlow(data.value());
+    }
+}
+
+hardware::syncSendS hardware::Water::comnCommitData() {
+    static syncSendS clockData;
+    clockData.set_state(this->status);
     return clockData;
 }
 
-void hardware::Water::retrieveData(const interface::controller::ClockData &data) {
+void hardware::Water::retrieveData(const syncRecvS &data) {
     this->cellCurrentDensity = data.cellcurrentdensity();
 }

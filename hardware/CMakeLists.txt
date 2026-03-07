@@ -4,13 +4,12 @@ target_sources(MessageQueues INTERFACE messageQueues/telemetry.h)
 target_include_directories(MessageQueues INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(MessageQueues INTERFACE HAL external_deps)
 
-add_library(Update STATIC SuperClass/update.cpp SuperClass/update.h)
-target_include_directories(Update PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+add_library(Scheduler scheduler/scheduler.cpp scheduler/scheduler.h)
+target_include_directories(Scheduler PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 add_library(SuperClass INTERFACE)
-target_sources(SuperClass INTERFACE SuperClass/superClass.h)
+target_sources(SuperClass INTERFACE SuperClass/superClass.h SuperClass/update.h)
 target_include_directories(SuperClass INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(SuperClass INTERFACE Update)
 
 add_library(JsonRead INTERFACE)
 target_sources(JsonRead INTERFACE jsonTools/read.h)
@@ -25,7 +24,7 @@ function(add_component name path)
     )
     add_executable(${name} ${SRC})
     target_link_libraries(${name}
-            PRIVATE HAL external_deps MessageQueues JsonRead SuperClass
+            PRIVATE HAL external_deps MessageQueues JsonRead SuperClass Scheduler
     )
 endfunction()
 

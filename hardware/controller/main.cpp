@@ -15,8 +15,6 @@ int main(int argc, char *argv[]) {
     while (true) {
         controller.sendClock();
         std::this_thread::sleep_for(std::chrono::milliseconds(500));
-        std::cout << controller.stacks.size() << controller.waterTanks.size() << "mc " << controller.missedCount <<
-                controller.missedId << std::endl;
     }
 
     return 0;

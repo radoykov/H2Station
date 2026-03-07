@@ -12,17 +12,4 @@ namespace update {
         //Function updating the class properties
         virtual void updateObj() = 0;
     };
-
-    class Update {
-    private:
-        std::chrono::milliseconds time;
-
-    public:
-        Update();
-
-        ~Update();
-
-        void initUpdate(std::chrono::milliseconds time);
-        std::chrono::milliseconds getUpdateTime();
-    };
 }

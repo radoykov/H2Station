@@ -17,7 +17,7 @@ void controller::Controller::initConnection(const std::string &port) {
     std::this_thread::sleep_for(std::chrono::milliseconds(500));
 }
 
-void controller::Controller::handleHandshakes() {
+void controller::Controller::handshakes() {
     zmq::pollitem_t items[] = {{socket, 0, ZMQ_POLLIN, 0}};
     zmq::message_t identity, payload;
 
@@ -27,9 +27,10 @@ void controller::Controller::handleHandshakes() {
         if (!socket.recv(identity) || !socket.recv(payload)) continue;
 
         std::string idStr = identity.to_string();
-        std::string msg = payload.to_string();
+        interface::controller::HandshakeMsg msg;
+        msg.ParseFromArray(payload.data(), payload.size());
 
-        if (msg.find("Hello") != std::string::npos) {
+        if (msg.type() == interface::controller::HandshakeMsg::Hello) {
             if (idStr.find("water") != std::string::npos) {
                 if (std::find(waterTanks.begin(), waterTanks.end(), idStr) == waterTanks.end())
                     waterTanks.emplace_back(idStr);
@@ -39,21 +40,24 @@ void controller::Controller::handleHandshakes() {
             } else {
                 continue;
             }
+            //Send ACK
+            interface::controller::HandshakeMsg ack;
+            ack.set_type(interface::controller::HandshakeMsg::ACK);
             socket.send(zmq::buffer(idStr), zmq::send_flags::sndmore);
-            socket.send(zmq::buffer("Hi"), zmq::send_flags::none);
+            socket.send(zmq::buffer(ack.SerializeAsString()), zmq::send_flags::none);
         }
     }
 }
 
 void controller::Controller::sendClock() {
     // First register any new clients
-    handleHandshakes();
+    handshakes();
 
     messages.clear(); // Don't accumulate stale messages across ticks
 
     //Broadcast clock tick
     auto sendClockTo = [this](const std::string &id) {
-        static interface::controller::ClockMsg clockMsg;
+        static interface::controller::Clock clockMsg;
         socket.send(zmq::buffer(id), zmq::send_flags::sndmore);
         socket.send(zmq::buffer(clockMsg.SerializeAsString()), zmq::send_flags::none);
     };
@@ -81,7 +85,7 @@ void controller::Controller::sendClock() {
             if (!socket.recv(identity) || !socket.recv(payload)) continue;
 
             std::string idStr = identity.to_string();
-            interface::controller::ClockData data;
+            interface::controller::DataTypes data;
             if (data.ParseFromArray(payload.data(), payload.size())) {
                 messages.emplace_back(idStr, data);
                 received++;
@@ -111,7 +115,7 @@ void controller::Controller::sendClock() {
             //Delete id
         } else if (missedCount >= MAX_MISSED) {
             if (findMissing(stacks) == missedId) {
-                stacks.erase(std::remove(stacks.begin(), stacks.end(), missedId), stacks.end());
+                stacks.erase(std::ranges::remove(stacks, missedId).begin(), stacks.end());
             } else {
                 waterTanks.erase(std::remove(waterTanks.begin(), waterTanks.end(), missedId), waterTanks.end());
             }
@@ -132,9 +136,11 @@ void controller::Controller::sendClock() {
     for (auto &[id, msg]: messages) {
         //Is in array
         if (std::find(stacks.begin(), stacks.end(), id) != stacks.end()) {
-            sumData += msg.cellcurrentdensity();
+            auto stack = msg.stack();
+            sumWork += stack.cellcurrentdensity();
         } else {
-            sumWork += msg.state();
+            auto water = msg.water();
+            sumWork += water.state();
         }
     }
 
@@ -142,11 +148,13 @@ void controller::Controller::sendClock() {
     for (auto &[id, msg]: messages) {
         //If not in waterTanks
         if (std::find(waterTanks.begin(), waterTanks.end(), id) == waterTanks.end()) continue;
+        auto waterMsg = msg.water();
+        interface::controller::StackData result;
 
-        msg.set_cellcurrentdensity((sumData / sumWork) * msg.state());
+        result.set_cellcurrentdensity((sumData / sumWork) * waterMsg.state());
 
         socket.send(zmq::buffer(id), zmq::send_flags::sndmore);
-        socket.send(zmq::buffer(msg.SerializeAsString()), zmq::send_flags::none);
+        socket.send(zmq::buffer(result.SerializeAsString()), zmq::send_flags::none);
     }
 }
 

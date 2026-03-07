@@ -10,6 +10,7 @@ namespace messageQueues {
     class ITelemetry {
     public:
         virtual ~ITelemetry() = default;
+
         /**
         * @brief Function implemented to returns class data
         */
@@ -26,6 +27,7 @@ namespace messageQueues {
         zmq::socket_t socket;
         //Obj with function returning data needed
         ITelemetry<T> *iobj;
+        std::string currentPort;
 
     public:
         Telemetry() : ctx(1), socket(ctx, zmq::socket_type::pub), iobj(nullptr) {
@@ -47,23 +49,19 @@ namespace messageQueues {
         * @brief Sends telemetry data each time the function is invoked.
         */
         void send() {
-            if (!this->socket) {
-                return;
-            }
+            if (!this->socket) return;
             auto data = iobj->getData();
-            std::string msg;
-            try {
-                data.SerializeToString(&msg);
-            } catch (std::exception &e) {
-                std::cerr << "Error when serializing data to Telemetry" << e.what() << std::endl;
-            }
-            socket.send(zmq::buffer(msg), zmq::send_flags::none);
+            socket.send(zmq::buffer(data.SerializeAsString()), zmq::send_flags::none);
         }
 
         /**
         * @brief Configure the port and initialize communication
         */
         void startTransmittingTelemetry(const std::string &port) {
+            if (!socket.handle()) {
+                socket = zmq::socket_t(ctx, zmq::socket_type::pub);
+            }
+            currentPort = port;
             this->socket.connect("tcp://127.0.0.1:" + port);
             //Wait to bind on some port
             std::this_thread::sleep_for(std::chrono::milliseconds(500));
@@ -74,6 +72,12 @@ namespace messageQueues {
         */
         void stopTransmittingTelemetry() {
             this->socket.close();
+            currentPort.clear();
+        }
+
+        std::optional<std::string> getCurrentPort() const {
+            if (currentPort.empty()) return std::nullopt;
+            return currentPort;
         }
     };
 }
