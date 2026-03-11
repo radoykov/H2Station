@@ -12,7 +12,7 @@ namespace hardware {
     using telemetrySendS = interface::telemetry::FuelTank;
     using comndQRecvS = interface::commands::WaterTank;
     using syncSendS = interface::controller::WaterTankData;
-    using syncRecvS = interface::controller::StackData;
+    using syncRecvS = interface::controller::WaterTankData;
 
     class Water : public base::SuperClass<configS, telemetrySendS, comndQRecvS, syncSendS, syncRecvS> {
     private:
@@ -21,25 +21,21 @@ namespace hardware {
         float level;
         //Props that need for calculation
         float cellCurrentDensity;
-
-        /**
-        * @brief Calculates the current flow (Liters per second).
-        */
-        void calculateFlow();
+        float pressure;
+        static constexpr float FLOW_TO_PRESSURE = 100000.0f; // bar/(L/s)
 
         //Telemetry
-        telemetrySendS getData() override;
+        telemetrySendS sendTelemetryData() override;
 
         //Engine commands queue
-        void recvComnQData(const comndQRecvS &data);
-
-        //Inner communication
-        syncSendS comnCommitData();
-
-        void retrieveData(const syncRecvS &data);
+        void recvComnData(const comndQRecvS &data);
 
         //Synchrolizer
-        void updateObj() override;
+        syncSendS sendSyncData();
+
+        void recvSyncData(const syncRecvS &data);
+
+        void updateObj(int millsecUpdate) override;
 
     public:
         Water();
@@ -55,11 +51,15 @@ namespace hardware {
 
         float getFlow() const;
 
+        float getPressure() const;
+
         //Setters only for simulation
         void setFlow(float flow);
 
         void setLevel(float level);
 
         void setTemperature(float temperature);
+
+        void setPressure(float pressure);
     };
 }

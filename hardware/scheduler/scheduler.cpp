@@ -15,15 +15,6 @@ void scheduler::Scheduler::addTask(const std::string &name, int intervalMs, cons
     tasks.push_back({name, intervalMs, cb, std::chrono::steady_clock::now()});
 }
 
-// Blocking tasks get their own thread automatically
-void scheduler::Scheduler::addBlockingTask(std::string name, std::function<void()> cb) {
-    blockingThreads.emplace_back([this, cb]() {
-        while (running) {
-            cb();
-        }
-    });
-}
-
 void scheduler::Scheduler::run() {
     while (true) {
         auto now = std::chrono::steady_clock::now();

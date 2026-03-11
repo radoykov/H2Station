@@ -13,8 +13,23 @@ CompileFlags:
     - -Wunused-lambda-capture
     - -Wno-shadow
     - -Wno-narrowing
+    - -std=c++23
+    - --target=x86_64-w64-mingw32
+    - -std=c++23
+    - -Wno-error
+    - --driver-mode=cl
+    - /std:c++latest
+  Remove:
+    - -std:c++latest
 
 Diagnostics:
   Suppress:
     - err_template_arg_void
     - unknown-warning-option
+    - constexpr-not-constant
+    - template-instantiate
+    - err_template_arg_void
+    - unknown-warning-option
+    - constexpr-not-constant
+    - template-instantiate
+  UnusedIncludes: None

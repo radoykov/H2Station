@@ -3,50 +3,74 @@
 #include <vector>
 #include "./cell.h"
 #include "controller.pb.h"
-#include "stack.pb.h"
+#include "telemetry.pb.h"
 #include "./superClass/superClass.h"
 #include "config/stackConfig.h"
 
 namespace hardware {
-    class CellStack : public base::SuperClass<hardwareConfig::CellStackStructure, interface::stack::StackData, interface::controller::ClockData> {
+    using configS = hardwareConfig::CellStackStructure;
+    using telemetrySendS = interface::telemetry::StackData;
+    using comndQRecvS = interface::commands::Stack;
+    using syncSendS = interface::controller::StackData;
+    using syncRecvS = interface::controller::StackData;
+
+    class CellStack : public base::SuperClass<configS, telemetrySendS, comndQRecvS, syncSendS, syncRecvS> {
     private:
         std::vector<Cell> cells;
         float voltage; //V
         float temperature; // deg.C
         float cellCurrentDensity; // A/cm2
+        float pressure;
+        static constexpr float CURRENT_TO_PRESSURE = 0.89f; // bar/(A/cm2)
         /**
          * @brief Updates temperature on passed duration
          */
+
+
         void updateTemperature(std::chrono::duration<double> sec);
+
         void calculateVoltage();
 
-        interface::stack::StackData getData() override;
+        //Telemetry
+        telemetrySendS sendTelemetryData() override;
 
-        interface::controller::ClockData giveData();
+        //Engine commands queue
+        void recvComnData(const comndQRecvS &data);
+
+        //Synchrolizer
+        syncSendS sendSyncData();
+
+        void recvSyncData(const syncRecvS &data);
+
+        void updateObj(int millsec) override;
 
     public:
         CellStack();
 
         ~CellStack() override;
 
-        explicit CellStack(std::unique_ptr<hardwareConfig::CellStackStructure> structure);
+        explicit CellStack(std::unique_ptr<configS> structure);
 
         //Getters
         float getTemperature() const;
 
         float getVoltage() const;
 
-        float getCurrent() const;
+        float getCurrentDensity() const;
+
+        float getPressure() const;
+
+        //In main used
+        int getActiveArea()const ;
 
         //Setters for simulation
         void setTemperature(float temperature);
 
         void setVoltage(float voltage);
 
-        //Setter for engine
-        void setCurrent(float currentDencity);
+        void setCurrentDensity(float currentDensity);
 
+        void setPressure(float pressure);
 
-        void updateObj() override;
     };
 }

@@ -2,34 +2,220 @@
 #include "./stack.h"
 #include "./config/stackConfig.h"
 #include "jsonTools/read.h"
+#include "scheduler/scheduler.h"
+
+void printMenu();
+
+bool executeCommand(hardware::CellStack &stack, int number, bool printText);
+
 /**
- * Start point for water tank
+ * Start point for water stack
  * @param argc 2
- * @param argv File configuragion name, port
+ * @param argv File (configuragion name), command port, telemetry port, sync port
  */
 int main(int argc, char *argv[]) {
-    if (argc < 3) return 1;
+    if (argc < 5) return 1;
     std::string path = "C:\\Users\\alexr\\Projects\\H2Station\\hardware\\core\\config\\" + std::string(argv[1]);
     auto res = read<hardwareConfig::CellStackStructure>(path.c_str());
     //Create obj
     auto stack = hardware::CellStack(std::move(res));
-    stack.telemetryCommunication.startTransmittingTelemetry(argv[2]);
-    if (!stack.sync.initSynchronizer(argv[3])) return 1;
-    stack.update.initUpdate(std::chrono::milliseconds(100));
+    //Init communications
+    // stack.commands.initCommandQ(argv[2]);
+    stack.telemetry.startTransmittingTelemetry(argv[3]);
+    if (!stack.sync.initSynchronizer(argv[4], stack.getActiveArea()))return 1;
 
+    scheduler::Scheduler scheduler;
+    scheduler.addTask("Sync", 20, [&]() { stack.sync.checkForMsg(20); });
+    scheduler.addTask("Telemetry", 50, [&]() { stack.telemetry.send(); });
+    scheduler.addTask("Commands", 200, [&]() { stack.commands.checkMsgs(); });
+    scheduler.addTask("Terminal", 20, [&]() {
+        scheduler::terinalFunction<hardware::CellStack>(stack, printMenu, executeCommand);
+    });
+    //Start
+    scheduler.run();
+}
+
+void printMenu() {
     std::cout << "Stack menu : " << std::endl;
-    std::cout << "1) Set voltage" << std::endl;
-    std::cout << "2) Set current" << std::endl;
-    std::cout << "3) Set temperature" << std::endl;
-    std::cout << "4) Start transmitting telemetry data" << std::endl;
-    std::cout << "5) Stop transmitting telemetry data" << std::endl;
-    stack.setCurrent(2);
 
-    while (true) {
-        std::cout << stack.getCurrent() << std::endl;
-        stack.sync.checkForMsg();
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+
+    std::cout << "1) Start transmitting telemetry data" << std::endl;
+    std::cout << "2) Stop transmitting telemetry data" << std::endl;
+    std::cout << "3) Start command communication" << std::endl;
+    std::cout << "4) Stop command communication" << std::endl;
+    std::cout << "5) Start synchronizer" << std::endl;
+    std::cout << "6) Stop synchronizer" << std::endl;
+    std::cout << "---------------------" << std::endl;
+    std::cout << "7) Get voltage" << std::endl;
+    std::cout << "8) Get current density" << std::endl;
+    std::cout << "9) Get temperature" << std::endl;
+    std::cout << "10) Get pressure" << std::endl;
+    std::cout << "---------------------" << std::endl;
+    std::cout << "11) Set voltage" << std::endl;
+    std::cout << "12) Set current density" << std::endl;
+    std::cout << "13) Set temperature" << std::endl;
+    std::cout << "14) Set pressure" << std::endl;
+}
+
+
+bool executeCommand(hardware::CellStack &stack, int number, bool printText) {
+    if (printText) {
+        switch (number) {
+            case 1: {
+                std::cout << "New telemetry port: ";
+                break;
+            }
+            case 2: {
+                std::cout << "Stop transmitting telemetry data on port : " <<
+                        (stack.telemetry.getCurrentPort() ? *stack.telemetry.getCurrentPort() : "no port") << std::endl;
+                std::cout << " (Y/n): ";
+                break;
+            }
+            case 3: {
+                std::cout << "New command port: ";
+                break;
+            }
+            case 4: {
+                std::cout << "Stop command queue on port : " <<
+                        (stack.commands.getCurrentPort() ? *stack.commands.getCurrentPort() : "no port") << std::endl;
+                std::cout << " (Y/n): ";
+                break;
+            }
+            case 5: {
+                std::cout << "New synchronizer port: ";
+                break;
+            }
+            case 6: {
+                std::cout << "Stop synchronizer communication on port : " <<
+                        (stack.sync.getCurrentPort() ? *stack.sync.getCurrentPort() : "no port") << std::endl;
+                std::cout << " (Y/n): ";
+                break;
+            }
+            case 7: {
+                std::cout << "Current voltage: " << stack.getVoltage() << std::endl;
+                break;
+            }
+            case 8: {
+                std::cout << "Current: " << stack.getCurrentDensity() << std::endl;
+                break;
+            }
+            case 9: {
+                std::cout << "Current temperature: " << stack.getTemperature() << std::endl;
+                break;
+            }
+            case 10: {
+                std::cout << "Current pressure: " << stack.getPressure() << std::endl;
+                break;
+            }
+            case 11: {
+                std::cout << "New voltage: ";
+                break;
+            }
+            case 12: {
+                std::cout << "New current: ";
+                break;
+            }
+            case 13: {
+                std::cout << "New temperature: ";
+                break;
+            }
+            case 14: {
+                std::cout << "New pressure: ";
+                break;
+            }
+
+            default:
+                return true;
+        }
     }
 
-    return 0;
+    switch (number) {
+        case 1: {
+            if (auto val = scheduler::tryRead<std::string>()) {
+                stack.telemetry.startTransmittingTelemetry(*val);
+                return true;
+            }
+            break;
+        }
+
+        case 2: {
+            if (auto ok = scheduler::tryConfirm()) {
+                if (*ok) stack.telemetry.stopTransmittingTelemetry();
+                return true;
+            }
+            break;
+        }
+
+        case 3: {
+            if (auto val = scheduler::tryRead<std::string>()) {
+                stack.commands.initCommandQ(*val);
+                return true;
+            }
+            break;
+        }
+
+        case 4: {
+            if (auto ok = scheduler::tryConfirm()) {
+                if (*ok) stack.commands.destroyCommandQ();
+                return true;
+            }
+            break;
+        }
+
+        case 5: {
+            if (auto val = scheduler::tryRead<std::string>()) {
+                stack.sync.initSynchronizer(*val);
+                return true;
+            }
+            break;
+        }
+
+        case 6: {
+            if (auto ok = scheduler::tryConfirm()) {
+                if (*ok) stack.sync.stopSynchronizer();
+                return true;
+            }
+            break;
+        }
+
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+            return true;
+
+        case 11: {
+            if (auto val = scheduler::tryRead<float>()) {
+                stack.setVoltage(*val);
+                return true;
+            }
+            break;
+        }
+
+        case 12: {
+            if (auto val = scheduler::tryRead<float>()) {
+                stack.setCurrentDensity(*val);
+                return true;
+            }
+            break;
+        }
+
+        case 13: {
+            if (auto val = scheduler::tryRead<float>()) {
+                stack.setTemperature(*val);
+                return true;
+            }
+            break;
+        }
+        case 14: {
+            if (auto val = scheduler::tryRead<float>()) {
+                stack.setPressure(*val);
+                return true;
+            }
+            break;
+        }
+        default:
+            return true;
+    }
+    return false;
 }

@@ -17,7 +17,7 @@ bool executeCommand(hardware::Water &tank, int number, bool printText);
  */
 int main(int argc, char *argv[]) {
     //Check number of arguments
-    if (argc > 5) return 1;
+    if (argc < 5) return 1;
     //Loading configuration file
     std::string path = "C:\\Users\\alexr\\Projects\\H2Station\\hardware\\fuel\\config\\" + std::string(argv[1]);
     auto res = read<hardwareConfig::WaterStructure>(path.c_str());
@@ -28,40 +28,14 @@ int main(int argc, char *argv[]) {
     //Initialize communivation modules
     // tank.commands.initCommandQ(argv[2]);
     tank.telemetry.startTransmittingTelemetry(argv[3]);
-    // if (!tank.sync.initSynchronizer(argv[4]))return 1;
+    if (!tank.sync.initSynchronizer(argv[4]))return 1;
 
     scheduler::Scheduler scheduler;
-    scheduler.addTask("Sync", 20, [&]() { tank.sync.checkForMsg(); });
+    scheduler.addTask("Sync", 40, [&]() { tank.sync.checkForMsg(40); });
     scheduler.addTask("Telemetry", 50, [&]() { tank.telemetry.send(); });
     scheduler.addTask("Commands", 200, [&]() { tank.commands.checkMsgs(); });
-    scheduler.addTask("Terminal", 20, [&]() {
-        static bool menuPrinted = false;
-        static bool promptPrinted = false;
-        static int num = -1;
-
-        if (!menuPrinted) {
-            printMenu();
-            std::cout << "Choice: ";
-            menuPrinted = true;
-            return;
-        }
-
-        if (num == -1) {
-            if (auto x = tryRead<int>()) {
-                num = *x;
-            }
-            return;
-        }
-
-        // Have a command — execute it
-        if (executeCommand(tank, num, !promptPrinted)) {
-            // Done — reset everything
-            menuPrinted = false;
-            promptPrinted = false;
-            num = -1;
-        } else {
-            promptPrinted = true; // prompt was printed, don't repeat it
-        }
+    scheduler.addTask("Terminal", 100, [&]() {
+        scheduler::terinalFunction<hardware::Water>(tank, printMenu, executeCommand);
     });
     //Start
     scheduler.run();
@@ -70,63 +44,87 @@ int main(int argc, char *argv[]) {
 
 void printMenu() {
     std::cout << "Water tank menu : " << std::endl;
-    std::cout << "1) Set level" << std::endl;
-    std::cout << "2) Set flow" << std::endl;
-    std::cout << "3) Set temperature" << std::endl;
-    std::cout << "4) Start transmitting telemetry data" << std::endl;
-    std::cout << "5) Stop transmitting telemetry data" << std::endl;
-    std::cout << "6) Start command communication" << std::endl;
-    std::cout << "7) Stop command communication" << std::endl;
-    std::cout << "8) Start synchronizer" << std::endl;
-    std::cout << "9) Stop synchronizer" << std::endl;
+    std::cout << "1) Start transmitting telemetry data" << std::endl;
+    std::cout << "2) Stop transmitting telemetry data" << std::endl;
+    std::cout << "3) Start command communication" << std::endl;
+    std::cout << "4) Stop command communication" << std::endl;
+    std::cout << "5) Start synchronizer" << std::endl;
+    std::cout << "6) Stop synchronizer" << std::endl;
+    std::cout << "---------------------" << std::endl;
+    std::cout << "7) Get level" << std::endl;
+    std::cout << "8) Get flow" << std::endl;
+    std::cout << "9) Get temperature" << std::endl;
+    std::cout << "10) Get pressure" << std::endl;
+    std::cout << "---------------------" << std::endl;
+    std::cout << "11) Set level" << std::endl;
+    std::cout << "12) Set flow" << std::endl;
+    std::cout << "13) Set temperature" << std::endl;
+    std::cout << "14) Set pressure" << std::endl;
 }
 
 bool executeCommand(hardware::Water &tank, int number, bool printText) {
     if (printText) {
         switch (number) {
             case 1: {
-                std::cout << "Current level: " << tank.getLevel() << std::endl;
-                std::cout << "New level: ";
-                break;
-            }
-            case 2: {
-                std::cout << "Current flow: " << tank.getFlow() << std::endl;
-                std::cout << "New flow: ";
-                break;
-            }
-            case 3: {
-                std::cout << "Current temperature: " << tank.getTemperature() << std::endl;
-                std::cout << "New temperature: ";
-                break;
-            }
-            case 4: {
                 std::cout << "New telemetry port: ";
                 break;
             }
-            case 5: {
+            case 2: {
                 std::cout << "Stop transmitting telemetry data on port : " <<
                         (tank.telemetry.getCurrentPort() ? *tank.telemetry.getCurrentPort() : "no port") << std::endl;
                 std::cout << " (Y/n): ";
                 break;
             }
-            case 6: {
+            case 3: {
                 std::cout << "New command port: ";
                 break;
             }
-            case 7: {
+            case 4: {
                 std::cout << "Stop command queue on port : " <<
                         (tank.commands.getCurrentPort() ? *tank.commands.getCurrentPort() : "no port") << std::endl;
                 std::cout << " (Y/n): ";
                 break;
             }
-            case 8: {
+            case 5: {
                 std::cout << "New synchronizer port: ";
                 break;
             }
-            case 9: {
+            case 6: {
                 std::cout << "Stop synchronizer communication on port : " <<
                         (tank.sync.getCurrentPort() ? *tank.sync.getCurrentPort() : "no port") << std::endl;
                 std::cout << " (Y/n): ";
+                break;
+            }
+            case 7: {
+                std::cout << "Current level: " << tank.getLevel() << std::endl;
+                break;
+            }
+            case 8: {
+                std::cout << "Current flow: " << tank.getFlow() << std::endl;
+                break;
+            }
+            case 9: {
+                std::cout << "Current temperature: " << tank.getTemperature() << std::endl;
+                break;
+            }
+            case 10: {
+                std::cout << "Current pressure: " << tank.getPressure() << std::endl;
+                break;
+            }
+            case 11: {
+                std::cout << "New level: ";
+                break;
+            }
+            case 12: {
+                std::cout << "New flow: ";
+                break;
+            }
+            case 13: {
+                std::cout << "New temperature: ";
+                break;
+            }
+            case 14: {
+                std::cout << "New pressure: ";
                 break;
             }
             default:
@@ -136,72 +134,84 @@ bool executeCommand(hardware::Water &tank, int number, bool printText) {
 
     switch (number) {
         case 1: {
-            if (auto val = tryRead<float>()) {
-                tank.setLevel(*val);
-                return true;
-            }
-            break;
-        }
-
-        case 2: {
-            if (auto val = tryRead<float>()) {
-                tank.setFlow(*val);
-                return true;
-            }
-            break;
-        }
-
-        case 3: {
-            if (auto val = tryRead<float>()) {
-                tank.setTemperature(*val);
-                return true;
-            }
-            break;
-        }
-
-        case 4: {
-            if (auto val = tryRead<std::string>()) {
+            if (auto val = scheduler::tryRead<std::string>()) {
                 tank.telemetry.startTransmittingTelemetry(*val);
                 return true;
             }
             break;
         }
 
-        case 5: {
-            if (auto ok = tryConfirm()) {
+        case 2: {
+            if (auto ok = scheduler::tryConfirm()) {
                 if (*ok) tank.telemetry.stopTransmittingTelemetry();
                 return true;
             }
             break;
         }
 
-        case 6: {
-            if (auto val = tryRead<std::string>()) {
+        case 3: {
+            if (auto val = scheduler::tryRead<std::string>()) {
                 tank.commands.initCommandQ(*val);
                 return true;
             }
             break;
         }
 
-        case 7: {
-            if (auto ok = tryConfirm()) {
+        case 4: {
+            if (auto ok = scheduler::tryConfirm()) {
                 if (*ok) tank.commands.destroyCommandQ();
                 return true;
             }
             break;
         }
 
-        case 8: {
-            if (auto val = tryRead<std::string>()) {
+        case 5: {
+            if (auto val = scheduler::tryRead<std::string>()) {
                 tank.sync.initSynchronizer(*val);
                 return true;
             }
             break;
         }
 
-        case 9: {
-            if (auto ok = tryConfirm()) {
+        case 6: {
+            if (auto ok = scheduler::tryConfirm()) {
                 if (*ok) tank.sync.stopSynchronizer();
+                return true;
+            }
+            break;
+        }
+        //Getters
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+            return true;
+
+        case 11: {
+            if (auto val = scheduler::tryRead<float>()) {
+                tank.setLevel(*val);
+                return true;
+            }
+            break;
+        }
+        case 12: {
+            if (auto val = scheduler::tryRead<float>()) {
+                tank.setFlow(*val);
+                return true;
+            }
+            break;
+        }
+
+        case 13: {
+            if (auto val = scheduler::tryRead<float>()) {
+                tank.setTemperature(*val);
+                return true;
+            }
+            break;
+        }
+        case 14: {
+            if (auto val = scheduler::tryRead<float>()) {
+                tank.setPressure(*val);
                 return true;
             }
             break;

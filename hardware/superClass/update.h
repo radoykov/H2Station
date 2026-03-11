@@ -10,6 +10,6 @@ namespace update {
         virtual ~IUpdate() = default;
 
         //Function updating the class properties
-        virtual void updateObj() = 0;
+        virtual void updateObj(int millsecUpdate) = 0;
     };
 }

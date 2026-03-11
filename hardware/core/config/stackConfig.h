@@ -5,7 +5,7 @@
 namespace hardwareConfig {
     struct CellStackStructure {
         int cellCount;
-        float cellActiveArea;
+        int cellActiveArea;
 
         float thermoneutralVoltage;
         float thermalCapacitance;

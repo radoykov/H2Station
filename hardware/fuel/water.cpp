@@ -1,12 +1,13 @@
 #include "water.h"
 
-hardware::Water::Water() : flow(0.0f), temperature(25.0f), level(10.0f), cellCurrentDensity(0) {
+hardware::Water::Water() : flow(0.0f), temperature(25.0f), level(10.0f), cellCurrentDensity(0), pressure(0) {
 }
 
 hardware::Water::Water(std::unique_ptr<configS> structure)
-    : SuperClass(std::move(structure), this, std::bind(&Water::recvComnQData, this, std::placeholders::_1), std::bind(&Water::comnCommitData, this),
-                 std::bind(&Water::retrieveData, this, std::placeholders::_1)), flow(0.0f), temperature(25.0f),
-      level(10.0f), cellCurrentDensity(0) {
+    : SuperClass(std::move(structure), this, std::bind(&Water::recvComnData, this, std::placeholders::_1),
+                 std::bind(&Water::sendSyncData, this),
+                 std::bind(&Water::recvSyncData, this, std::placeholders::_1)), flow(0.0f), temperature(25.0f),
+      level(10.0f), cellCurrentDensity(0), pressure(0) {
 }
 
 hardware::Water::~Water() {
@@ -24,6 +25,10 @@ float hardware::Water::getFlow() const {
     return this->flow;
 }
 
+float hardware::Water::getPressure() const {
+    return this->pressure;
+}
+
 void hardware::Water::setFlow(const float flow) {
     this->flow = flow;
 }
@@ -36,39 +41,37 @@ void hardware::Water::setTemperature(const float temperature) {
     this->temperature = temperature;
 }
 
-
-void hardware::Water::calculateFlow() {
-    int F = 96485; // C/mol
-    float molarVolume = 0.018f; // L/mol (liquid)
-    flow = (cellCurrentDensity * config->cellActiveArea / (2 * F)) * molarVolume; // Liters/s
+void hardware::Water::setPressure(const float pressure) {
+    this->pressure = pressure;
 }
 
-void hardware::Water::updateObj() {
-    //Need data from other class
-    this->calculateFlow();
+void hardware::Water::updateObj(int millsecUpdate) {
+    this->level - this->flow * std::chrono::duration<double>(millsecUpdate).count();
 }
 
-hardware::telemetrySendS hardware::Water::getData() {
+hardware::telemetrySendS hardware::Water::sendTelemetryData() {
     //Allocate only once and encapsulated in the method
     static telemetrySendS itank;
-    itank.set_flow(getFlow());
-    itank.set_temperature(getTemperature());
-    itank.set_level(getLevel());
+    itank.set_flow(this->flow);
+    itank.set_temperature(this->temperature);
+    itank.set_level(this->level);
     return itank;
 }
 
-void hardware::Water::recvComnQData(const comndQRecvS &data) {
+void hardware::Water::recvComnData(const comndQRecvS &data) {
     if (data.command() == comndQRecvS::SetWaterFlow) {
         this->setFlow(data.value());
     }
 }
 
-hardware::syncSendS hardware::Water::comnCommitData() {
+hardware::syncSendS hardware::Water::sendSyncData() {
     static syncSendS clockData;
-    clockData.set_state(this->status);
+    clockData.set_flow(this->flow);
     return clockData;
 }
 
-void hardware::Water::retrieveData(const syncRecvS &data) {
-    this->cellCurrentDensity = data.cellcurrentdensity();
+void hardware::Water::recvSyncData(const syncRecvS &data) {
+    //Calculate pressure difference
+    float delta = this->flow - data.flow();
+    this->pressure += delta * FLOW_TO_PRESSURE;
 }

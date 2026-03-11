@@ -7,11 +7,13 @@ message HandshakeMsg{
     ACK = 1; //acknowledge
   }
   Handshake type = 1;
+  //Only for stacks
+  float cellActiveArea = 2;
 }
 
 message Clock {
 }
-
+//Only in controller
 message DataTypes{
   oneof types {
     StackData stack = 1;
@@ -23,5 +25,5 @@ message StackData {
   float cellCurrentDensity = 2;
 }
 message WaterTankData {
-  int32 state = 3;
+  float flow = 3;
 }

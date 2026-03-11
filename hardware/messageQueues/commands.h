@@ -10,8 +10,8 @@ namespace messageQueues {
     private:
         zmq::context_t ctx;
         zmq::socket_t socket;
-        std::string id;
         std::function<void(T)> callbackFuncRecvData;
+        std::string id;
         std::string currentPort;
 
     public:
@@ -19,7 +19,7 @@ namespace messageQueues {
         }
 
         explicit Commands(const std::string &idParam, std::function<void(T)> funcRecv)
-            : ctx(1), socket(ctx, zmq::socket_type::dealer), id(idParam), callbackFuncRecvData(funcRecv) {
+            : ctx(1), socket(ctx, zmq::socket_type::dealer), callbackFuncRecvData(funcRecv), id(idParam) {
         }
 
         ~Commands() {
@@ -62,9 +62,6 @@ namespace messageQueues {
             if (!this->socket) return;
             interface::commands::HardwareMsg msg;
             msg.set_errormsg(text);
-            failedToStart
-                ? msg.set_command(interface::commands::HardwareMsg::FiledToStart)
-                : msg.set_command(interface::commands::HardwareMsg::UndefError);
             socket.send(zmq::buffer(msg.SerializeAsString()), zmq::send_flags::none);
         }
 

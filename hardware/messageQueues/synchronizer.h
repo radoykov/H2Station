@@ -21,18 +21,17 @@ namespace messageQueues {
 
         std::string id;
         std::function<T()> callbackFuncSendData;
-        std::function<void()> callbackUpdateFunc;
-        // Only store setter if U is not NoOp
-        std::conditional_t<std::is_same_v<U, NoOp>, std::monostate, std::function<void(U)> > callbackFuncReceiveData;
+        std::function<void(int millsecUpdate)> callbackUpdateFunc;
+        std::function<void(U)> callbackFuncReceiveData;
         std::string currentPort;
 
     public:
         Synchronizer() : ctx(1), socket(ctx, zmq::socket_type::dealer) {
         }
 
-        explicit Synchronizer(const std::string &idParam, std::function<void()> updateFunc, std::function<T()> funcSend,
-                              std::conditional_t<std::is_same_v<U, NoOp>, std::nullptr_t, std::function<void(U)> >
-                              funcReceive = nullptr)
+        explicit Synchronizer(const std::string &idParam, std::function<void(int)> updateFunc,
+                              std::function<T()> funcSend,
+                              std::function<void(U)> funcReceive)
             : ctx(1), socket(ctx, zmq::socket_type::dealer), id(idParam), callbackFuncSendData(funcSend),
               callbackUpdateFunc(updateFunc) {
             if constexpr (!std::is_same_v<U, NoOp>) {
@@ -49,7 +48,7 @@ namespace messageQueues {
         /**
         * @brief Configure the port and initialize communication
         */
-        bool initSynchronizer(const std::string &port) {
+        bool initSynchronizer(const std::string &port, float cellActiveArea = 0) {
             //Create fresh socket
             socket = zmq::socket_t(ctx, zmq::socket_type::dealer);
             currentPort = port;
@@ -59,6 +58,7 @@ namespace messageQueues {
 
             interface::controller::HandshakeMsg hello;
             hello.set_type(interface::controller::HandshakeMsg::Hello);
+            hello.set_cellactivearea(cellActiveArea);
             socket.send(zmq::buffer(hello.SerializeAsString()), zmq::send_flags::none);
 
             zmq::pollitem_t items[] = {{socket, 0, ZMQ_POLLIN, 0}};
@@ -77,7 +77,7 @@ namespace messageQueues {
         /**
         * @brief Listens for clock and do what needed
         */
-        void checkForMsg() {
+        void checkForMsg(int millsecUpdate) {
             if (!this->socket) return;
             //Check for messages
             if (!callbackFuncSendData) return;
@@ -88,7 +88,7 @@ namespace messageQueues {
             interface::controller::Clock dataClock;
             if (!dataClock.ParseFromArray(payload.data(), payload.size())) return;
             //Update obj
-            callbackUpdateFunc();
+            callbackUpdateFunc(millsecUpdate);
 
             //Send data
             auto funcData = callbackFuncSendData();

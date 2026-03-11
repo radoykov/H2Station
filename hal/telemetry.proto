@@ -24,13 +24,18 @@ message StackData {
   float temperature = 1;
 
   /**
+  * @brief Gives current density
+  */
+  float currentDensity = 2;
+
+  /**
   * @brief Gives overall current
   */
-  float current = 2;
+  float current = 3;
 
   /**
   * @brief Returns voltage measured
   */
-  float voltage = 3;
+  float voltage = 4;
 
 }

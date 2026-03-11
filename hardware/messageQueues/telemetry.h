@@ -14,7 +14,7 @@ namespace messageQueues {
         /**
         * @brief Function implemented to returns class data
         */
-        virtual T getData() = 0;
+        virtual T sendTelemetryData() = 0;
     };
 
     /**
@@ -50,7 +50,7 @@ namespace messageQueues {
         */
         void send() {
             if (!this->socket) return;
-            auto data = iobj->getData();
+            auto data = iobj->sendTelemetryData();
             socket.send(zmq::buffer(data.SerializeAsString()), zmq::send_flags::none);
         }
 
