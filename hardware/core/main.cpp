@@ -3,6 +3,7 @@
 #include "./config/stackConfig.h"
 #include "jsonTools/read.h"
 #include "scheduler/scheduler.h"
+#include "timer/timer.h"
 
 void printMenu();
 
@@ -23,12 +24,13 @@ int main(int argc, char *argv[]) {
     // stack.commands.initCommandQ(argv[2]);
     stack.telemetry.startTransmittingTelemetry(argv[3]);
     if (!stack.sync.initSynchronizer(argv[4], stack.getActiveArea()))return 1;
+    auto timer = timer::Timer();
 
     scheduler::Scheduler scheduler;
-    scheduler.addTask("Sync", 20, [&]() { stack.sync.checkForMsg(20); });
-    scheduler.addTask("Telemetry", 50, [&]() { stack.telemetry.send(); });
-    scheduler.addTask("Commands", 200, [&]() { stack.commands.checkMsgs(); });
-    scheduler.addTask("Terminal", 20, [&]() {
+    scheduler.addTask("Sync", timer.data->sync, [&]() { stack.sync.checkForMsg(timer.data->simulation); });
+    scheduler.addTask("Telemetry", timer.data->telemetry, [&]() { stack.telemetry.send(); });
+    scheduler.addTask("Commands", timer.data->commands, [&]() { stack.commands.checkMsgs(); });
+    scheduler.addTask("Terminal", timer.data->terminal, [&]() {
         scheduler::terinalFunction<hardware::CellStack>(stack, printMenu, executeCommand);
     });
     //Start
@@ -37,8 +39,6 @@ int main(int argc, char *argv[]) {
 
 void printMenu() {
     std::cout << "Stack menu : " << std::endl;
-
-
     std::cout << "1) Start transmitting telemetry data" << std::endl;
     std::cout << "2) Stop transmitting telemetry data" << std::endl;
     std::cout << "3) Start command communication" << std::endl;
@@ -56,7 +56,6 @@ void printMenu() {
     std::cout << "13) Set temperature" << std::endl;
     std::cout << "14) Set pressure" << std::endl;
 }
-
 
 bool executeCommand(hardware::CellStack &stack, int number, bool printText) {
     if (printText) {

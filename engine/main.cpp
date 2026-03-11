@@ -4,7 +4,6 @@
 #include <zmq_addon.hpp>
 
 #include "commands.pb.h"
-#include "fuel.pb.h"
 
 int main(int argc, char *argv[]) {
     // auto station = createStation();

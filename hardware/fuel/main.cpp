@@ -4,6 +4,7 @@
 #include "./config/waterConfig.h"
 #include "jsonTools/read.h"
 #include "scheduler/scheduler.h"
+#include "timer/timer.h"
 
 void printMenu();
 
@@ -12,13 +13,13 @@ bool executeCommand(hardware::Water &tank, int number, bool printText);
 /**
  * Start point for water tank
  * @param argc 2
- * @param argv File (configuragion name), command port, telemetry port, sync port
+ * @param argv File obj config,command port, telemetry port, sync port
  *
  */
 int main(int argc, char *argv[]) {
     //Check number of arguments
     if (argc < 5) return 1;
-    //Loading configuration file
+    //Loading configuration file for the obj
     std::string path = "C:\\Users\\alexr\\Projects\\H2Station\\hardware\\fuel\\config\\" + std::string(argv[1]);
     auto res = read<hardwareConfig::WaterStructure>(path.c_str());
 
@@ -29,12 +30,13 @@ int main(int argc, char *argv[]) {
     // tank.commands.initCommandQ(argv[2]);
     tank.telemetry.startTransmittingTelemetry(argv[3]);
     if (!tank.sync.initSynchronizer(argv[4]))return 1;
+    auto timer = timer::Timer();
 
     scheduler::Scheduler scheduler;
-    scheduler.addTask("Sync", 40, [&]() { tank.sync.checkForMsg(40); });
-    scheduler.addTask("Telemetry", 50, [&]() { tank.telemetry.send(); });
-    scheduler.addTask("Commands", 200, [&]() { tank.commands.checkMsgs(); });
-    scheduler.addTask("Terminal", 100, [&]() {
+    scheduler.addTask("Sync", timer.data->sync, [&]() { tank.sync.checkForMsg(timer.data->simulation); });
+    scheduler.addTask("Telemetry", timer.data->telemetry, [&]() { tank.telemetry.send(); });
+    scheduler.addTask("Commands", timer.data->commands, [&]() { tank.commands.checkMsgs(); });
+    scheduler.addTask("Terminal", timer.data->terminal, [&]() {
         scheduler::terinalFunction<hardware::Water>(tank, printMenu, executeCommand);
     });
     //Start
