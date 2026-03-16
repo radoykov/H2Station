@@ -9,9 +9,12 @@ namespace hardwareConfig {
         float telemetry;
         float commands;
         float terminal;
+        float connectionOrBind;
+        float pollMsgs;
     };
 
-    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(hardwareConfig::Timer, sync, simulation, telemetry, commands, terminal)
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(hardwareConfig::Timer, sync, simulation, telemetry, commands, terminal,
+                                       connectionOrBind, pollMsgs)
 }
 
 namespace timer {

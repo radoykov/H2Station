@@ -39,3 +39,15 @@ message StackData {
   float voltage = 4;
 
 }
+
+message Cooler{
+  /**
+  * @brief Cooling temperature
+  */
+  float temperature = 1;
+
+  /**
+  * @brief Cooling temperature
+  */
+  float flow = 2;
+}

@@ -1,5 +1,7 @@
 #include <thread>
 #include "./controller.h"
+#include "config/links.h"
+#include "jsonTools/read.h"
 #include "timer/timer.h"
 /**
 *@brief
@@ -8,7 +10,9 @@
  */
 int main(int argc, char *argv[]) {
     if (argc < 2) return 1;
-    controller::Controller controller;
+    std::string path = "C:\\Users\\alexr\\Projects\\H2Station\\hardware\\controller\\config\\modules.json";
+    auto res = read<hardwareConfig::LinksStructure>(path.c_str());
+    auto controller = controller::Controller(std::move(res));
     controller.initConnection(argv[1]);
     auto timer = timer::Timer();
 

@@ -11,8 +11,8 @@ namespace hardware {
     using configS = hardwareConfig::WaterStructure;
     using telemetrySendS = interface::telemetry::FuelTank;
     using comndQRecvS = interface::commands::WaterTank;
-    using syncSendS = interface::controller::WaterTankData;
-    using syncRecvS = interface::controller::WaterTankData;
+    using syncSendS = interface::controller::WaterTankDataIn;
+    using syncRecvS = interface::controller::WaterTankDataOut;
 
     class Water : public base::SuperClass<configS, telemetrySendS, comndQRecvS, syncSendS, syncRecvS> {
     private:

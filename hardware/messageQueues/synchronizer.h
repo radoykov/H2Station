@@ -4,9 +4,6 @@
 #include "controller.pb.h"
 
 namespace messageQueues {
-    struct NoOp {
-    };
-
     /**
      * @brief Template class managing data transfer between hardware classes
      * @tparam T Type of function that returns data
@@ -24,9 +21,14 @@ namespace messageQueues {
         std::function<void(int millsecUpdate)> callbackUpdateFunc;
         std::function<void(U)> callbackFuncReceiveData;
         std::string currentPort;
+        float connectionOrBindTime;
+        float pollMsgsTime;
 
     public:
         Synchronizer() : ctx(1), socket(ctx, zmq::socket_type::dealer) {
+            auto timer = timer::Timer();
+            this->connectionOrBindTime = timer.data->connectionOrBind;
+            this->pollMsgsTime = timer.data->pollMsgs;
         }
 
         explicit Synchronizer(const std::string &idParam, std::function<void(int)> updateFunc,
@@ -34,9 +36,10 @@ namespace messageQueues {
                               std::function<void(U)> funcReceive)
             : ctx(1), socket(ctx, zmq::socket_type::dealer), id(idParam), callbackFuncSendData(funcSend),
               callbackUpdateFunc(updateFunc) {
-            if constexpr (!std::is_same_v<U, NoOp>) {
-                callbackFuncReceiveData = funcReceive;
-            }
+            callbackFuncReceiveData = funcReceive;
+            auto timer = timer::Timer();
+            this->connectionOrBindTime = timer.data->connectionOrBind;
+            this->pollMsgsTime = timer.data->pollMsgs;
         }
 
         ~Synchronizer() {
@@ -54,7 +57,7 @@ namespace messageQueues {
             currentPort = port;
             socket.set(zmq::sockopt::routing_id, id);
             socket.connect("tcp://127.0.0.1:" + port);
-            std::this_thread::sleep_for(std::chrono::milliseconds(500));
+            std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<int>(connectionOrBindTime)));
 
             interface::controller::HandshakeMsg hello;
             hello.set_type(interface::controller::HandshakeMsg::Hello);
@@ -65,7 +68,8 @@ namespace messageQueues {
             zmq::message_t payload;
             // Wait up to timeout_ms for a message
             interface::controller::HandshakeMsg msg;
-            if (zmq::poll(items, 1, std::chrono::milliseconds(500)) > 0 && (items[0].revents & ZMQ_POLLIN)) {
+            if (zmq::poll(items, 1, std::chrono::milliseconds(static_cast<int>(pollMsgsTime))) > 0 && (
+                    items[0].revents & ZMQ_POLLIN)) {
                 if (!socket.recv(payload)) return false;
                 if (msg.ParseFromArray(payload.data(), payload.size()) && msg.type() ==
                     interface::controller::HandshakeMsg::ACK)
@@ -95,15 +99,14 @@ namespace messageQueues {
             socket.send(zmq::buffer(funcData.SerializeAsString()), zmq::send_flags::none);
 
             //Resive data
-            if constexpr (!std::is_same_v<U, NoOp>) {
-                zmq::pollitem_t items[] = {{socket, 0, ZMQ_POLLIN, 0}};
-                // Wait up to timeout_ms for a message
-                if (zmq::poll(items, 1, std::chrono::milliseconds(500)) > 0 && (items[0].revents & ZMQ_POLLIN)) {
-                    U data;
-                    if (!socket.recv(payload)) return;
-                    data.ParseFromArray(payload.data(), payload.size());
-                    callbackFuncReceiveData(data);
-                }
+            zmq::pollitem_t items[] = {{socket, 0, ZMQ_POLLIN, 0}};
+            // Wait up to timeout_ms for a message
+            if (zmq::poll(items, 1, std::chrono::milliseconds(static_cast<int>(pollMsgsTime))) > 0 && (
+                    items[0].revents & ZMQ_POLLIN)) {
+                U data;
+                if (!socket.recv(payload)) return;
+                data.ParseFromArray(payload.data(), payload.size());
+                callbackFuncReceiveData(data);
             }
         }
 

@@ -13,13 +13,21 @@ namespace messageQueues {
         std::function<void(T)> callbackFuncRecvData;
         std::string id;
         std::string currentPort;
+        float connectionOrBindTime;
+        float pollMsgsTime;
 
     public:
         Commands() : ctx(1), socket(ctx, zmq::socket_type::dealer) {
+            auto timer = timer::Timer();
+            this->connectionOrBindTime = timer.data->connectionOrBind;
+            this->pollMsgsTime = timer.data->pollMsgs;
         }
 
         explicit Commands(const std::string &idParam, std::function<void(T)> funcRecv)
             : ctx(1), socket(ctx, zmq::socket_type::dealer), callbackFuncRecvData(funcRecv), id(idParam) {
+            auto timer = timer::Timer();
+            this->connectionOrBindTime = timer.data->connectionOrBind;
+            this->pollMsgsTime = timer.data->pollMsgs;
         }
 
         ~Commands() {
@@ -37,7 +45,7 @@ namespace messageQueues {
             currentPort = port;
             socket.set(zmq::sockopt::routing_id, id);
             socket.connect("tcp://127.0.0.1:" + port);
-            std::this_thread::sleep_for(std::chrono::milliseconds(500));
+            std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<int>(connectionOrBindTime)));
         }
 
         /**
@@ -53,16 +61,37 @@ namespace messageQueues {
             T data;
             if (!data.ParseFromArray(payload.data(), payload.size()))return;
             callbackFuncRecvData(data);
+            //Send ACK
+            interface::commands::ModuleACK ack;
+            socket.send(zmq::buffer(ack.SerializeAsString()), zmq::send_flags::none);
         }
 
         /**
         * @brief Throw an exeption to the engine in critical situations
         */
-        void sendMsgs(const std::string &text, bool failedToStart) {
+        void sendMsgs(const std::string &text) {
+            static int deep = 0;
+            //Bottom of recursion
+            if (deep > 3) return;
             if (!this->socket) return;
             interface::commands::HardwareMsg msg;
             msg.set_errormsg(text);
             socket.send(zmq::buffer(msg.SerializeAsString()), zmq::send_flags::none);
+
+            //Wait for ACK
+            zmq::pollitem_t items[] = {{socket, 0, ZMQ_POLLIN, 0}};
+            zmq::message_t payload;
+            // Wait up to timeout_ms for a message
+            interface::commands::ModuleACK ackRecv;
+            if (zmq::poll(items, 1, std::chrono::milliseconds(static_cast<int>(pollMsgsTime))) > 0 && (
+                    items[0].revents & ZMQ_POLLIN)) {
+                if (!socket.recv(payload)) sendMsgs(text);
+                if (ackRecv.ParseFromArray(payload.data(), payload.size())) {
+                    deep = 0;
+                    return;
+                }
+            }
+            sendMsgs(text);
         }
 
         /**

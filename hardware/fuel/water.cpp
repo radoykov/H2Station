@@ -46,7 +46,8 @@ void hardware::Water::setPressure(const float pressure) {
 }
 
 void hardware::Water::updateObj(int millsecUpdate) {
-    this->level - this->flow * std::chrono::duration<double>(millsecUpdate).count();
+    // ml/s * s -> / 1000 -> liters
+    this->level -= (this->flow * std::chrono::duration<double>(millsecUpdate).count()) / 1000.0f;
 }
 
 hardware::telemetrySendS hardware::Water::sendTelemetryData() {
@@ -71,7 +72,5 @@ hardware::syncSendS hardware::Water::sendSyncData() {
 }
 
 void hardware::Water::recvSyncData(const syncRecvS &data) {
-    //Calculate pressure difference
-    float delta = this->flow - data.flow();
-    this->pressure += delta * FLOW_TO_PRESSURE;
+    this->pressure += data.pressure();
 }

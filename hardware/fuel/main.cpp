@@ -54,7 +54,7 @@ void printMenu() {
     std::cout << "6) Stop synchronizer" << std::endl;
     std::cout << "---------------------" << std::endl;
     std::cout << "7) Get level" << std::endl;
-    std::cout << "8) Get flow" << std::endl;
+    std::cout << "8) Get flow (mL/s)" << std::endl;
     std::cout << "9) Get temperature" << std::endl;
     std::cout << "10) Get pressure" << std::endl;
     std::cout << "---------------------" << std::endl;

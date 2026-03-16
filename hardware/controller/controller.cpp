@@ -2,7 +2,13 @@
 #include <algorithm>
 #include <thread>
 
-controller::Controller::Controller() : ctx(1), socket(ctx, zmq::socket_type::router), missedId(""), missedCount(0) {
+#include "timer/timer.h"
+
+controller::Controller::Controller(std::unique_ptr<hardwareConfig::LinksStructure> s) : ctx(1),
+    socket(ctx, zmq::socket_type::router), links(std::move(s)), missedId(""), missedCount(0) {
+    auto timer = timer::Timer();
+    this->connectionOrBindTime = timer.data->connectionOrBind;
+    this->pollMsgsTime = timer.data->pollMsgs;
 }
 
 controller::Controller::~Controller() {
@@ -14,15 +20,14 @@ controller::Controller::~Controller() {
 void controller::Controller::initConnection(const std::string &port) {
     this->socket.bind("tcp://127.0.0.1:" + port);
     //Wait to bind on some port
-    std::this_thread::sleep_for(std::chrono::milliseconds(500));
+    std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<int>(this->connectionOrBindTime)));
 }
 
 void controller::Controller::handshakes() {
     zmq::pollitem_t items[] = {{socket, 0, ZMQ_POLLIN, 0}};
     zmq::message_t identity, payload;
 
-    // Drain all pending handshakes before doing clock work
-    while (zmq::poll(items, 1, std::chrono::milliseconds(100)) > 0
+    while (zmq::poll(items, 1, std::chrono::milliseconds(static_cast<int>(pollMsgsTime))) > 0
            && (items[0].revents & ZMQ_POLLIN)) {
         if (!socket.recv(identity) || !socket.recv(payload)) continue;
 
@@ -32,15 +37,17 @@ void controller::Controller::handshakes() {
 
         if (msg.type() == interface::controller::HandshakeMsg::Hello) {
             if (idStr.find("water") != std::string::npos) {
-                if (!std::ranges::any_of(waterTanks, [&](const ControllerDataWaterTank &d) { return d.id == idStr; }))
+                if (!containsId(waterTanks, idStr))
                     waterTanks.emplace_back(ControllerDataWaterTank{idStr});
             } else if (idStr.find("stack") != std::string::npos) {
-                if (!std::ranges::any_of(stacks, [&](const ControllerDataStack &d) { return d.id == idStr; }))
+                if (!containsId(stacks, idStr))
                     stacks.emplace_back(ControllerDataStack{idStr, msg.cellactivearea()});
+            } else if (idStr.find("cooler") != std::string::npos) {
+                if (!containsId(coolers, idStr))
+                    coolers.emplace_back(ControllerDataCooler{idStr});
             } else {
                 continue;
             }
-            //Send ACK
             interface::controller::HandshakeMsg ack;
             ack.set_type(interface::controller::HandshakeMsg::ACK);
             socket.send(zmq::buffer(idStr), zmq::send_flags::sndmore);
@@ -54,30 +61,34 @@ void controller::Controller::sendClock() {
     handshakes();
 
     messages.clear(); // Don't accumulate stale messages across ticks
-
-    //Broadcast clock tick
-    auto sendClockTo = [this](const std::string &id) {
-        static interface::controller::Clock clockMsg;
-        socket.send(zmq::buffer(id), zmq::send_flags::sndmore);
-        socket.send(zmq::buffer(clockMsg.SerializeAsString()), zmq::send_flags::none);
-    };
-
+    //Broadcast
     for (const auto &[id, _]: stacks)
         sendClockTo(id);
     for (const auto &[id]: waterTanks)
         sendClockTo(id);
+    for (const auto &[id]: coolers)
+        sendClockTo(id);
 
-    //Collects data for a set of time
+    //Receiving data
+    recvMessages(waterTanks.size() + stacks.size() + coolers.size());
+
+    //Check for disappear dealers
+    checkForRedundancy(waterTanks.size() + stacks.size() + coolers.size());
+
+    //Returns agregated data
+    sendMessages();
+}
+
+void controller::Controller::recvMessages(int msgsCount) {
     zmq::pollitem_t items[] = {{socket, 0, ZMQ_POLLIN, 0}};
     int received = 0;
-    int target = waterTanks.size() + stacks.size();
-    if (target == 0) return;
+    if (msgsCount == 0) return;
 
     auto start = std::chrono::steady_clock::now();
-    auto timeout = std::chrono::milliseconds(500);
+    auto timeout = std::chrono::milliseconds(static_cast<int>(pollMsgsTime));
     zmq::message_t identity, payload;
 
-    while (received < target && std::chrono::steady_clock::now() - start < timeout) {
+    while (received < msgsCount && std::chrono::steady_clock::now() - start < timeout) {
         auto remaining = std::chrono::duration_cast<std::chrono::milliseconds>(
             timeout - (std::chrono::steady_clock::now() - start));
 
@@ -85,50 +96,50 @@ void controller::Controller::sendClock() {
             if (!socket.recv(identity) || !socket.recv(payload)) continue;
 
             std::string idStr = identity.to_string();
-            interface::controller::DataTypes data;
-            if (std::ranges::any_of(waterTanks, [&](const ControllerDataWaterTank &d) { return d.id == idStr; })) {
-                interface::controller::WaterTankData waterMsg;
+            interface::controller::DataTypesIn data;
+
+            if (containsId(waterTanks, idStr)) {
+                interface::controller::WaterTankDataIn waterMsg;
                 if (waterMsg.ParseFromArray(payload.data(), payload.size())) {
                     data.mutable_water()->CopyFrom(waterMsg);
                     messages.emplace_back(idStr, data);
                     received++;
                 }
-            } else {
-                interface::controller::StackData stackMsg;
+            } else if (containsId(stacks, idStr)) {
+                interface::controller::StackDataIn stackMsg;
                 if (stackMsg.ParseFromArray(payload.data(), payload.size())) {
                     data.mutable_stack()->CopyFrom(stackMsg);
                     messages.emplace_back(idStr, data);
                     received++;
                 }
+            } else if (containsId(coolers, idStr)) {
+                interface::controller::CoolerDataIn coolerMsg;
+                if (coolerMsg.ParseFromArray(payload.data(), payload.size())) {
+                    data.mutable_cooler()->CopyFrom(coolerMsg);
+                    messages.emplace_back(idStr, data);
+                    received++;
+                }
             }
-            // Ignore anything that isn't valid clock data
         }
     }
-    //Check if some dealer is not active
-    auto findMissing = [&]<typename T>(const std::vector<T> &ids) -> std::string {
-        for (const auto &item: ids) {
-            auto it = std::ranges::find_if(messages,
-                                           [&](const auto &msg) { return msg.first == item.id; });
-            if (it == messages.end())
-                return item.id;
-        }
-        return {};
-    };
-    if (messages.size() != (stacks.size() + waterTanks.size())) {
-        //Find the distinct id
+}
+
+void controller::Controller::checkForRedundancy(int msgsCount) {
+    if (messages.size() != msgsCount) {
         if (missedCount == 0) {
             missedId = findMissing(stacks);
-
             if (missedId.empty())
                 missedId = findMissing(waterTanks);
+            if (missedId.empty())
+                missedId = findMissing(coolers);
             missedCount++;
-            //Delete id
         } else if (missedCount >= MAX_MISSED) {
-            if (findMissing(stacks) == missedId) {
-                std::erase_if(stacks, [&](const ControllerDataStack &d) { return d.id == missedId; });
-            } else {
-                std::erase_if(waterTanks, [&](const ControllerDataWaterTank &d) { return d.id == missedId; });
-            }
+            if (findMissing(stacks) == missedId)
+                eraseId(stacks, missedId);
+            else if (findMissing(waterTanks) == missedId)
+                eraseId(waterTanks, missedId);
+            else if (findMissing(coolers) == missedId)
+                eraseId(coolers, missedId);
             missedCount = 0;
             missedId = "";
         } else {
@@ -138,70 +149,144 @@ void controller::Controller::sendClock() {
         missedCount = 0;
         missedId = "";
     }
+}
 
-    //Logic
-    //Suppliers - stack
-    //Consumers - waterTanks
-    float sumStack = 0.0, sumWater = 0.0, sumArea = 0.0;
-    for (auto &[id, msg]: messages) {
-        //Is in array
-        if (auto it = std::ranges::find_if(stacks, [&](const ControllerDataStack &d) { return d.id == id; });
-            it != stacks.end()) {
-            auto stack = msg.stack();
-            sumStack += stack.cellcurrentdensity();
+void controller::Controller::sendMessages() {
+    if (!links) return;
+
+    processModule(links->module1);
+    processModule(links->module2);
+}
+
+void controller::Controller::processModule(const std::vector<std::string> &module) {
+    float sumStackCurrent = 0.0f, sumStackTemp = 0.0f, sumArea = 0.0f;
+    float sumWaterFlow = 0.0f;
+    float sumCoolerFlow = 0.0f, sumCoolerTemp = 0.0f;
+
+    int nWater = 0, nCooler = 0, nStacks = 0;
+
+    //Collect data
+    for (const auto &id: module) {
+        auto msgIt = std::ranges::find_if(messages, [&](const auto &p) { return p.first == id; });
+        if (msgIt == messages.end()) continue;
+
+        auto &msg = msgIt->second;
+
+        if (auto it = findId(stacks, id); it != stacks.end()) {
+            sumStackCurrent += msg.stack().cellcurrentdensity();
+            sumStackTemp += msg.stack().temperature();
             sumArea += it->cellActiveArea;
-        } else {
-            auto water = msg.water();
-            sumWater += water.flow();
+            nStacks++;
+        } else if (containsId(waterTanks, id)) {
+            sumWaterFlow += msg.water().flow();
+            nWater++;
+        } else if (containsId(coolers, id)) {
+            sumCoolerFlow += msg.cooler().flow();
+            sumCoolerTemp += msg.cooler().temperature();
+            nCooler++;
         }
     }
-    //Prevents divition on zero
-    sumWater = sumWater > 0 ? sumWater : -0.001f;
-    sumStack = sumStack > 0 ? sumStack : 0.001f;
 
-    //Send to other devices calculated data
-    for (auto &[id, msg]: messages) {
-        interface::controller::DataTypes result;
+    if (sumArea <= 0) return;
 
-        if (std::ranges::any_of(waterTanks, [&](const ControllerDataWaterTank &d) { return d.id == id; })) {
-            // Use mutable_stack() to get a pointer to the embedded sub-message
-            //Calculate ratio
-            float myShareWater = (msg.water().flow() / sumWater) * sumStack;
-            result.mutable_water()->set_flow(
-                calculateFlow(sumArea, myShareWater)
-            );
-            //Send
+    // Calcutions
+    float expectedFlow = calculateFlow(sumArea, sumStackCurrent);
+
+    float pressureWaterStack = sumWaterFlow - expectedFlow;
+
+    float pressureStackCooler = sumCoolerFlow - expectedFlow;
+
+    // Send results
+    for (const auto &id: module) {
+        //Doesn't contain
+        if (auto msgIt = std::ranges::find_if(messages, [&](const auto &p) { return p.first == id; });
+            msgIt == messages.end())
+            continue;
+
+        interface::controller::DataTypesOut result;
+
+        // Stack
+        if (auto it = findId(stacks, id); it != stacks.end()) {
+            float areaShare = it->cellActiveArea / sumArea;
+
+            result.mutable_stack()->set_pressurewatertube(pressureWaterStack * areaShare);
+
+            result.mutable_stack()->set_pressurecoolertube(pressureStackCooler * areaShare);
+
+            if (nCooler > 0)
+                result.mutable_stack()->set_coolanttemperature(sumCoolerTemp / nCooler);
+
+            socket.send(zmq::buffer(id), zmq::send_flags::sndmore);
+            socket.send(zmq::buffer(result.stack().SerializeAsString()), zmq::send_flags::none);
+        }
+
+        // WaterTank
+        else if (containsId(waterTanks, id)) {
+            if (nWater > 0)
+                result.mutable_water()->set_pressure(pressureWaterStack / nWater);
+
             socket.send(zmq::buffer(id), zmq::send_flags::sndmore);
             socket.send(zmq::buffer(result.water().SerializeAsString()), zmq::send_flags::none);
-        } else {
-            //Calculate ratio
-            float myShareStack = (msg.stack().cellcurrentdensity() / sumStack) * sumWater;
-            //Extractiong each active area
-            if (auto it = std::ranges::find_if(stacks, [&](const ControllerDataStack &d) { return d.id == id; });
-                it != stacks.end()) {
-                result.mutable_stack()->set_cellcurrentdensity(
-                    calculateCurrentDensity(it->cellActiveArea, myShareStack)
-                );
-                //Send
-                socket.send(zmq::buffer(id), zmq::send_flags::sndmore);
-                socket.send(zmq::buffer(result.stack().SerializeAsString()), zmq::send_flags::none);
-            }
+        }
+
+        // Cooler
+        else if (containsId(coolers, id)) {
+            if (nCooler > 0)
+                result.mutable_cooler()->set_pressure(pressureStackCooler / nCooler);
+
+            if (nStacks > 0)
+                result.mutable_cooler()->set_stacktemperature(sumStackTemp / nStacks);
+
+            socket.send(zmq::buffer(id), zmq::send_flags::sndmore);
+            socket.send(zmq::buffer(result.cooler().SerializeAsString()), zmq::send_flags::none);
         }
     }
+}
+
+template<typename T>
+std::string controller::Controller::findMissing(const std::vector<T> &ids) {
+    for (const auto &item: ids) {
+        auto it = std::ranges::find_if(messages, [&](const auto &msg) {
+            return msg.first == item.id;
+        });
+
+        if (it == messages.end())
+            return item.id;
+    }
+
+    return {};
 }
 
 void controller::Controller::destroyConnection() {
     socket.close();
 }
 
-float controller::Controller::calculateFlow(float cellActiveArea, float cellCurrentDensity) {
-    int F = 96485; // C/mol
-    float molarVolume = 0.018f; // L/mol (liquid)
-    return (cellCurrentDensity * cellActiveArea / (2 * F)) * molarVolume; // Liters/s
+void controller::Controller::sendClockTo(const std::string &id) {
+    static interface::controller::Clock clockMsg;
+    socket.send(zmq::buffer(id), zmq::send_flags::sndmore);
+    socket.send(zmq::buffer(clockMsg.SerializeAsString()), zmq::send_flags::none);
 }
 
-float controller::Controller::calculateCurrentDensity(float cellActiveArea, float flowLitersPerSec) {
-    int F = 96485; // C/mol
-    float molarVolume = 0.018f; // L/mol
-    return (flowLitersPerSec * 2 * F) / (molarVolume * cellActiveArea);
+template<typename T>
+bool controller::Controller::containsId(const std::vector<T> &vec, const std::string &id) {
+    return std::ranges::any_of(vec, [&](const T &d) { return d.id == id; });
+}
+
+template<typename T>
+std::vector<T>::iterator controller::Controller::findId(std::vector<T> &vec, const std::string &id) {
+    return std::ranges::find_if(vec, [&](const T &d) { return d.id == id; });
+}
+
+template<typename T>
+void controller::Controller::eraseId(std::vector<T> &vec, const std::string &id) {
+    std::erase_if(vec, [&](const T &d) { return d.id == id; });
+}
+
+float controller::Controller::calculateFlow(float cellActiveArea, float cellCurrentDensity) {
+    constexpr float F = 96485.0f;      // C/mol
+    constexpr float molarMass = 0.018f; // kg/mol
+
+    float massFlow = (cellCurrentDensity * cellActiveArea / (2 * F)) * molarMass; // kg/s
+
+    return massFlow * 1000.0f; // mL/s (because 1 kg ≈ 1 L)
 }

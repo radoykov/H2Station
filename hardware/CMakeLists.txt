@@ -1,12 +1,7 @@
 ##Hardware library
-add_library(MessageQueues INTERFACE)
-target_sources(MessageQueues INTERFACE messageQueues/telemetry.h)
-target_include_directories(MessageQueues INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(MessageQueues INTERFACE HAL external_deps)
 
 add_library(Scheduler scheduler/scheduler.cpp scheduler/scheduler.h)
 target_include_directories(Scheduler PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-
 
 add_library(SuperClass INTERFACE)
 target_sources(SuperClass INTERFACE SuperClass/superClass.h SuperClass/update.h)
@@ -20,6 +15,11 @@ add_library(Timer timer/timer.h timer/timer.cpp)
 target_include_directories(Timer PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(Timer PRIVATE JsonRead external_deps)
 configure_file(timer/timer.json ${CMAKE_CURRENT_BINARY_DIR}/timer.json COPYONLY)
+
+add_library(MessageQueues INTERFACE)
+target_sources(MessageQueues INTERFACE messageQueues/telemetry.h)
+target_include_directories(MessageQueues INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(MessageQueues INTERFACE HAL external_deps Timer)
 
 # Helper macro to reduce repetition
 function(add_component name path)

@@ -11,8 +11,8 @@ namespace hardware {
     using configS = hardwareConfig::CellStackStructure;
     using telemetrySendS = interface::telemetry::StackData;
     using comndQRecvS = interface::commands::Stack;
-    using syncSendS = interface::controller::StackData;
-    using syncRecvS = interface::controller::StackData;
+    using syncSendS = interface::controller::StackDataIn;
+    using syncRecvS = interface::controller::StackDataOut;
 
     class CellStack : public base::SuperClass<configS, telemetrySendS, comndQRecvS, syncSendS, syncRecvS> {
     private:
@@ -20,8 +20,10 @@ namespace hardware {
         float voltage; //V
         float temperature; // deg.C
         float cellCurrentDensity; // A/cm2
-        float pressure;
+        float pressureWaterTube;
+        float pressureCoolerTube;
         static constexpr float CURRENT_TO_PRESSURE = 0.89f; // bar/(A/cm2)
+        float coolantTemperature;
         /**
          * @brief Updates temperature on passed duration
          */
@@ -58,10 +60,12 @@ namespace hardware {
 
         float getCurrentDensity() const;
 
-        float getPressure() const;
+        float getWaterTubePressure() const;
+
+        float getCoolerTubePressure() const;
 
         //In main used
-        int getActiveArea()const ;
+        int getActiveArea() const;
 
         //Setters for simulation
         void setTemperature(float temperature);
@@ -70,7 +74,8 @@ namespace hardware {
 
         void setCurrentDensity(float currentDensity);
 
-        void setPressure(float pressure);
+        void setCoolerTubePressure(float pressure);
 
+        void setWaterTubePressure(float pressure);
     };
 }

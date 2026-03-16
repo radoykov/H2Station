@@ -1,7 +1,9 @@
 {
   "sync": 20,
-  "simulation" : 20,
+  "simulation": 20,
   "telemetry": 50,
   "commands": 200,
-  "terminal": 100
+  "terminal": 100,
+  "connectionOrBind": 500,
+  "pollMsgs": 400
 }

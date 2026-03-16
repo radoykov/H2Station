@@ -1,0 +1,13 @@
+{
+  "module1": [
+    "stack_hw_01",
+    "stack_hw_02",
+    "cooler_hw_01",
+    "water_hw_01"
+  ],
+  "module2": [
+    "water_hw_02",
+    "cooler_hw_02",
+    "stack_hw_03"
+  ]
+}

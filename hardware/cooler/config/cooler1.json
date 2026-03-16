@@ -1,3 +1,8 @@
 {
-  "max_operating_temperature": 90
+  "serialNumber": "SN-2026-0023",
+  "mqId" : "cooler_hw_01",
+  "max_operating_temperature": 90,
+  "initial_temperature": 20,
+  "stack_t_initial" : 20,
+  "min_operating_temperature": 20
 }

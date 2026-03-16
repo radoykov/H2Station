@@ -14,16 +14,41 @@ message HandshakeMsg{
 message Clock {
 }
 //Only in controller
-message DataTypes{
+message DataTypesIn{
   oneof types {
-    StackData stack = 1;
-    WaterTankData water = 2;
+    StackDataIn stack = 1;
+    WaterTankDataIn water = 2;
+    CoolerDataIn cooler = 3;
   }
 };
-
-message StackData {
-  float cellCurrentDensity = 2;
+message DataTypesOut{
+  oneof types {
+    StackDataOut stack = 1;
+    WaterTankDataOut water = 2;
+    CoolerDataOut cooler = 3;
+  }
+};
+//Stack
+message StackDataIn {
+  float cellCurrentDensity = 1;
+  float temperature = 2;
 }
-message WaterTankData {
-  float flow = 3;
+message StackDataOut {
+  float pressureWaterTube = 1;
+  float pressureCoolerTube = 2;
+  float coolantTemperature = 3;
+}
+message WaterTankDataIn {
+  float flow = 1;
+}
+message WaterTankDataOut {
+  float pressure = 1;
+}
+message CoolerDataIn{
+  float temperature = 1;
+  float flow = 2;
+}
+message CoolerDataOut{
+  float pressure = 1;
+  float stackTemperature = 2;
 }

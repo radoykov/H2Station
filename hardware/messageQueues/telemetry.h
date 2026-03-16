@@ -2,6 +2,8 @@
 #include <thread>
 #include <zmq_addon.hpp>
 
+#include "timer/timer.h"
+
 namespace messageQueues {
     /**
      * @brief Telemetry interface
@@ -29,14 +31,21 @@ namespace messageQueues {
         ITelemetry<T> *iobj;
         std::string currentPort;
 
+        float connectionOrBindTime;
+
     public:
         Telemetry() : ctx(1), socket(ctx, zmq::socket_type::pub), iobj(nullptr) {
+            auto timer = timer::Timer();
+            this->connectionOrBindTime = timer.data->connectionOrBind;
         }
 
 
         explicit Telemetry(ITelemetry<T> *obj) : iobj(obj) {
             this->ctx = zmq::context_t(1);
             this->socket = zmq::socket_t(this->ctx, zmq::socket_type::pub);
+
+            auto timer = timer::Timer();
+            this->connectionOrBindTime = timer.data->connectionOrBind;
         }
 
         ~Telemetry() {
@@ -64,7 +73,7 @@ namespace messageQueues {
             currentPort = port;
             this->socket.connect("tcp://127.0.0.1:" + port);
             //Wait to bind on some port
-            std::this_thread::sleep_for(std::chrono::milliseconds(500));
+            std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<int>(connectionOrBindTime)));
         }
 
         /**

@@ -49,12 +49,14 @@ void printMenu() {
     std::cout << "7) Get voltage" << std::endl;
     std::cout << "8) Get current density" << std::endl;
     std::cout << "9) Get temperature" << std::endl;
-    std::cout << "10) Get pressure" << std::endl;
+    std::cout << "10) Get water tube pressure" << std::endl;
+    std::cout << "11) Get cooler tube pressure" << std::endl;
     std::cout << "---------------------" << std::endl;
-    std::cout << "11) Set voltage" << std::endl;
-    std::cout << "12) Set current density" << std::endl;
-    std::cout << "13) Set temperature" << std::endl;
-    std::cout << "14) Set pressure" << std::endl;
+    std::cout << "12) Set voltage" << std::endl;
+    std::cout << "13) Set current density" << std::endl;
+    std::cout << "14) Set temperature" << std::endl;
+    std::cout << "15) Set water tube pressure" << std::endl;
+    std::cout << "16) Set cooler tube pressure" << std::endl;
 }
 
 bool executeCommand(hardware::CellStack &stack, int number, bool printText) {
@@ -103,23 +105,31 @@ bool executeCommand(hardware::CellStack &stack, int number, bool printText) {
                 break;
             }
             case 10: {
-                std::cout << "Current pressure: " << stack.getPressure() << std::endl;
+                std::cout << "Current water tube pressure: " << stack.getWaterTubePressure() << std::endl;
                 break;
             }
             case 11: {
-                std::cout << "New voltage: ";
+                std::cout << "Current cooler tube pressure: " << stack.getCoolerTubePressure() << std::endl;
                 break;
             }
             case 12: {
-                std::cout << "New current: ";
+                std::cout << "New voltage: ";
                 break;
             }
             case 13: {
-                std::cout << "New temperature: ";
+                std::cout << "New current: ";
                 break;
             }
             case 14: {
-                std::cout << "New pressure: ";
+                std::cout << "New temperature: ";
+                break;
+            }
+            case 15: {
+                std::cout << "New water tube pressure: ";
+                break;
+            }
+            case 16: {
+                std::cout << "New cooler tube pressure: ";
                 break;
             }
 
@@ -181,9 +191,10 @@ bool executeCommand(hardware::CellStack &stack, int number, bool printText) {
         case 8:
         case 9:
         case 10:
+        case 11:
             return true;
 
-        case 11: {
+        case 12: {
             if (auto val = scheduler::tryRead<float>()) {
                 stack.setVoltage(*val);
                 return true;
@@ -191,7 +202,7 @@ bool executeCommand(hardware::CellStack &stack, int number, bool printText) {
             break;
         }
 
-        case 12: {
+        case 13: {
             if (auto val = scheduler::tryRead<float>()) {
                 stack.setCurrentDensity(*val);
                 return true;
@@ -199,16 +210,23 @@ bool executeCommand(hardware::CellStack &stack, int number, bool printText) {
             break;
         }
 
-        case 13: {
+        case 14: {
             if (auto val = scheduler::tryRead<float>()) {
                 stack.setTemperature(*val);
                 return true;
             }
             break;
         }
-        case 14: {
+        case 15: {
             if (auto val = scheduler::tryRead<float>()) {
-                stack.setPressure(*val);
+                stack.setWaterTubePressure(*val);
+                return true;
+            }
+            break;
+        }
+        case 16: {
+            if (auto val = scheduler::tryRead<float>()) {
+                stack.setCoolerTubePressure(*val);
                 return true;
             }
             break;

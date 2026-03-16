@@ -14,6 +14,14 @@ message HandshakeMsg{
   ModuleType module = 2;
 }
 
+//Hardware Messages
+message HardwareMsg{
+  string errorMsg = 1;
+}
+
+message ModuleACK{
+}
+
 //Engine Messages
 message Stack{
   enum CommandType{
@@ -31,10 +39,10 @@ message WaterTank{
   float value = 2;
 }
 
-//Hardware Messages
-message HardwareMsg{
-  string errorMsg = 1;
-}
-
-message ModuleACK{
+message Cooler{
+  enum CommandType{
+    SetFluidFlow = 0;
+  }
+  CommandType command = 1;
+  float value = 2;
 }
