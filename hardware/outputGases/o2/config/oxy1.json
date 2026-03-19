@@ -1,4 +1,6 @@
 {
+  "serialNumber": "SN-2024-0055",
+  "mqId" : "o2_hw_01",
   "temperature": 18.5,
   "capacity": 40.0,
   "pressure": 350.0

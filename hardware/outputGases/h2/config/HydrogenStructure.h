@@ -2,7 +2,7 @@
 #include "nlohmann/json.hpp"
 
 namespace hardwareConfig {
-    struct H2Structure {
+    struct HydrogenStructure {
         float temperature;
         float capacity;
         float pressure;
@@ -10,5 +10,5 @@ namespace hardwareConfig {
         std::string mqId;
     };
 
-    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(hardwareConfig::H2Structure, temperature, capacity, pressure, serialNumber, mqId)
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(hardwareConfig::HydrogenStructure, temperature, capacity, pressure, serialNumber, mqId)
 }
