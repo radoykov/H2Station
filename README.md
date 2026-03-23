@@ -51,3 +51,8 @@ And when initializing objects will pass configuration (ip, modbus ips ...) in ou
 in JSON data that repeats MUST be the same , in reality this will be other things
 
 ## Each module is going to be run one single thread, achieving fast and efficient data calculation and transaction.
+
+Using my custom sheduler the functions have to be non-blocking.
+
+TESTS:
+-- Testing by hand hardware modules interaction between each other.
