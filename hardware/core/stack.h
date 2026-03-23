@@ -20,16 +20,13 @@ namespace hardware {
         float voltage; //V
         float temperature; // deg.C
         float cellCurrentDensity; // A/cm2
-        float pressureWaterTube;
-        float pressureCoolerTube;
-        static constexpr float CURRENT_TO_PRESSURE = 0.89f; // bar/(A/cm2)
+        //Others
         float coolantTemperature;
+
         /**
          * @brief Updates temperature on passed duration
          */
-
-
-        void updateTemperature(std::chrono::duration<double> sec);
+        void updateTemperature(double sec);
 
         void calculateVoltage();
 
@@ -60,10 +57,6 @@ namespace hardware {
 
         float getCurrentDensity() const;
 
-        float getWaterTubePressure() const;
-
-        float getCoolerTubePressure() const;
-
         //In main used
         int getActiveArea() const;
 
@@ -73,9 +66,5 @@ namespace hardware {
         void setVoltage(float voltage);
 
         void setCurrentDensity(float currentDensity);
-
-        void setCoolerTubePressure(float pressure);
-
-        void setWaterTubePressure(float pressure);
     };
 }

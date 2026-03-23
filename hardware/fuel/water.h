@@ -19,10 +19,7 @@ namespace hardware {
         float flow;
         float temperature;
         float level;
-        //Props that need for calculation
-        float cellCurrentDensity;
-        float pressure;
-        static constexpr float FLOW_TO_PRESSURE = 100000.0f; // bar/(L/s)
+        float pressure; // [-10 ; 30] bar
 
         //Telemetry
         telemetrySendS sendTelemetryData() override;

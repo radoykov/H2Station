@@ -4,5 +4,7 @@
   "max_operating_temperature": 90,
   "initial_temperature": 20,
   "stack_t_initial" : 20,
-  "min_operating_temperature": 20
+  "min_operating_temperature": 20,
+  "k_exchange": 0.3,
+  "k_cooling" : 0.3
 }

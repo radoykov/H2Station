@@ -9,5 +9,6 @@
   "coolantTemperature": 25.0,
   "min_operating_temperature": 50,
   "max_operating_temperature": 80,
-  "initial_temperaturfe": 20
+  "initial_temperaturfe": 20,
+  "k_cooling": 0.4
 }

@@ -1,13 +1,13 @@
 #include "water.h"
 
-hardware::Water::Water() : flow(0.0f), temperature(25.0f), level(10.0f), cellCurrentDensity(0), pressure(0) {
+hardware::Water::Water() : flow(0.0f), temperature(25.0f), level(10.0f), pressure(0) {
 }
 
 hardware::Water::Water(std::unique_ptr<configS> structure)
     : SuperClass(std::move(structure), this, std::bind(&Water::recvComnData, this, std::placeholders::_1),
                  std::bind(&Water::sendSyncData, this),
                  std::bind(&Water::recvSyncData, this, std::placeholders::_1)), flow(0.0f), temperature(25.0f),
-      level(10.0f), cellCurrentDensity(0), pressure(0) {
+      level(10.0f), pressure(0) {
 }
 
 hardware::Water::~Water() {
@@ -47,7 +47,7 @@ void hardware::Water::setPressure(const float pressure) {
 
 void hardware::Water::updateObj(int millsecUpdate) {
     // ml/s * s -> / 1000 -> liters
-    this->level -= (this->flow * std::chrono::duration<double>(millsecUpdate).count()) / 1000.0f;
+    this->level -= (this->flow * (millsecUpdate / 1000.0f)) / 1000.0f;
 }
 
 hardware::telemetrySendS hardware::Water::sendTelemetryData() {
@@ -72,5 +72,6 @@ hardware::syncSendS hardware::Water::sendSyncData() {
 }
 
 void hardware::Water::recvSyncData(const syncRecvS &data) {
-    this->pressure += data.pressure();
+    static float k = 10.0f;
+    this->pressure +=  k * data.pressure();
 }

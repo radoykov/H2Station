@@ -38,7 +38,7 @@ int main(int argc, char *argv[]) {
 }
 
 void printMenu() {
-    std::cout << "Stack menu : " << std::endl;
+    std::cout << "Cooler menu : " << std::endl;
     std::cout << "1) Start transmitting telemetry data" << std::endl;
     std::cout << "2) Stop transmitting telemetry data" << std::endl;
     std::cout << "3) Start command communication" << std::endl;
@@ -46,13 +46,11 @@ void printMenu() {
     std::cout << "5) Start synchronizer" << std::endl;
     std::cout << "6) Stop synchronizer" << std::endl;
     std::cout << "---------------------" << std::endl;
-    std::cout << "7) Get flow (mL/s)" << std::endl;
+    std::cout << "7) Get flow (L/s)" << std::endl;
     std::cout << "8) Get temperature" << std::endl;
-    std::cout << "9) Get pressure" << std::endl;
     std::cout << "---------------------" << std::endl;
-    std::cout << "10) Set flow" << std::endl;
-    std::cout << "11) Set temperature" << std::endl;
-    std::cout << "11) Set pressure" << std::endl;
+    std::cout << "9) Set flow" << std::endl;
+    std::cout << "10) Set temperature" << std::endl;
 }
 
 bool executeCommand(hardware::Cooler &cooler, int number, bool printText) {
@@ -98,19 +96,11 @@ bool executeCommand(hardware::Cooler &cooler, int number, bool printText) {
                 break;
             }
             case 9: {
-                std::cout << "Current pressure: " << cooler.getPressure() << std::endl;
-                break;
-            }
-            case 10: {
                 std::cout << "New flow: ";
                 break;
             }
-            case 11: {
+            case 10: {
                 std::cout << "New temperature: ";
-                break;
-            }
-            case 12: {
-                std::cout << "New pressure: ";
                 break;
             }
             default:
@@ -169,10 +159,9 @@ bool executeCommand(hardware::Cooler &cooler, int number, bool printText) {
 
         case 7:
         case 8:
-        case 9:
             return true;
 
-        case 10: {
+        case 9: {
             if (auto val = scheduler::tryRead<float>()) {
                 cooler.setFlow(*val);
                 return true;
@@ -180,16 +169,9 @@ bool executeCommand(hardware::Cooler &cooler, int number, bool printText) {
             break;
         }
 
-        case 11: {
+        case 10: {
             if (auto val = scheduler::tryRead<float>()) {
                 cooler.setTemperature(*val);
-                return true;
-            }
-            break;
-        }
-        case 12: {
-            if (auto val = scheduler::tryRead<float>()) {
-                cooler.setPressure(*val);
                 return true;
             }
             break;

@@ -1,9 +1,7 @@
 #include "stack.h"
 
 hardware::CellStack::CellStack()
-    : cells(std::vector<Cell>()), voltage(0), temperature(25), cellCurrentDensity(0), pressureWaterTube(0),
-      pressureCoolerTube(0),
-      coolantTemperature(20) {
+    : cells(std::vector<Cell>()), voltage(0), temperature(25), cellCurrentDensity(0), coolantTemperature(20) {
 }
 
 
@@ -11,8 +9,7 @@ hardware::CellStack::CellStack(std::unique_ptr<configS> structure)
     : SuperClass(std::move(structure), this, std::bind(&CellStack::recvComnData, this, std::placeholders::_1),
                  std::bind(&CellStack::sendSyncData, this),
                  std::bind(&CellStack::recvSyncData, this, std::placeholders::_1)), cells(std::vector<Cell>()),
-      voltage(0), temperature(25), cellCurrentDensity(0), pressureWaterTube(0), pressureCoolerTube(0),
-      coolantTemperature(config->coolantTemperature) {
+      voltage(0), temperature(25), cellCurrentDensity(0), coolantTemperature(config->coolantTemperature) {
     this->cells.reserve(config->cellCount);
     for (int i = 0; i < config->cellCount; i++) {
         cells.push_back(Cell());
@@ -43,14 +40,6 @@ float hardware::CellStack::getCurrentDensity() const {
     return this->cellCurrentDensity;
 }
 
-float hardware::CellStack::getWaterTubePressure() const {
-    return this->pressureWaterTube;
-}
-
-float hardware::CellStack::getCoolerTubePressure() const {
-    return this->pressureCoolerTube;
-}
-
 int hardware::CellStack::getActiveArea() const {
     return config->cellActiveArea;
 }
@@ -67,15 +56,7 @@ void hardware::CellStack::setCurrentDensity(float currentDensity) {
     this->cellCurrentDensity = currentDensity;
 }
 
-void hardware::CellStack::setWaterTubePressure(float pressure) {
-    this->pressureWaterTube = pressure;
-}
-
-void hardware::CellStack::setCoolerTubePressure(float pressure) {
-    this->pressureCoolerTube = pressure;
-}
-
-void hardware::CellStack::updateTemperature(std::chrono::duration<double> sec) {
+void hardware::CellStack::updateTemperature(double sec) {
     // Total current from current density
     double I = cellCurrentDensity * config->cellActiveArea;
 
@@ -89,7 +70,7 @@ void hardware::CellStack::updateTemperature(std::chrono::duration<double> sec) {
     double dTdt = (Qgen - Qcool) / config->thermalCapacitance;
 
     // Integrate
-    temperature += dTdt * sec.count();
+    temperature += dTdt * sec;
 
     if (temperature > config->max_operating_temperature)
         temperature = config->max_operating_temperature;
@@ -107,12 +88,12 @@ hardware::telemetrySendS hardware::CellStack::sendTelemetryData() {
 
 void hardware::CellStack::updateObj(int millsec) {
     calculateVoltage();
-    updateTemperature(std::chrono::milliseconds(millsec));
+    updateTemperature(millsec / 1000.0f);
 }
 
 void hardware::CellStack::recvComnData(const comndQRecvS &data) {
     if (data.command() == comndQRecvS::SetCurrentDensity) {
-        this->setCurrentDensity(data.value());
+        this->cellCurrentDensity = data.value();
     }
 }
 
@@ -125,6 +106,4 @@ hardware::syncSendS hardware::CellStack::sendSyncData() {
 
 void hardware::CellStack::recvSyncData(const syncRecvS &data) {
     this->coolantTemperature = data.coolanttemperature();
-    this->pressureCoolerTube += data.pressurecoolertube();;
-    this->pressureWaterTube += data.pressurewatertube();
 }

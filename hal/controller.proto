@@ -19,6 +19,8 @@ message DataTypesIn{
     StackDataIn stack = 1;
     WaterTankDataIn water = 2;
     CoolerDataIn cooler = 3;
+    OxygenDataIn oxygen = 4;
+    HydrogenDataIn hydrogen = 5;
   }
 };
 message DataTypesOut{
@@ -26,29 +28,46 @@ message DataTypesOut{
     StackDataOut stack = 1;
     WaterTankDataOut water = 2;
     CoolerDataOut cooler = 3;
+    OxygenDataOut oxygen = 4;
+    HydrogenDataOut hydrogen = 5;
   }
 };
 //Stack
+//Difference cellDencity, flow, valve -> pressureDif
+//Flow, dencity do not have access to other value , but valve doesn't need
 message StackDataIn {
   float cellCurrentDensity = 1;
   float temperature = 2;
 }
 message StackDataOut {
-  float pressureWaterTube = 1;
-  float pressureCoolerTube = 2;
-  float coolantTemperature = 3;
+  float coolantTemperature = 4;
 }
+
 message WaterTankDataIn {
   float flow = 1;
 }
 message WaterTankDataOut {
   float pressure = 1;
 }
+
 message CoolerDataIn{
   float temperature = 1;
   float flow = 2;
 }
 message CoolerDataOut{
-  float pressure = 1;
   float stackTemperature = 2;
+}
+
+message HydrogenDataIn{
+  int64 valvePos = 1;
+}
+message HydrogenDataOut{
+  float incomingFlowH2 = 1;
+}
+
+message OxygenDataIn{
+  int64 valvePos = 1;
+}
+message OxygenDataOut{
+  float incomingFlowO2 = 1;
 }

@@ -1,3 +1,4 @@
+#include <iomanip>
 #include "h2.h"
 #include "iostream"
 #include "../../jsonTools/read.h"
@@ -51,11 +52,13 @@ void printMenu() {
     std::cout << "8) Get inner pressure" << std::endl;
     std::cout << "9) Get temperature" << std::endl;
     std::cout << "10) Get valve position [0, 100] " << std::endl;
+    std::cout << "11) Get refueling flow" << std::endl;
     std::cout << "---------------------" << std::endl;
-    std::cout << "11) Set outer pressure" << std::endl;
-    std::cout << "12) Set inner pressure" << std::endl;
-    std::cout << "13) Set temperature" << std::endl;
-    std::cout << "14) Set valve position" << std::endl;
+    std::cout << "12) Set outer pressure" << std::endl;
+    std::cout << "13) Set inner pressure" << std::endl;
+    std::cout << "14) Set temperature" << std::endl;
+    std::cout << "15) Set valve position" << std::endl;
+    std::cout << "16) Set refueling flow" << std::endl;
 }
 
 bool executeCommand(hardware::HydrogenTank &h2Tank, int number, bool printText) {
@@ -93,11 +96,12 @@ bool executeCommand(hardware::HydrogenTank &h2Tank, int number, bool printText) 
                 break;
             }
             case 7: {
-                std::cout << "Current outer pressure: " << h2Tank.getOuterPressure() << std::endl;
+                std::cout << "Current outer pressure: " << std::fixed << std::setprecision(6)
+                        << h2Tank.getOuterPressure() << std::endl;
                 break;
             }
             case 8: {
-                std::cout << "Current innner pressure: " << h2Tank.getInnerPressure() << std::endl;
+                std::cout << "Current innner pressure: " << std::fixed << std::setprecision(6) << h2Tank.getInnerPressure() << std::endl;
                 break;
             }
             case 9: {
@@ -109,19 +113,27 @@ bool executeCommand(hardware::HydrogenTank &h2Tank, int number, bool printText) 
                 break;
             }
             case 11: {
-                std::cout << "Current outer pressure: ";
+                std::cout << "Current refueling flow: " << h2Tank.getRefuelingFlow() << std::endl;
                 break;
             }
             case 12: {
-                std::cout << "Current inner pressure: ";
+                std::cout << "Current outer pressure: ";
                 break;
             }
             case 13: {
-                std::cout << "New temperature: ";
+                std::cout << "Current inner pressure: ";
                 break;
             }
             case 14: {
+                std::cout << "New temperature: ";
+                break;
+            }
+            case 15: {
                 std::cout << "New valve position: ";
+                break;
+            }
+            case 16: {
+                std::cout << "New refueling flow: ";
                 break;
             }
             default:
@@ -182,33 +194,41 @@ bool executeCommand(hardware::HydrogenTank &h2Tank, int number, bool printText) 
         case 8:
         case 9:
         case 10:
+        case 11:
             return true;
 
-        case 11: {
-            if (auto val = scheduler::tryRead<float>()) {
+        case 12: {
+            if (auto val = scheduler::tryRead<double>()) {
                 h2Tank.setOuterPressure(*val);
                 return true;
             }
             break;
         }
-        case 12: {
-            if (auto val = scheduler::tryRead<float>()) {
+        case 13: {
+            if (auto val = scheduler::tryRead<double>()) {
                 h2Tank.setInnerPressure(*val);
                 return true;
             }
             break;
         }
 
-        case 13: {
+        case 14: {
             if (auto val = scheduler::tryRead<float>()) {
                 h2Tank.setTemperature(*val);
                 return true;
             }
             break;
         }
-        case 14: {
+        case 15: {
             if (auto val = scheduler::tryRead<float>()) {
                 h2Tank.setValve(*val);
+                return true;
+            }
+            break;
+        }
+        case 16: {
+            if (auto val = scheduler::tryRead<float>()) {
+                h2Tank.setRefuelingFlow(*val);
                 return true;
             }
             break;

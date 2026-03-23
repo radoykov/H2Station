@@ -1,13 +1,15 @@
 #include "o2.h"
 
-hardware::OxygenTank::OxygenTank() : outerPressure(0), innerPressure(0), temperature(20), valve(0), incomingFlow(0) {
+hardware::OxygenTank::OxygenTank() : outerPressure(0), innerPressure(0), temperature(20), valve(0), incomingFlow(0),
+                                     isRefueling(false), refuelingFlow(0) {
 }
 
 hardware::OxygenTank::OxygenTank(std::unique_ptr<hardwareConfig::OxygenStructure> s) : SuperClass(std::move(s),
         this, std::bind(&OxygenTank::recvComnData, this, std::placeholders::_1),
         std::bind(&OxygenTank::sendSyncData, this),
         std::bind(&OxygenTank::recvSyncData, this, std::placeholders::_1)), outerPressure(0),
-    innerPressure(0), temperature(config->temperature), valve(0), incomingFlow(0) {
+    innerPressure(0), temperature(config->temperature), valve(0), incomingFlow(0), isRefueling(false),
+    refuelingFlow(0) {
 }
 
 hardware::OxygenTank::~OxygenTank() {
@@ -19,11 +21,17 @@ void hardware::OxygenTank::updateInnerValues(float sec) {
     float passedFlow = incomingFlow * openRatio;
     float blockedFlow = incomingFlow * (1.0f - openRatio);
 
-    outerPressure += blockedFlow * OUTER_PRESSURE_GAIN * sec;
+    outerPressure += blockedFlow * config->outer_pressure_gain * sec;
+    innerPressure += (passedFlow * config->inner_pressure_gain * sec) / config->capacity;
+    temperature += passedFlow * config->temp_gain * sec;
 
-    innerPressure += passedFlow * INNER_PRESSURE_GAIN * sec;
+    outerPressure -= config->k_loose * sec;
 
-    temperature += passedFlow * TEMP_GAIN * sec;
+    //Cheching only inner tube max pressure
+    if (outerPressure > config->max_outer_pressure) outerPressure = config->max_outer_pressure;
+
+    //Non-negative
+    if (outerPressure < 0) outerPressure = 0;
 }
 
 hardware::telemetrySendS hardware::OxygenTank::sendTelemetryData() {
@@ -40,6 +48,14 @@ void hardware::OxygenTank::recvComnData(const comndQRecvS &data) {
     if (data.command() == comndQRecvS::SetValve && data.value() >= 0 && data.value() <= 100) {
         this->valve = data.value();
     }
+    if (data.command() == comndQRecvS::StartRefueling && data.value() > 0) {
+        refuelingFlow = data.value();
+        isRefueling = true;
+    }
+    if (data.command() == comndQRecvS::StopRefueling) {
+        refuelingFlow = 0;
+        isRefueling = false;
+    }
 }
 
 hardware::syncSendS hardware::OxygenTank::sendSyncData() {
@@ -52,15 +68,18 @@ void hardware::OxygenTank::recvSyncData(const syncRecvS &data) {
 }
 
 void hardware::OxygenTank::updateObj(int millsec) {
-    updateInnerValues(std::chrono::duration<float>(static_cast<int>(millsec)));
+    updateInnerValues(millsec / 1000.0f);
+    if (isRefueling) {
+        refueling(millsec / 1000.0f);
+    }
 }
 
 
-float hardware::OxygenTank::getOuterPressure() const {
+double hardware::OxygenTank::getOuterPressure() const {
     return this->outerPressure;
 }
 
-float hardware::OxygenTank::getInnerPressure() const {
+double hardware::OxygenTank::getInnerPressure() const {
     return this->innerPressure;
 }
 
@@ -72,11 +91,15 @@ int hardware::OxygenTank::getValve() const {
     return this->valve;
 }
 
-void hardware::OxygenTank::setOuterPressure(float outerPressure) {
+float hardware::OxygenTank::getRefuelingFlow() const {
+    return this->refuelingFlow;
+}
+
+void hardware::OxygenTank::setOuterPressure(double outerPressure) {
     this->outerPressure = outerPressure;
 }
 
-void hardware::OxygenTank::setInnerPressure(float innerPressure) {
+void hardware::OxygenTank::setInnerPressure(double innerPressure) {
     this->innerPressure = innerPressure;
 }
 
@@ -86,4 +109,19 @@ void hardware::OxygenTank::setTemperature(float temperature) {
 
 void hardware::OxygenTank::setValve(int val) {
     this->valve = val;
+}
+
+void hardware::OxygenTank::setRefuelingFlow(float refuelingFlow) {
+    if (refuelingFlow > 0) {
+        this->refuelingFlow = refuelingFlow;
+        this->isRefueling = true;
+    } else {
+        this->refuelingFlow = 0;
+        this->isRefueling = false;
+    }
+}
+
+void hardware::OxygenTank::refueling(float sec) {
+    innerPressure -= refuelingFlow * config->inner_pressure_gain * sec;
+    temperature -= refuelingFlow * config->temp_cooling_gain * sec;
 }

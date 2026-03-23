@@ -1,8 +1,8 @@
 #pragma once
-#include "./config/CoolerStructure.h"
 #include <memory>
 #include "controller.pb.h"
 #include "telemetry.pb.h"
+#include "./config/CoolerStructure.h"
 #include "./superClass/superClass.h"
 
 namespace hardware {
@@ -16,9 +16,8 @@ namespace hardware {
     private:
         float temperature;
         float flow;
-        //Used vars for calculation
+        //Others
         float stackTemp;
-        float pressure;
         //Queues
         //Telemetry
         telemetrySendS sendTelemetryData() override;
@@ -36,7 +35,7 @@ namespace hardware {
     public:
         Cooler();
 
-        explicit Cooler(std::unique_ptr<hardwareConfig::CoolerStructure> config);
+        explicit Cooler(std::unique_ptr<hardwareConfig::CoolerStructure> structure);
 
         ~Cooler() override;
 
@@ -44,12 +43,10 @@ namespace hardware {
         float getTemperature() const;
 
         float getFlow() const;
-        float getPressure() const;
 
         //Setters
         void setTemperature(float temperature);
 
         void setFlow(float flow);
-        void setPressure(float pressure);
     };
 }

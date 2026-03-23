@@ -3,5 +3,14 @@
   "mqId" : "h2_hw_02",
   "temperature": 18.5,
   "capacity": 50.0,
-  "pressure": 350.0
+  "pressure": 350.0,
+  "min_outer_pressure" : 200,
+  "max_outer_pressure": 700,
+  "min_inner_pressure": 350,
+  "max_inner_pressure": 700,
+  "temp_gain": 0.01,
+  "outer_pressure_gain": 5000.0,
+  "inner_pressure_gain": 1.0,
+  "k_loose": 0.0000001,
+  "temp_cooling_gain" : 0.05
 }

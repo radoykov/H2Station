@@ -12,15 +12,15 @@ namespace hardware {
 
     class OxygenTank : public base::SuperClass<configS, telemetrySendS, comndQRecvS, syncSendS, syncRecvS> {
     private:
-        float outerPressure; // bar
-        float innerPressure; // bar
+        double outerPressure; // bar
+        double innerPressure; // bar
         float temperature; // deg C
         int valve; //[0, 100]
 
         float incomingFlow;
-        static constexpr float TEMP_GAIN = 0.01f;
-        static constexpr float OUTER_PRESSURE_GAIN = 0.05f;
-        static constexpr float INNER_PRESSURE_GAIN = 0.1f;
+        //ISO 13984
+        bool isRefueling;
+        float refuelingFlow;
 
         //Telemetry
         telemetrySendS sendTelemetryData() override;
@@ -45,21 +45,28 @@ namespace hardware {
         ~OxygenTank() override;
 
         //Getters
-        float getOuterPressure() const;
+        double getOuterPressure() const;
 
-        float getInnerPressure() const;
+        double getInnerPressure() const;
 
         float getTemperature() const;
 
         int getValve() const;
 
-        //Setters
-        void setOuterPressure(float outerPressure);
+        float getRefuelingFlow() const;
 
-        void setInnerPressure(float innerPressure);
+        //Setters
+        void setOuterPressure(double outerPressure);
+
+        void setInnerPressure(double innerPressure);
 
         void setTemperature(float temperature);
 
         void setValve(int val);
+
+        void setRefuelingFlow(float refuelingFlow);
+
+        //Fueling
+        void refueling(float sec);
     };
 }
