@@ -16,21 +16,18 @@ hardware::HydrogenTank::~HydrogenTank() {
 }
 
 void hardware::HydrogenTank::updateInnerValues(float sec) {
-    float openRatio = valve / 100.0f;
+    float passedFlow = incomingFlow * valve;
+    float blockedFlow = incomingFlow * (1.0f - valve);
 
-    float passedFlow = incomingFlow * openRatio;
-    float blockedFlow = incomingFlow * (1.0f - openRatio);
-
+    // Only blocked flow builds outer pressure
     outerPressure += blockedFlow * config->outer_pressure_gain * sec;
+
     innerPressure += (passedFlow * config->inner_pressure_gain * sec) / config->capacity;
     temperature += passedFlow * config->temp_gain * sec;
+
     outerPressure -= config->k_loose * sec;
 
-
-    //Cheching only inner tube max pressure
     if (outerPressure > config->max_outer_pressure) outerPressure = config->max_outer_pressure;
-
-    //Non-negative
     if (outerPressure < 0) outerPressure = 0;
 }
 
@@ -60,6 +57,7 @@ void hardware::HydrogenTank::recvComnData(const comndQRecvS &data) {
 
 hardware::syncSendS hardware::HydrogenTank::sendSyncData() {
     static syncSendS syncData;
+    syncData.set_valvepos(valve);
     return syncData;
 }
 
@@ -86,7 +84,7 @@ float hardware::HydrogenTank::getTemperature() const {
     return this->temperature;
 }
 
-int hardware::HydrogenTank::getValve() const {
+float hardware::HydrogenTank::getValve() const {
     return this->valve;
 }
 
@@ -106,7 +104,7 @@ void hardware::HydrogenTank::setTemperature(float temperature) {
     this->temperature = temperature;
 }
 
-void hardware::HydrogenTank::setValve(int val) {
+void hardware::HydrogenTank::setValve(float val) {
     this->valve = val;
 }
 

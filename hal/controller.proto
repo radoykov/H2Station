@@ -59,14 +59,14 @@ message CoolerDataOut{
 }
 
 message HydrogenDataIn{
-  int64 valvePos = 1;
+  float valvePos = 1;
 }
 message HydrogenDataOut{
   float incomingFlowH2 = 1;
 }
 
 message OxygenDataIn{
-  int64 valvePos = 1;
+  float valvePos = 1;
 }
 message OxygenDataOut{
   float incomingFlowO2 = 1;

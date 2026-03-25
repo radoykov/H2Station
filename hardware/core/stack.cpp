@@ -74,6 +74,8 @@ void hardware::CellStack::updateTemperature(double sec) {
 
     if (temperature > config->max_operating_temperature)
         temperature = config->max_operating_temperature;
+    if (temperature < config->initial_temperature)
+        temperature = config->initial_temperature;
 }
 
 hardware::telemetrySendS hardware::CellStack::sendTelemetryData() {

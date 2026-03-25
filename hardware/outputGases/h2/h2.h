@@ -13,7 +13,7 @@ namespace hardware {
     class HydrogenTank : public base::SuperClass<configS, telemetrySendS, comndQRecvS, syncSendS, syncRecvS> {
     private:
         float temperature; // deg C
-        int valve; // 0 - 100
+        float valve; // 0.0 - 1.0
         double outerPressure; // 200 – 700 bar
         double innerPressure; // 350 – 700 bar
 
@@ -50,7 +50,7 @@ namespace hardware {
 
         float getTemperature() const;
 
-        int getValve() const;
+        float getValve() const;
 
         float getRefuelingFlow() const;
 
@@ -61,7 +61,7 @@ namespace hardware {
 
         void setTemperature(float temperature);
 
-        void setValve(int val);
+        void setValve(float val);
 
         void setRefuelingFlow(float refuelingFlow);
 

@@ -38,7 +38,7 @@ message Hydrogen{
 
   float temperature = 3;
 
-  int64 valvePos = 4;
+  float valvePos = 4;
 }
 message Oxygen{
 
@@ -48,5 +48,5 @@ message Oxygen{
 
   float temperature = 3;
 
-  int64 valvePos = 4;;
+  float valvePos = 4;;
 }

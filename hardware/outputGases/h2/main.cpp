@@ -51,7 +51,7 @@ void printMenu() {
     std::cout << "7) Get outer pressure" << std::endl;
     std::cout << "8) Get inner pressure" << std::endl;
     std::cout << "9) Get temperature" << std::endl;
-    std::cout << "10) Get valve position [0, 100] " << std::endl;
+    std::cout << "10) Get valve position [0.0, 1.0] " << std::endl;
     std::cout << "11) Get refueling flow" << std::endl;
     std::cout << "---------------------" << std::endl;
     std::cout << "12) Set outer pressure" << std::endl;

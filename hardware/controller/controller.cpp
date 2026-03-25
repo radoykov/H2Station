@@ -200,10 +200,11 @@ void controller::Controller::sendMessages() {
 }
 
 void controller::Controller::processModule(const std::vector<std::string> &module) {
-    float sumStackCurrent = 0.0f, sumStackTemp = 0.0f, sumArea = 0.0f, weightedCoolerTempSum = 0.0f,
-            unweightedCoolerTempSum = 0.0f;
+    float sumStackCurrent = 0.0f, sumStackTemp = 0.0f, sumArea = 0.0f;
     float sumWaterFlow = 0.0f;
-    float totalCoolerFlow = 0.0f;;
+    float totalCoolerFlow = 0.0f, weightedCoolerTempSum = 0.0f, unweightedCoolerTempSum = 0.0f;
+    float sumValvesO2 = 0.0f;
+    float sumValvesH2 = 0.0f;
 
     int nCooler = 0, nStacks = 0, nO2 = 0, nH2 = 0;
 
@@ -227,8 +228,10 @@ void controller::Controller::processModule(const std::vector<std::string> &modul
             unweightedCoolerTempSum += msg.cooler().temperature();
             nCooler++;
         } else if (containsId(o2Tanks, id)) {
+            sumValvesO2 += msg.oxygen().valvepos();
             nO2++;
         } else if (containsId(h2Tanks, id)) {
+            sumValvesH2 += msg.hydrogen().valvepos();
             nH2++;
         }
     }
@@ -276,8 +279,7 @@ void controller::Controller::processModule(const std::vector<std::string> &modul
             socket.send(zmq::buffer(id), zmq::send_flags::sndmore);
             socket.send(zmq::buffer(result.water().SerializeAsString()), zmq::send_flags::none);
         }
-
-        // Cooler
+        //Cooler
         else if (containsId(coolers, id)) {
             if (nStacks > 0)
                 result.mutable_cooler()->set_stacktemperature(sumStackTemp / nStacks);
@@ -287,13 +289,17 @@ void controller::Controller::processModule(const std::vector<std::string> &modul
         }
         //Oxygen
         else if (containsId(o2Tanks, id)) {
-            result.mutable_oxygen()->set_incomingflowo2(o2TotalFlow / nO2);
+            result.mutable_oxygen()->set_incomingflowo2((sumValvesO2 > 0.0f)
+                                                            ? o2TotalFlow * (msg.oxygen().valvepos() / sumValvesO2)
+                                                            : h2TotalFlow / nO2);
             socket.send(zmq::buffer(id), zmq::send_flags::sndmore);
             socket.send(zmq::buffer(result.oxygen().SerializeAsString()), zmq::send_flags::none);
         }
         //Hydrogen
         else if (containsId(h2Tanks, id)) {
-            result.mutable_hydrogen()->set_incomingflowh2(h2TotalFlow / nH2);
+            result.mutable_hydrogen()->set_incomingflowh2((sumValvesH2 > 0.0f)
+                                                              ? h2TotalFlow * (msg.hydrogen().valvepos() / sumValvesH2)
+                                                              : h2TotalFlow / nH2);
             socket.send(zmq::buffer(id), zmq::send_flags::sndmore);
             socket.send(zmq::buffer(result.hydrogen().SerializeAsString()), zmq::send_flags::none);
         }

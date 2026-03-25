@@ -87,7 +87,7 @@ float hardware::OxygenTank::getTemperature() const {
     return this->temperature;
 }
 
-int hardware::OxygenTank::getValve() const {
+float hardware::OxygenTank::getValve() const {
     return this->valve;
 }
 
@@ -107,7 +107,7 @@ void hardware::OxygenTank::setTemperature(float temperature) {
     this->temperature = temperature;
 }
 
-void hardware::OxygenTank::setValve(int val) {
+void hardware::OxygenTank::setValve(float val) {
     this->valve = val;
 }
 
