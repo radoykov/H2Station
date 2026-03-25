@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include "nlohmann/json.hpp"
 
 namespace softwareConfig {
     struct WaterStruct {
@@ -10,4 +11,7 @@ namespace softwareConfig {
         float max_temperature;
         float min_level;
     };
+
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(softwareConfig::WaterStruct, name, min_temperature, ideal_temperature_min,
+                                       ideal_temperature_max, max_temperature, min_level)
 }

@@ -1,7 +1,8 @@
 #pragma once
+#include "nlohmann/json.hpp"
 
 namespace softwareConfig {
-    struct H2Struct {
+    struct O2Struct {
         int max_pressure;
         float max_leaking_pressure;
     };

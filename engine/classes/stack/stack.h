@@ -1,18 +1,17 @@
 #pragma once
 #include <memory>
-#include "config/initial/stack.h"
+#include "../../config/stack.h"
+#include "classes/base/base.h"
 
 namespace software {
-    class Stack {
+    class Stack : Base<softwareConfig::StackStruct> {
     private:
-        // std::unique_ptr<interface::ICellStack> stack;
-        std::unique_ptr<softwareConfig::StackStruct> props;
         float maxPower;
         float workingTime;
 
     public:
         Stack();
-        // Stack(std::unique_ptr<softwareConfig::StackStruct> softwareConfig, std::unique_ptr<interface::ICellStack> stack);
 
+        explicit Stack(std::unique_ptr<softwareConfig::StackStruct> s);
     };
 }

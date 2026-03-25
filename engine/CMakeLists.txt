@@ -1,10 +1,10 @@
 #Engine
 add_library(EngineLib
-        initialSetup/readConfigs/read.h
+        readConfigs/read.h
         classes/stack/stack.cpp
         classes/stack/stack.h
-        classes/water/Tank.cpp
-        classes/water/Tank.h
+        classes/water/tank.cpp
+        classes/water/tank.h
         classes/station/station.cpp
         classes/station/station.h
         exceptions/crucial.cpp

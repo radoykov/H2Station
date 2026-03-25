@@ -2,7 +2,7 @@
   "stacks": [
     {
       "name": "experimental stack",
-      "mqId" : "stack_hw_01",
+      "mqId": "stack_hw_01",
       "min_operating_temperature": 50,
       "max_operating_temperature": 80,
       "min_current": 1,
@@ -12,7 +12,7 @@
     },
     {
       "name": "stack 2",
-      "mqId" : "stack_hw_02",
+      "mqId": "stack_hw_02",
       "min_operating_temperature": 50,
       "max_operating_temperature": 80,
       "min_current": 1,
@@ -24,7 +24,7 @@
   "waterTanks": [
     {
       "name": "tank 1",
-      "mqId" : "water_hw_01",
+      "mqId": "water_hw_01",
       "min_temperature": 5.0,
       "ideal_temperature_min": 15.0,
       "ideal_temperature_max": 25.0,
@@ -33,7 +33,7 @@
     },
     {
       "name": "tank 2",
-      "mqId" : "water_hw_02",
+      "mqId": "water_hw_02",
       "min_temperature": 5.0,
       "ideal_temperature_min": 15.0,
       "ideal_temperature_max": 25.0,
@@ -41,10 +41,14 @@
       "min_level": 2.0
     }
   ],
+  "coolers": [
+    {},
+    {}
+  ],
   "h2Tanks": [
     {
-      "name" : "H2 tank",
-      "mqId" : "h2_hw_01",
+      "name": "H2 tank",
+      "mqId": "h2_hw_01",
       "max_pressure": 350,
       "max_leaking_pressure": 0.001
     }

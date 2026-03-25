@@ -4,7 +4,6 @@
 #include <zmq_addon.hpp>
 
 namespace messages {
-    // template<typename T>
     class Metrics {
     private:
         zmq::context_t ctx;

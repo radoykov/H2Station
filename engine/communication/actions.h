@@ -5,7 +5,6 @@
 #include "commands.pb.h"
 
 namespace messages {
-    // template<typename T>
     class Actions {
     private:
         zmq::context_t ctx;
@@ -26,9 +25,11 @@ namespace messages {
             std::this_thread::sleep_for(std::chrono::milliseconds(500));
         }
 
+        template<typename T>
         void sendOrder() {
-
         }
+
+        template<typename T>
         void msgCheck() {
             zmq::message_t payload;
             if (!socket.recv(payload, zmq::recv_flags::dontwait))

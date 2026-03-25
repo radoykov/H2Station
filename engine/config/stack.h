@@ -1,8 +1,7 @@
 #pragma once
 #include <string>
-//exposed from hardware
-//in reality have to be ip, ip in modebus,
-//but now I use it for data needed from simulation
+#include "nlohmann/json.hpp"
+
 namespace softwareConfig {
     struct StackStruct {
         std::string name;
@@ -13,4 +12,7 @@ namespace softwareConfig {
         float min_voltage;
         float max_voltage;
     };
+
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(softwareConfig::StackStruct, name, min_operating_temperature,
+                                       max_operating_temperature, min_current, max_current, min_voltage, max_voltage);
 }
