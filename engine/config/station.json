@@ -42,8 +42,16 @@
     }
   ],
   "coolers": [
-    {},
-    {}
+    {
+      "mqId" : "cooler_hw_01",
+      "max_operating_temperature": 90,
+      "min_operating_temperature": 20
+    },
+    {
+      "mqId" : "cooler_hw_02",
+      "max_operating_temperature": 90,
+      "min_operating_temperature": 20
+    }
   ],
   "h2Tanks": [
     {
