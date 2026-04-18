@@ -2,9 +2,12 @@
 #include <string>
 #include "nlohmann/json.hpp"
 
-namespace softwareConfig {
-    struct WaterStruct {
+namespace softwareConfig
+{
+    struct WaterStruct
+    {
         std::string name;
+        std::string mqId;
         float min_temperature;
         float ideal_temperature_min;
         float ideal_temperature_max;
@@ -12,6 +15,6 @@ namespace softwareConfig {
         float min_level;
     };
 
-    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(softwareConfig::WaterStruct, name, min_temperature, ideal_temperature_min,
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(softwareConfig::WaterStruct, name, mqId, min_temperature, ideal_temperature_min,
                                        ideal_temperature_max, max_temperature, min_level)
 }

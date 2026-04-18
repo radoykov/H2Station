@@ -13,5 +13,4 @@
   "inner_pressure_gain": 1.0,
   "k_loose": 0.0000001,
   "temp_cooling_gain" : 0.05
-
 }

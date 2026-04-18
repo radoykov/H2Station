@@ -5,6 +5,7 @@
 namespace softwareConfig {
     struct StackStruct {
         std::string name;
+        std::string mqId;
         float min_operating_temperature;
         float max_operating_temperature;
         float min_current;
