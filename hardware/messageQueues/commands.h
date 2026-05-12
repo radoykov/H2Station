@@ -70,28 +70,30 @@ namespace messageQueues {
         * @brief Throw an exeption to the engine in critical situations
         */
         void sendMsgs(const std::string &text) {
-            static int deep = 0;
-            //Bottom of recursion
-            if (deep > 3) return;
             if (!this->socket) return;
             interface::commands::HardwareMsg msg;
             msg.set_errormsg(text);
             socket.send(zmq::buffer(msg.SerializeAsString()), zmq::send_flags::none);
 
             //Wait for ACK
-            zmq::pollitem_t items[] = {{socket, 0, ZMQ_POLLIN, 0}};
-            zmq::message_t payload;
-            // Wait up to timeout_ms for a message
-            interface::commands::ModuleACK ackRecv;
-            if (zmq::poll(items, 1, std::chrono::milliseconds(static_cast<int>(pollMsgsTime))) > 0 && (
-                    items[0].revents & ZMQ_POLLIN)) {
-                if (!socket.recv(payload)) sendMsgs(text);
-                if (ackRecv.ParseFromArray(payload.data(), payload.size())) {
-                    deep = 0;
-                    return;
+            int ticks = 0;
+            bool recv = false;
+            while (ticks < 3 && recv == false) {
+                zmq::pollitem_t items[] = {{socket, 0, ZMQ_POLLIN, 0}};
+                zmq::message_t payload;
+                // Wait up to timeout_ms for a message
+                interface::commands::ModuleACK ackRecv;
+                if (zmq::poll(items, 1, std::chrono::milliseconds(static_cast<int>(pollMsgsTime))) > 0 && (
+                        items[0].revents & ZMQ_POLLIN)) {
+                    if (!socket.recv(payload)) sendMsgs(text);
+                    if (socket.recv(payload) && ackRecv.ParseFromArray(payload.data(), payload.size())) {
+                        recv = true;
+                    }
                 }
+                ticks++;
             }
-            sendMsgs(text);
+            //If not true logic
+            // if (!recv) {            }
         }
 
         /**
