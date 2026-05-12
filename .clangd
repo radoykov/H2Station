@@ -6,6 +6,7 @@ CompileFlags:
     - -Wno-return-stack-address
     - -Werror=implicit-function-declaration
     - -Wshadow
+    - -Wno-namespace-scope
     - -Wno-shadow-field-in-constructor-modified
     - -Wno-shadow-ivar
     - -Wuninitialized
