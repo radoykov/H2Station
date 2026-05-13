@@ -1,16 +1,15 @@
 #pragma once
-#include <string>
+#include "telemetry.pb.h"
 
 namespace ports {
     /**
      * @brief Read-only port for live sensor data.
      */
-    template <typename T>
     class IMetrics {
     public:
         virtual ~IMetrics() = default;
 
-        //Get coresponding structure
-        virtual T get() const = 0;
+        //Gets coresponding structure
+        virtual std::pair<std::string, interface::telemetry::TelemetryEnvelope> get() = 0;
     };
 }

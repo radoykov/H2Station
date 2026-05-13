@@ -46,7 +46,7 @@ namespace base {
         SuperClass(std::unique_ptr<T> configP, SuperClass *derivedThis, std::function<void(V)> funcComnSet,
                    std::function<W()> funcSyncGet,
                    std::function<void(X)> funcSyncSet)
-            : config(std::move(configP)), telemetry(derivedThis),
+            : config(std::move(configP)), telemetry(config->mqId, derivedThis),
               sync(config->mqId, [this](int millsecUpdate) { updateObj(millsecUpdate); }, funcSyncGet, funcSyncSet),
               commands(config->mqId, funcComnSet) {
         }

@@ -14,6 +14,7 @@ CompileFlags:
     - -Wunused-lambda-capture
     - -Wno-shadow
     - -Wno-narrowing
+    - -Wno-unused-result
     - -std=c++23
     - --target=x86_64-w64-mingw32
     - -std=c++23

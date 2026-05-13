@@ -3,6 +3,8 @@
 #include "config/links.h"
 #include "jsonTools/read.h"
 #include "timer/timer.h"
+#include <iostream>
+
 /**
 *@brief
  * @param argc
@@ -15,7 +17,7 @@ int main(int argc, char *argv[]) {
     auto controller = controller::Controller(std::move(res));
     controller.initConnection(argv[1]);
     auto timer = timer::Timer();
-
+    std::cout << "Controller is ready!" << std::endl;
     while (true) {
         controller.sendClock();
         std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<int>(timer.data->sync)));
