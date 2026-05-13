@@ -23,7 +23,7 @@ int main(int argc, char *argv[]) {
 
 
     //Initialize communivation modules
-    // o2Tank.commands.initCommandQ(argv[2]);
+    o2Tank.commands.initCommandQ(argv[2]);
     o2Tank.telemetry.startTransmittingTelemetry(argv[3]);
     if (!o2Tank.sync.initSynchronizer(argv[4]))return 1;
     auto timer = timer::Timer();

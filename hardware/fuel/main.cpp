@@ -27,7 +27,7 @@ int main(int argc, char *argv[]) {
     auto tank = hardware::Water(std::move(res));
 
     //Initialize communivation modules
-    // tank.commands.initCommandQ(argv[2]);
+    tank.commands.initCommandQ(argv[2]);
     tank.telemetry.startTransmittingTelemetry(argv[3]);
     if (!tank.sync.initSynchronizer(argv[4]))return 1;
     auto timer = timer::Timer();

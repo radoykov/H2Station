@@ -30,6 +30,7 @@ namespace messageQueues {
         //Obj with function returning data needed
         ITelemetry<T> *iobj;
         std::string currentPort;
+        std::string id;
 
         float connectionOrBindTime;
 
@@ -40,7 +41,7 @@ namespace messageQueues {
         }
 
 
-        explicit Telemetry(ITelemetry<T> *obj) : iobj(obj) {
+        explicit Telemetry(const std::string &idParam, ITelemetry<T> *obj) : iobj(obj), id(idParam) {
             this->ctx = zmq::context_t(1);
             this->socket = zmq::socket_t(this->ctx, zmq::socket_type::pub);
 
@@ -60,6 +61,7 @@ namespace messageQueues {
         void send() {
             if (!this->socket) return;
             auto data = iobj->sendTelemetryData();
+            socket.send(zmq::buffer(id), zmq::send_flags::sndmore);
             socket.send(zmq::buffer(data.SerializeAsString()), zmq::send_flags::none);
         }
 

@@ -1,6 +1,16 @@
 syntax = "proto3";
 package interface.commands;
 
+message CommandEnvelope {
+  oneof payload {
+    Stack     stack = 1;
+    WaterTank water = 2;
+    Cooler    cooler = 3;
+    Hydrogen  hydrogen = 4;
+    Oxygen    oxygen = 5;
+  }
+}
+
 message HandshakeMsg{
   enum Handshake{
     Hello = 0;

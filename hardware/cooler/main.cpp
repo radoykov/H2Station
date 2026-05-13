@@ -21,7 +21,7 @@ int main(int argc, char *argv[]) {
     //Create obj
     auto cooler = hardware::Cooler(std::move(res));
     //Init communications
-    // cooler.commands.initCommandQ(argv[2]);
+    cooler.commands.initCommandQ(argv[2]);
     cooler.telemetry.startTransmittingTelemetry(argv[3]);
     if (!cooler.sync.initSynchronizer(argv[4]))return 1;
     auto timer = timer::Timer();

@@ -1,6 +1,16 @@
 syntax = "proto3";
 package interface.telemetry;
 
+message TelemetryEnvelope {
+  oneof payload {
+    FuelTank  fuel = 1;
+    StackData stack = 2;
+    Cooler    cooler = 3;
+    Hydrogen  hydrogen = 4;
+    Oxygen    oxygen = 5;
+  }
+}
+
 message FuelTank {
 
   float level = 1;

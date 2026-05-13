@@ -21,7 +21,7 @@ int main(int argc, char *argv[]) {
     //Create obj
     auto stack = hardware::CellStack(std::move(res));
     //Init communications
-    // stack.commands.initCommandQ(argv[2]);
+    stack.commands.initCommandQ(argv[2]);
     stack.telemetry.startTransmittingTelemetry(argv[3]);
     if (!stack.sync.initSynchronizer(argv[4], stack.getActiveArea()))return 1;
     auto timer = timer::Timer();

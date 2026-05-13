@@ -14,14 +14,19 @@ $processes = @(
     @{ name = "OutputGasO2-2"; cmd = ".\OutputGasO2.exe oxy2.json 5000 5001 5244" }
 )
 
-foreach ($p in $processes)
-{
+foreach ($p in $processes) {
     $title = $p.name
     $cmd = $p.cmd
-    Start-Process powershell -ArgumentList "-NoExit", "-Command", "
-        `$host.UI.RawUI.WindowTitle = '$title';
-        Set-Location '$dir';
-        $cmd
-    "
-    Start-Sleep -Milliseconds 200
+
+    Start-Process powershell -WorkingDirectory $dir -ArgumentList @(
+        "-NoExit",
+        "-Command",
+        "`$host.UI.RawUI.WindowTitle = '$title'; & $cmd"
+    )
+
+    if ($title -eq "Controller") {
+        Start-Sleep -Milliseconds 2000
+    } else {
+        Start-Sleep -Milliseconds 200
+    }
 }

@@ -78,15 +78,15 @@ namespace messageQueues {
             //Wait for ACK
             int ticks = 0;
             bool recv = false;
-            while (ticks < 3 && recv == false) {
+            while (ticks < 3 && !recv) {
                 zmq::pollitem_t items[] = {{socket, 0, ZMQ_POLLIN, 0}};
-                zmq::message_t payload;
-                // Wait up to timeout_ms for a message
-                interface::commands::ModuleACK ackRecv;
-                if (zmq::poll(items, 1, std::chrono::milliseconds(static_cast<int>(pollMsgsTime))) > 0 && (
-                        items[0].revents & ZMQ_POLLIN)) {
-                    if (!socket.recv(payload)) sendMsgs(text);
-                    if (socket.recv(payload) && ackRecv.ParseFromArray(payload.data(), payload.size())) {
+                if (zmq::poll(items, 1, std::chrono::milliseconds(static_cast<int>(pollMsgsTime))) > 0
+                    && (items[0].revents & ZMQ_POLLIN)) {
+                    zmq::message_t payload;
+                    socket.recv(payload, zmq::recv_flags::none);
+
+                    interface::commands::ModuleACK ackRecv;
+                    if (ackRecv.ParseFromArray(payload.data(), payload.size())) {
                         recv = true;
                     }
                 }
