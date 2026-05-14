@@ -1,83 +1,43 @@
-// #include <iostream>
-// #include <thread>
-// #include <csignal>
-// #include <atomic>
-// #include <memory>
-// #include <chrono>
-#include "telemetry.pb.h"
-#include "adapters/actions.h"
-#include "adapters/metrics.h"
+#include <iostream>
+#include <thread>
+#include <csignal>
+#include <atomic>
+#include <memory>
+#include <chrono>
 
-//
-// #include "adapters/comnMetrics/zmqMetrics.h"
-// #include "adapters/comnAction/zmqAction.h"
-// #include "adapters/jsonConfig.h"
-//
-// #include "core/watchdogCore.h"
-// #include "core/engineCore.h"
-//
-// #include "createStation/createStation.h"
-//
-// static std::atomic<bool> shutdownRequested{false};
-//
-// void onSignal(int) { shutdownRequested = true; }
-//
-// int main() {
-//     std::signal(SIGINT, onSignal);
-//     std::signal(SIGTERM, onSignal);
-//
-//     adapters::JsonConfig config(PATH_CONFIG);
-//     adapters::ZmqMetrics metrics("5000");
-//     adapters::ZmqCommand action("5001");
-//
-//     auto station = createStation(command.getActions(), metrics.getStore());
-//
-//     core::WatchdogCore watchdog(metrics, config);
-//     core::EngineCore engine(metrics, command, config, std::move(station));
-//
-//
-//     std::thread watchdogThread([&] { watchdog.run(); });
-//     std::thread engineThread([&] { engine.run(); });
-//
-//     while (!shutdownRequested)
-//         std::this_thread::sleep_for(std::chrono::milliseconds(200));
-//
-//
-//     watchdog.requestStop();
-//     engine.requestStop();
-//
-//     watchdogThread.join();
-//     engineThread.join();
-//
-//     return 0;
-// }
-// main.cpp
 #include "adapters/metrics.h"
 #include "adapters/actions.h"
+#include "store/metrics_store.h"
+
+static std::atomic shutdownRequested{false};
+
+void onSignal(int) { shutdownRequested = true; }
 
 int main() {
-    adapters::Metrics metrics;
-    metrics.initCommunication("5001");
+    std::signal(SIGINT, onSignal);
+    std::signal(SIGTERM, onSignal);
 
-    adapters::Actions actions;
-    actions.initCommunication("5000");
+    // Build ports first, init comms, then move into store
+    auto metrics = std::make_unique<adapters::Metrics>();
+    auto actions = std::make_unique<adapters::Actions>();
 
-    // test loop
-    while (true) {
-        auto [topic, envelope] = metrics.get();
-        if (topic == "stack_hw_02") {
-            std::cout << "g: " <<envelope.stack().currentdensity() << std::endl;
-        }
+    metrics->initCommunication("5001");
+    actions->initCommunication("5000");
 
-        interface::commands::CommandEnvelope cmd;
+    // Store owns both ports after this — don't touch metrics/actions again
+    auto store = std::make_shared<store::Store>(std::move(metrics), std::move(actions));
 
-        // access mutable inner message, set fields
-        cmd.mutable_stack()->set_command(interface::commands::Stack::SetCurrentDensity);
-        cmd.mutable_stack()->set_value(2.0f);
+    // run() is the blocking receive loop — lives on its own thread
+    std::thread storeThread([&] { store->run(); });
 
-        // send only the inner message
-        actions.sendData("stack_hw_02", cmd);
-    }
+    // Your software classes / engine would go here, all sharing the same store
+    // e.g. H2 h2(std::make_unique<softwareConfig::H2Struct>(...), store);
+
+    while (!shutdownRequested)
+        std::this_thread::sleep_for(std::chrono::milliseconds(200));
+
+    store->stop();
+    storeThread.join();
 
     return 0;
 }
