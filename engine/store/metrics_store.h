@@ -16,41 +16,56 @@ namespace store {
     constexpr int aggregationValues = 5;
 
     class IWaterTankStore {
-        softwareConfig::FuelData getFuelTank(const std::string &moduleId) const;
+    public:
+        virtual ~IWaterTankStore() = default;
 
-        void setWaterTankFlow(const std::string &moduleId, float flow);
+        virtual softwareConfig::FuelData getFuelTank(const std::string &moduleId) const = 0;
+
+        virtual void setWaterTankFlow(const std::string &moduleId, float flow) = 0;
     };
 
     class ICoolerStore {
-        softwareConfig::CoolerData getCooler(const std::string &moduleId) const;
+    public:
+        virtual ~ICoolerStore() = default;
 
-        void setCoolerFlow(const std::string &moduleId, float flow);
+        virtual softwareConfig::CoolerData getCooler(const std::string &moduleId) const = 0;
+
+        virtual void setCoolerFlow(const std::string &moduleId, float flow) = 0;
     };
 
     class IStackStore {
-        softwareConfig::StackData getStack(const std::string &moduleId) const;
+    public:
+        virtual ~IStackStore() = default;
 
-        void setStackCurrentDensity(const std::string &moduleId, float density);
+        virtual softwareConfig::StackData getStack(const std::string &moduleId) const = 0;
+
+        virtual void setStackCurrentDensity(const std::string &moduleId, float density) = 0;
     };
 
     class IHydrogenStore {
-        softwareConfig::HydrogenData getHydrogen(const std::string &moduleId) const;
+    public:
+        virtual ~IHydrogenStore() = default;
 
-        void setHydrogenValve(const std::string &moduleId, int pos);
+        virtual softwareConfig::HydrogenData getHydrogen(const std::string &moduleId) const = 0;
 
-        void startHydrogenRefuel(const std::string &moduleId);
+        virtual void setHydrogenValve(const std::string &moduleId, int pos) = 0;
 
-        void stopHydrogenRefuel(const std::string &moduleId);
+        virtual void startHydrogenRefuel(const std::string &moduleId) = 0;
+
+        virtual void stopHydrogenRefuel(const std::string &moduleId) = 0;
     };
 
     class IOxygenStore {
-        softwareConfig::OxygenData getOxygen(const std::string &moduleId) const;
+    public:
+        virtual ~IOxygenStore() = default;
 
-        void setOxygenValve(const std::string &moduleId, int pos);
+        virtual softwareConfig::OxygenData getOxygen(const std::string &moduleId) const = 0;
 
-        void startOxygenRefuel(const std::string &moduleId);
+        virtual void setOxygenValve(const std::string &moduleId, int pos) = 0;
 
-        void stopOxygenRefuel(const std::string &moduleId);
+        virtual void startOxygenRefuel(const std::string &moduleId) = 0;
+
+        virtual void stopOxygenRefuel(const std::string &moduleId) = 0;
     };
 
 

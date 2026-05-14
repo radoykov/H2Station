@@ -58,6 +58,7 @@ target_compile_definitions(CreateStation PRIVATE
 # Core logic
 add_library(EngineLogic
         core/engineCore.cpp core/engineCore.h
+        core/safetyMonitor.cpp core/safetyMonitor.h
 )
 target_include_directories(EngineLogic PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(EngineLogic PRIVATE Classes Store)

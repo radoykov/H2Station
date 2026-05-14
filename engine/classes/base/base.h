@@ -1,21 +1,29 @@
 #pragma once
-#include <iostream>
+#include <memory>
+#include <string>
+#include "../../store/metrics_store.h"
 
 namespace software {
-    template<typename T>
+    /**
+     * @brief Base class for all engine-side software representations.
+     * @tparam T  Config struc
+     * @tparam U Store interface
+     */
+    template<typename T, typename U>
     class Base {
-    private:
     protected:
         std::unique_ptr<T> props;
+        std::shared_ptr<U> store;
 
     public:
-        Base() : props(nullptr) {
+        Base() = default;
+
+        Base(std::unique_ptr<T> cfg, std::shared_ptr<U> st)
+            : props(std::move(cfg)), store(std::move(st)) {
         }
 
-        explicit Base(std::unique_ptr<T> s) : props(std::move(s)) {
-        }
+        virtual ~Base() = default;
 
-        ~Base() {
-        }
+        const std::string &getId() const { return props->mqId; }
     };
 }
