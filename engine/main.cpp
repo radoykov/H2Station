@@ -8,6 +8,7 @@
 #include "adapters/metrics.h"
 #include "adapters/actions.h"
 #include "store/metrics_store.h"
+#include "createStation/createStation.h"
 
 static std::atomic shutdownRequested{false};
 
@@ -26,12 +27,11 @@ int main() {
 
     // Store owns both ports after this — don't touch metrics/actions again
     auto store = std::make_shared<store::Store>(std::move(metrics), std::move(actions));
-
     // run() is the blocking receive loop — lives on its own thread
     std::thread storeThread([&] { store->run(); });
 
-    // Your software classes / engine would go here, all sharing the same store
-    // e.g. H2 h2(std::make_unique<softwareConfig::H2Struct>(...), store);
+    //Creating station
+    auto station = createStation(std::move(store));
 
     while (!shutdownRequested)
         std::this_thread::sleep_for(std::chrono::milliseconds(200));

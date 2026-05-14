@@ -15,6 +15,45 @@
 namespace store {
     constexpr int aggregationValues = 5;
 
+    class IWaterTankStore {
+        softwareConfig::FuelData getFuelTank(const std::string &moduleId) const;
+
+        void setWaterTankFlow(const std::string &moduleId, float flow);
+    };
+
+    class ICoolerStore {
+        softwareConfig::CoolerData getCooler(const std::string &moduleId) const;
+
+        void setCoolerFlow(const std::string &moduleId, float flow);
+    };
+
+    class IStackStore {
+        softwareConfig::StackData getStack(const std::string &moduleId) const;
+
+        void setStackCurrentDensity(const std::string &moduleId, float density);
+    };
+
+    class IHydrogenStore {
+        softwareConfig::HydrogenData getHydrogen(const std::string &moduleId) const;
+
+        void setHydrogenValve(const std::string &moduleId, int pos);
+
+        void startHydrogenRefuel(const std::string &moduleId);
+
+        void stopHydrogenRefuel(const std::string &moduleId);
+    };
+
+    class IOxygenStore {
+        softwareConfig::OxygenData getOxygen(const std::string &moduleId) const;
+
+        void setOxygenValve(const std::string &moduleId, int pos);
+
+        void startOxygenRefuel(const std::string &moduleId);
+
+        void stopOxygenRefuel(const std::string &moduleId);
+    };
+
+
     /**
      * @breaf Class using metrics and actions comuincations, storing and arregationg data
      * Mutex is invoked in get functions and in ingest function(there are called all push functions), for work on other thread

@@ -1,18 +1,27 @@
 #pragma once
 #include <memory>
-#include "classes/station/station.h"
-
-std::unique_ptr<software::Station> createStation();
+#include <vector>
+#include <string>
+#include "../classes/station/station.h"
+#include "../store/metrics_store.h"
 
 /**
- *@brief Function that create classes
-* @tparam T Type of software configuration
-* @tparam U Type of hardware configuration
-* @tparam V Type for software class created
-* @tparam W Type for hardware class
-* @param jsonKey Key that referes to data
-* @param path
-* @return returns vector containing records of given class type
-*/
-template<typename T, typename U, typename V, typename W>
-std::vector<std::unique_ptr<V> > helperFunc(std::string jsonKey, const char *path);
+ * @brief Factory — builds a fully wired Station from station.json.
+ * @param store  Shared store — injected into every device class.
+ *               The store already owns both communications internally.
+ * @return Fully populated Station ready for EngineCore.
+ */
+std::unique_ptr<software::Station> createStation(const std::shared_ptr<store::Store> &store);
+
+/**
+ * @brief Internal helper — reads config, instantiates one device vector.
+ *
+ * @tparam T softwareConfig struct
+ * @tparam U software class
+ * @param jsonKey  Key in station.json
+ * @param path     Path to station.json
+ * @param store    Injected store
+ */
+template<typename T, typename U>
+std::vector<std::unique_ptr<U> > buildDevices(const std::string &jsonKey, const char *path,
+                                              std::shared_ptr<store::Store> store);

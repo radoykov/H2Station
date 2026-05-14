@@ -14,6 +14,14 @@ namespace softwareConfig {
         float max_voltage;
     };
 
+    struct StackData {
+        float temperature;
+        float currentDensity;
+        float current;
+        float voltage;
+    };
+
+
     NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(softwareConfig::StackStruct, name, min_operating_temperature,
                                        max_operating_temperature, min_current, max_current, min_voltage, max_voltage);
 }

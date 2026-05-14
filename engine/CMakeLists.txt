@@ -13,32 +13,36 @@ add_library(ReadConfigs INTERFACE)
 target_include_directories(ReadConfigs INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(ReadConfigs INTERFACE Configs)
 
-# ZMQ communications
-add_library(Communication INTERFACE)
-target_include_directories(Communication INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(Communication INTERFACE external_deps HAL)
-
-# Ports
+# Ports (pure virtual interfaces)
 add_library(Ports INTERFACE)
 target_include_directories(Ports INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(Ports INTERFACE Configs HAL)
 
-# Adapters
+# Adapters (ZMQ implementations of ports)
 add_library(Adapters INTERFACE)
 target_include_directories(Adapters INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(Adapters INTERFACE Ports Communication external_deps)
+target_link_libraries(Adapters INTERFACE Ports external_deps)
 
-# Device classes
+# Store (owns ports, translates proto <-> domain structs)
+add_library(Store
+        store/metrics_store.cpp
+        store/metrics_store.h
+        store/filter.h
+)
+target_include_directories(Store PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(Store PUBLIC Ports Configs external_deps)
+
+# Device classes (depend only on Store)
 add_library(Classes
         classes/stack/stack.cpp classes/stack/stack.h
-        classes/water/tank.cpp classes/water/tank.h
+        classes/water/water.cpp classes/water/water.h
         classes/h2/h2.cpp classes/h2/h2.h
         classes/o2/o2.cpp classes/o2/o2.h
         classes/cooler/cooler.cpp classes/cooler/cooler.h
         classes/station/station.cpp classes/station/station.h
 )
 target_include_directories(Classes PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(Classes PRIVATE Configs Communication external_deps)
+target_link_libraries(Classes PUBLIC Store Configs)
 
 # Station factory
 add_library(CreateStation
@@ -46,24 +50,24 @@ add_library(CreateStation
         createStation/createStation.h
 )
 target_include_directories(CreateStation PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(CreateStation PRIVATE Classes Configs Communication external_deps HAL)
+target_link_libraries(CreateStation PRIVATE Classes Store Adapters Configs HAL)
+target_compile_definitions(CreateStation PRIVATE
+        PATH_CONFIG="${CMAKE_SOURCE_DIR}/engine/config/station.json"
+)
 
 # Core logic
 add_library(EngineLogic
-        core/watchdogCore.cpp core/watchdogCore.h
         core/engineCore.cpp core/engineCore.h
 )
 target_include_directories(EngineLogic PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(EngineLogic PRIVATE Ports Classes)
+target_link_libraries(EngineLogic PRIVATE Classes Store)
 
 # EngineApp
 add_executable(EngineApp main.cpp)
 target_link_libraries(EngineApp PRIVATE
         EngineLogic
-        Classes
         CreateStation
         Adapters
-        Communication
         external_deps
         HAL
 )
