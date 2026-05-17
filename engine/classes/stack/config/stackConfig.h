@@ -6,10 +6,12 @@ namespace softwareConfig {
     struct StackStruct {
         std::string name;
         std::string mqId;
+        float min_temperature;
+        float max_temperature;
         float min_operating_temperature;
         float max_operating_temperature;
-        float min_current;
-        float max_current;
+        float min_current_density;
+        float max_current_density;
         float min_voltage;
         float max_voltage;
     };
@@ -22,6 +24,7 @@ namespace softwareConfig {
     };
 
 
-    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(softwareConfig::StackStruct, name, min_operating_temperature,
-                                       max_operating_temperature, min_current, max_current, min_voltage, max_voltage);
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(softwareConfig::StackStruct, name, min_temperature, max_temperature,
+                                       min_operating_temperature, max_operating_temperature, min_current_density, max_current_density,
+                                       min_voltage, max_voltage);
 }

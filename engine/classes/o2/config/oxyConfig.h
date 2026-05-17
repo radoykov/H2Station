@@ -5,10 +5,14 @@ namespace softwareConfig {
     struct O2Struct {
         std::string name;
         std::string mqId;
-        int min_outer_pressure;
-        int max_outer_pressure;
-        int min_inner_pressure;
-        int max_inner_pressur;
+        float min_outer_pressure;
+        float max_outer_pressure;
+        float min_inner_pressure;
+        float max_inner_pressure;
+        float min_temperature;
+        float max_temperature;
+        float min_valve_pos;
+        float max_valve_pos;
     };
 
     struct OxygenData {
@@ -19,5 +23,5 @@ namespace softwareConfig {
     };
 
     NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(softwareConfig::O2Struct, name, mqId, min_outer_pressure, max_outer_pressure,
-                                       min_inner_pressure, max_inner_pressur)
+                                       min_inner_pressure, max_inner_pressure, min_temperature, max_temperature, min_valve_pos, max_valve_pos);
 }

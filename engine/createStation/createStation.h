@@ -1,7 +1,6 @@
 #pragma once
 #include <memory>
 #include <vector>
-#include <string>
 #include "../classes/station/station.h"
 #include "../store/metrics_store.h"
 
@@ -18,10 +17,8 @@ std::unique_ptr<software::Station> createStation(const std::shared_ptr<store::St
  *
  * @tparam T softwareConfig struct
  * @tparam U software class
- * @param jsonKey  Key in station.json
- * @param path     Path to station.json
+ * @param dirPath     Path to station.json
  * @param store    Injected store
  */
 template<typename T, typename U>
-std::vector<std::unique_ptr<U> > buildDevices(const std::string &jsonKey, const char *path,
-                                              std::shared_ptr<store::Store> store);
+std::vector<std::unique_ptr<U>> buildDevices(const char *dirPath, std::shared_ptr<store::Store> store);

@@ -4,11 +4,11 @@
 #include <atomic>
 #include <shared_mutex>
 #include "filter.h"
-#include "config/cooler.h"
-#include "config/h2.h"
-#include "config/o2.h"
-#include "config/stack.h"
-#include "config/water.h"
+#include "classes/o2/config/oxyConfig.h"
+#include "classes/h2/config/hydConfig.h"
+#include "classes/cooler/config/coolerConfig.h"
+#include "classes/stack/config/stackConfig.h"
+#include "classes/water/config/waterConfig.h"
 #include "ports/iMetrics.h"
 #include "ports/iActions.h"
 

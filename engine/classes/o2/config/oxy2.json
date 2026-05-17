@@ -1,0 +1,12 @@
+{
+  "name": "O2 tank 2",
+  "mqId": "o2_hw_02",
+  "min_outer_pressure": 200,
+  "max_outer_pressure": 700,
+  "min_inner_pressure": 350,
+  "max_inner_pressure": 700,
+  "min_temperature": 5,
+  "max_temperature": 60,
+  "min_valve_pos": 0.0,
+  "max_valve_pos": 1.0
+}

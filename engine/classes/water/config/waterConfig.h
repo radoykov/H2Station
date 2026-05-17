@@ -11,6 +11,10 @@ namespace softwareConfig {
         float ideal_temperature_max;
         float max_temperature;
         float min_level;
+        float min_pressure;
+        float max_pressure;
+        float min_flow;
+        float max_flow;
     };
 
     struct FuelData {
@@ -21,5 +25,6 @@ namespace softwareConfig {
     };
 
     NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(softwareConfig::WaterStruct, name, mqId, min_temperature, ideal_temperature_min,
-                                       ideal_temperature_max, max_temperature, min_level)
+                                       ideal_temperature_max, max_temperature, min_level, min_pressure, max_pressure,
+                                       min_flow, max_flow)
 }

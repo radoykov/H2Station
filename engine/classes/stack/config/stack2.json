@@ -1,0 +1,12 @@
+{
+  "name": "stack 2",
+  "mqId": "stack_hw_02",
+  "min_temperature": 15,
+  "max_temperature": 90,
+  "min_operating_temperature": 50,
+  "max_operating_temperature": 80,
+  "min_current_density": 1,
+  "max_current_density": 3,
+  "min_voltage": 1.8,
+  "max_voltage": 2.2
+}

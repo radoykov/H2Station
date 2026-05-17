@@ -44,16 +44,23 @@ add_library(Classes
 target_include_directories(Classes PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(Classes PUBLIC Store Configs)
 
+# Paths interface
+add_library(ConfigPaths INTERFACE)
+target_compile_definitions(ConfigPaths INTERFACE
+        PATH_STACK_CONFIG="${CMAKE_SOURCE_DIR}/engine/classes/stack/config"
+        PATH_WATER_CONFIG="${CMAKE_SOURCE_DIR}/engine/classes/water/config"
+        PATH_COOLER_CONFIG="${CMAKE_SOURCE_DIR}/engine/classes/cooler/config"
+        PATH_H2_CONFIG="${CMAKE_SOURCE_DIR}/engine/classes/h2/config"
+        PATH_O2_CONFIG="${CMAKE_SOURCE_DIR}/engine/classes/o2/config"
+)
+
 # Station factory
 add_library(CreateStation
         createStation/createStation.cpp
         createStation/createStation.h
 )
 target_include_directories(CreateStation PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(CreateStation PRIVATE Classes Store Adapters Configs HAL)
-target_compile_definitions(CreateStation PRIVATE
-        PATH_CONFIG="${CMAKE_SOURCE_DIR}/engine/config/station.json"
-)
+target_link_libraries(CreateStation PRIVATE Classes Store Adapters Configs HAL ConfigPaths)
 
 # Core logic
 add_library(EngineLogic
@@ -71,7 +78,4 @@ target_link_libraries(EngineApp PRIVATE
         Adapters
         external_deps
         HAL
-)
-target_compile_definitions(EngineApp PRIVATE
-        PATH_CONFIG="${CMAKE_SOURCE_DIR}/engine/config/station.json"
 )
