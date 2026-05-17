@@ -42,7 +42,7 @@ hardware::telemetrySendS hardware::HydrogenTank::sendTelemetryData() {
 }
 
 void hardware::HydrogenTank::recvComnData(const comndQRecvS &data) {
-    if (data.command() == comndQRecvS::SetValve && data.value() >= 0 && data.value() <= 100) {
+    if (data.command() == comndQRecvS::SetValve && data.value() >= 0 && data.value() <= 1) {
         this->valve = data.value();
     }
     if (data.command() == comndQRecvS::StartRefueling && data.value() > 0) {

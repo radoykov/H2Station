@@ -291,7 +291,7 @@ void controller::Controller::processModule(const std::vector<std::string> &modul
         else if (containsId(o2Tanks, id)) {
             result.mutable_oxygen()->set_incomingflowo2((sumValvesO2 > 0.0f)
                                                             ? o2TotalFlow * (msg.oxygen().valvepos() / sumValvesO2)
-                                                            : h2TotalFlow / nO2);
+                                                            : o2TotalFlow / nO2);
             socket.send(zmq::buffer(id), zmq::send_flags::sndmore);
             socket.send(zmq::buffer(result.oxygen().SerializeAsString()), zmq::send_flags::none);
         }

@@ -16,10 +16,8 @@ hardware::OxygenTank::~OxygenTank() {
 }
 
 void hardware::OxygenTank::updateInnerValues(float sec) {
-    float openRatio = valve / 100.0f;
-
-    float passedFlow = incomingFlow * openRatio;
-    float blockedFlow = incomingFlow * (1.0f - openRatio);
+    float passedFlow = incomingFlow * valve;
+    float blockedFlow = incomingFlow * (1.0f - valve);
 
     outerPressure += blockedFlow * config->outer_pressure_gain * sec;
     innerPressure += (passedFlow * config->inner_pressure_gain * sec) / config->capacity;
@@ -27,11 +25,12 @@ void hardware::OxygenTank::updateInnerValues(float sec) {
 
     outerPressure -= config->k_loose * sec;
 
-    //Cheching only inner tube max pressure
-    if (outerPressure > config->max_outer_pressure) outerPressure = config->max_outer_pressure;
+    // pressure
+    if (outerPressure > config->max_outer_pressure)
+        outerPressure = config->max_outer_pressure;
 
-    //Non-negative
-    if (outerPressure < 0) outerPressure = 0;
+    if (outerPressure < 0)
+        outerPressure = 0;
 }
 
 hardware::telemetrySendS hardware::OxygenTank::sendTelemetryData() {
@@ -45,7 +44,7 @@ hardware::telemetrySendS hardware::OxygenTank::sendTelemetryData() {
 }
 
 void hardware::OxygenTank::recvComnData(const comndQRecvS &data) {
-    if (data.command() == comndQRecvS::SetValve && data.value() >= 0 && data.value() <= 100) {
+    if (data.command() == comndQRecvS::SetValve && data.value() >= 0 && data.value() <= 1) {
         this->valve = data.value();
     }
     if (data.command() == comndQRecvS::StartRefueling && data.value() > 0) {
@@ -60,6 +59,7 @@ void hardware::OxygenTank::recvComnData(const comndQRecvS &data) {
 
 hardware::syncSendS hardware::OxygenTank::sendSyncData() {
     static syncSendS syncData;
+    syncData.set_valvepos(valve);
     return syncData;
 }
 
@@ -73,7 +73,6 @@ void hardware::OxygenTank::updateObj(int millsec) {
         refueling(millsec / 1000.0f);
     }
 }
-
 
 double hardware::OxygenTank::getOuterPressure() const {
     return this->outerPressure;

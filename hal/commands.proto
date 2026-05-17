@@ -64,7 +64,7 @@ message Hydrogen{
     StopRefueling = 2;
   }
   CommandType command = 1;
-  int64 value = 2;
+  float value = 2;
 }
 
 message Oxygen{
@@ -74,5 +74,5 @@ message Oxygen{
     StopRefueling = 2;
   }
   CommandType command = 1;
-  int64 value = 2;
+  float value = 2;
 }
