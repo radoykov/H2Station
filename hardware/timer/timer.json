@@ -4,6 +4,6 @@
   "telemetry": 50,
   "commands": 200,
   "terminal": 100,
-  "connectionOrBind": 500,
-  "pollMsgs": 400
+  "connectionOrBind": 2000,
+  "pollMsgs": 2000
 }
