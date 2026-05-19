@@ -12,7 +12,7 @@
  */
 int main(int argc, char *argv[]) {
     if (argc < 2) return 1;
-    std::string path = "C:\\Users\\alexr\\Projects\\H2Station\\hardware\\controller\\config\\modules.json";
+    std::string path = std::string(CONFIG_DIR) + "modules.json";
     auto res = read<hardwareConfig::LinksStructure>(path.c_str());
     auto controller = controller::Controller(std::move(res));
     controller.initConnection(argv[1]);

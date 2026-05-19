@@ -47,11 +47,11 @@ target_link_libraries(Classes PUBLIC Store Configs)
 # Paths interface
 add_library(ConfigPaths INTERFACE)
 target_compile_definitions(ConfigPaths INTERFACE
-        PATH_STACK_CONFIG="${CMAKE_SOURCE_DIR}/engine/classes/stack/config"
-        PATH_WATER_CONFIG="${CMAKE_SOURCE_DIR}/engine/classes/water/config"
-        PATH_COOLER_CONFIG="${CMAKE_SOURCE_DIR}/engine/classes/cooler/config"
-        PATH_H2_CONFIG="${CMAKE_SOURCE_DIR}/engine/classes/h2/config"
-        PATH_O2_CONFIG="${CMAKE_SOURCE_DIR}/engine/classes/o2/config"
+        PATH_STACK_CONFIG="${CMAKE_SOURCE_DIR}/station/engine/classes/stack/config"
+        PATH_WATER_CONFIG="${CMAKE_SOURCE_DIR}/station/engine/classes/water/config"
+        PATH_COOLER_CONFIG="${CMAKE_SOURCE_DIR}/station/engine/classes/cooler/config"
+        PATH_H2_CONFIG="${CMAKE_SOURCE_DIR}/station/engine/classes/h2/config"
+        PATH_O2_CONFIG="${CMAKE_SOURCE_DIR}/station/engine/classes/o2/config"
 )
 
 # Station factory

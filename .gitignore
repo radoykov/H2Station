@@ -46,5 +46,8 @@ vcpkg/
 # debug information files
 *.dwo
 
+build/
+**/build/
+
 #custom
-/build
+/cmake-build-debug/

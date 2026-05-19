@@ -16,8 +16,7 @@ bool executeCommand(hardware::HydrogenTank &h2Tank, int number, bool printText);
  */
 int main(int argc, char *argv[]) {
     if (argc < 5) return 1;
-    std::string path = "C:\\Users\\alexr\\Projects\\H2Station\\hardware\\outputGases\\h2\\config\\" +
-                       std::string(argv[1]);
+    std::string path = std::string(CONFIG_DIR) + std::string(argv[1]);
     auto res = read<hardwareConfig::HydrogenStructure>(path.c_str());
     auto h2Tank = hardware::HydrogenTank(std::move(res));
 
@@ -101,7 +100,8 @@ bool executeCommand(hardware::HydrogenTank &h2Tank, int number, bool printText) 
                 break;
             }
             case 8: {
-                std::cout << "Current innner pressure: " << std::fixed << std::setprecision(6) << h2Tank.getInnerPressure() << std::endl;
+                std::cout << "Current innner pressure: " << std::fixed << std::setprecision(6) << h2Tank.
+                        getInnerPressure() << std::endl;
                 break;
             }
             case 9: {

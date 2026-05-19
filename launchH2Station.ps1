@@ -1,4 +1,4 @@
-$dir = "C:\Users\alexr\Projects\H2Station\cmake-build-debug\hardware"
+$dir = "C:\Users\alexr\Projects\H2Station\cmake-build-debug\station\hardware"
 
 $processes = @(
     @{ name = "Controller"; cmd = ".\Controller.exe 5244" },

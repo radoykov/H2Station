@@ -16,7 +16,7 @@ bool executeCommand(hardware::Cooler &cooler, int number, bool printText);
  */
 int main(int argc, char *argv[]) {
     if (argc < 5) return 1;
-    std::string path = "C:\\Users\\alexr\\Projects\\H2Station\\hardware\\cooler\\config\\" + std::string(argv[1]);
+    std::string path = std::string(CONFIG_DIR) + std::string(argv[1]);
     auto res = read<hardwareConfig::CoolerStructure>(path.c_str());
     //Create obj
     auto cooler = hardware::Cooler(std::move(res));

@@ -3,7 +3,7 @@
 
 timer::Timer::Timer() {
     //Reading Timer data
-    std::string timersPath = "C:\\Users\\alexr\\Projects\\H2Station\\hardware\\timer\\timer.json";
+    std::string timersPath = std::string(CONFIG_DIR) + "timer.json";
     this->data = read<hardwareConfig::Timer>(timersPath.c_str());
 }
 

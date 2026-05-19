@@ -14,6 +14,7 @@ void core::EngineCore::run() {
     }
 }
 
+
 void core::EngineCore::requestStop() { stopRequested = true; }
 
 

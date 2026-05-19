@@ -38,6 +38,22 @@ endfunction()
 add_component(fuel fuel)
 add_component(core core)
 add_component(cooler cooler)
-add_component(OutputGasH2 outputGases/h2)
-add_component(OutputGasO2 outputGases/o2)
+add_component(outputGasH2 outputGases/h2)
+add_component(outputGasO2 outputGases/o2)
 add_component(controller controller)
+
+target_compile_definitions(fuel PRIVATE
+        CONFIG_DIR="${CMAKE_SOURCE_DIR}/station/hardware/fuel/config/")
+target_compile_definitions(core PRIVATE
+        CONFIG_DIR="${CMAKE_SOURCE_DIR}/station/hardware/core/config/")
+target_compile_definitions(cooler PRIVATE
+        CONFIG_DIR="${CMAKE_SOURCE_DIR}/station/hardware/cooler/config/")
+target_compile_definitions(outputGasH2 PRIVATE
+        CONFIG_DIR="${CMAKE_SOURCE_DIR}/station/hardware/outputGases/h2/config/")
+target_compile_definitions(outputGasO2 PRIVATE
+        CONFIG_DIR="${CMAKE_SOURCE_DIR}/station/hardware/outputGases/o2/config/")
+target_compile_definitions(controller PRIVATE
+        CONFIG_DIR="${CMAKE_SOURCE_DIR}/station/hardware/controller/config/")
+
+target_compile_definitions(Timer PRIVATE
+        CONFIG_DIR="${CMAKE_SOURCE_DIR}/station/hardware/timer/")

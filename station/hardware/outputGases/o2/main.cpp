@@ -16,8 +16,7 @@ bool executeCommand(hardware::OxygenTank &o2Tank, int number, bool printText);
  */
 int main(int argc, char *argv[]) {
     if (argc < 5) return 1;
-    std::string path = "C:\\Users\\alexr\\Projects\\H2Station\\hardware\\outputGases\\o2\\config\\" +
-                       std::string(argv[1]);
+    std::string path = std::string(CONFIG_DIR) + std::string(argv[1]);
     auto res = read<hardwareConfig::OxygenStructure>(path.c_str());
     auto o2Tank = hardware::OxygenTank(std::move(res));
 

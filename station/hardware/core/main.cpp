@@ -16,7 +16,7 @@ bool executeCommand(hardware::CellStack &stack, int number, bool printText);
  */
 int main(int argc, char *argv[]) {
     if (argc < 5) return 1;
-    std::string path = "C:\\Users\\alexr\\Projects\\H2Station\\hardware\\core\\config\\" + std::string(argv[1]);
+    std::string path = std::string(CONFIG_DIR) + std::string(argv[1]);
     auto res = read<hardwareConfig::CellStackStructure>(path.c_str());
     //Create obj
     auto stack = hardware::CellStack(std::move(res));

@@ -20,7 +20,7 @@ int main(int argc, char *argv[]) {
     //Check number of arguments
     if (argc < 5) return 1;
     //Loading configuration file for the obj
-    std::string path = "C:\\Users\\alexr\\Projects\\H2Station\\hardware\\fuel\\config\\" + std::string(argv[1]);
+    std::string path = std::string(CONFIG_DIR) + std::string(argv[1]);
     auto res = read<hardwareConfig::WaterStructure>(path.c_str());
 
     //Ceate obj water tank
