@@ -2,25 +2,25 @@
 
 # Exceptions
 add_library(Exceptions INTERFACE)
-target_include_directories(Exceptions INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(Exceptions INTERFACE .)
 
 # SoftwareConfig
 add_library(Configs INTERFACE)
-target_include_directories(Configs INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(Configs INTERFACE .)
 
 # JSON config reader
 add_library(ReadConfigs INTERFACE)
-target_include_directories(ReadConfigs INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(ReadConfigs INTERFACE .)
 target_link_libraries(ReadConfigs INTERFACE Configs)
 
 # Ports (pure virtual interfaces)
 add_library(Ports INTERFACE)
-target_include_directories(Ports INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(Ports INTERFACE .)
 target_link_libraries(Ports INTERFACE Configs HAL)
 
 # Adapters (ZMQ implementations of ports)
 add_library(Adapters INTERFACE)
-target_include_directories(Adapters INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(Adapters INTERFACE .)
 target_link_libraries(Adapters INTERFACE Ports external_deps)
 
 # Store (owns ports, translates proto <-> domain structs)
@@ -29,7 +29,7 @@ add_library(Store
         store/metrics_store.h
         store/filter.h
 )
-target_include_directories(Store PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(Store PUBLIC .)
 target_link_libraries(Store PUBLIC Ports Configs external_deps)
 
 # Device classes (depend only on Store)
@@ -41,7 +41,7 @@ add_library(Classes
         classes/cooler/cooler.cpp classes/cooler/cooler.h
         classes/station/station.cpp classes/station/station.h
 )
-target_include_directories(Classes PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(Classes PUBLIC .)
 target_link_libraries(Classes PUBLIC Store Configs)
 
 # Paths interface
@@ -59,7 +59,7 @@ add_library(CreateStation
         createStation/createStation.cpp
         createStation/createStation.h
 )
-target_include_directories(CreateStation PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(CreateStation PUBLIC .)
 target_link_libraries(CreateStation PRIVATE Classes Store Adapters Configs HAL ConfigPaths)
 
 # Core logic
@@ -67,7 +67,7 @@ add_library(EngineLogic
         core/engineCore.cpp core/engineCore.h
         core/safetyMonitor.cpp core/safetyMonitor.h
 )
-target_include_directories(EngineLogic PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(EngineLogic PUBLIC .)
 target_link_libraries(EngineLogic PRIVATE Classes Store)
 
 # EngineApp
