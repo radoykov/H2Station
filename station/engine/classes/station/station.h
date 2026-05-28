@@ -8,9 +8,15 @@
 #include "classes/cooler/cooler.h"
 
 namespace software {
+    enum MachineStates {
+        RUNNING,
+        INACTIVE,
+        MAINTENANCE,
+        ERROR
+    };
     class Station {
     private:
-        int machineState;
+        MachineStates machineState;
         std::vector<std::unique_ptr<Stack> > stacks;
         std::vector<std::unique_ptr<Water> > tanks;
         std::vector<std::unique_ptr<H2> > h2Tanks;
@@ -31,10 +37,10 @@ namespace software {
         void setCoolers(std::vector<std::unique_ptr<Cooler> > v);
 
         // Accessors for engine logic
-        std::vector<std::unique_ptr<Stack> > &getStacks() { return stacks; }
-        std::vector<std::unique_ptr<Water> > &getTanks() { return tanks; }
-        std::vector<std::unique_ptr<H2> > &getH2Tanks() { return h2Tanks; }
-        std::vector<std::unique_ptr<O2> > &getO2Tanks() { return o2Tanks; }
-        std::vector<std::unique_ptr<Cooler> > &getCoolers() { return coolers; }
+        std::vector<std::unique_ptr<Stack> > &getStacks();
+        std::vector<std::unique_ptr<Water> > &getWaterTanks();
+        std::vector<std::unique_ptr<H2> > &getH2Tanks();
+        std::vector<std::unique_ptr<O2> > &getO2Tanks();
+        std::vector<std::unique_ptr<Cooler> > &getCoolers();
     };
 } // namespace software

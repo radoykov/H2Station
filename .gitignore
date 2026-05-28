@@ -1,5 +1,5 @@
 vcpkg/
-
+poho.mqtt.cpp/
 # Clion
 *.xml
 *.iml

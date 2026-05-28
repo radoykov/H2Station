@@ -4,7 +4,8 @@
 
 namespace core {
     /**
-     * @brief Continues running safety monitor, checking the data
+     * @brief Continues running safety monitor, checking the data.
+     * Main goal is to support whole sistem for maximum working period.
      */
     class SafetyMonitor {
     private:

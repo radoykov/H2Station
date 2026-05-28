@@ -79,3 +79,7 @@ target_link_libraries(EngineApp PRIVATE
         external_deps
         HAL
 )
+#find_package(PahoMqttCpp REQUIRED)
+#
+#add_executable(my_mqtt_app main.cpp)
+#target_link_libraries(my_mqtt_app PRIVATE PahoMqttCpp::paho-mqttpp3)

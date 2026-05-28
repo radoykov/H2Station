@@ -1,6 +1,6 @@
 #pragma once
 #include <memory>
-#include "classes/base/base.h"
+#include "./classes/base/base.h"
 #include "config/coolerConfig.h"
 
 namespace software {

@@ -14,17 +14,30 @@ void core::EngineCore::run() {
     }
 }
 
-
 void core::EngineCore::requestStop() { stopRequested = true; }
 
 
-void core::EngineCore::controlCoolers() {
-    for (const auto &c: cfg.coolers) {
+void core::EngineCore::controlStacks() {
+    for (const auto &stack: station->getStacks()) {
     }
 }
 
-void core::EngineCore::controlStacks() {
-    for (const auto &s: cfg.stacks) {
+void core::EngineCore::controlWaterTanks() {
+    for (const auto &water: station->getWaterTanks()) {
+    }
+}
 
+void core::EngineCore::controlCoolers() {
+    for (const auto &cooler: station->getCoolers()) {
+    }
+}
+
+void core::EngineCore::controlH2Tanks() {
+    for (const auto &hyd: station->getH2Tanks()) {
+    }
+}
+
+void core::EngineCore::controlO2Tanks() {
+    for (const auto &oxy: station->getO2Tanks()) {
     }
 }
