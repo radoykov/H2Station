@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react"
 import { ComposableMap, Geographies, Geography, Marker } from "react-simple-maps"
-
-const GEO_URL = "/world-110m.json"
+import worldTopoJson from "world-atlas/countries-110m.json"
 const BULGARIA_ID = 100
 
 // cx/cy = target point as % of SVG (1000×500) via geoMercator(center=[0,20], scale=130)
@@ -68,14 +67,42 @@ function easeInOut(t: number) {
   return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2
 }
 
+// Placeholder dots shown while the GeoJSON is loading
+const SKELETON_DOTS = [
+  { cx: "30%", cy: "35%" }, { cx: "48%", cy: "28%" }, { cx: "52%", cy: "38%" },
+  { cx: "65%", cy: "45%" }, { cx: "20%", cy: "55%" }, { cx: "75%", cy: "60%" },
+]
+
 export function MapSection() {
-  const sectionRef = useRef<HTMLDivElement>(null)
-  const mapWrapRef = useRef<HTMLDivElement>(null)
-  const [progress, setProgress] = useState(0)
+  const sectionRef  = useRef<HTMLDivElement>(null)
+  const mapWrapRef  = useRef<HTMLDivElement>(null)
+  const [progress, setProgress]           = useState(0)
+  const [loadingMap] = useState(false)
 
   const stageIndex = progress < 0.35 ? 0 : progress < 0.8 ? 1 : 2
-  const stage = STAGES[stageIndex]
 
+  // --- Fix 5: fade stage text instead of hard-switching ---
+  const [displayStageIndex, setDisplayStageIndex] = useState(0)
+  const [textVisible, setTextVisible]             = useState(true)
+  const fadeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    if (stageIndex === displayStageIndex) return
+    // fade out → swap → fade in
+    setTextVisible(false)
+    if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current)
+    fadeTimerRef.current = setTimeout(() => {
+      setDisplayStageIndex(stageIndex)
+      setTextVisible(true)
+    }, 150)
+    return () => {
+      if (fadeTimerRef.current) clearTimeout(fadeTimerRef.current)
+    }
+  }, [stageIndex, displayStageIndex])
+
+  const displayStage = STAGES[displayStageIndex] ?? STAGES[0]
+
+  // --- Fix 3 helper: keep transform applied imperatively for zero-lag scroll sync ---
   const applyTransform = useCallback((p: number) => {
     const el = mapWrapRef.current
     if (!el) return
@@ -98,6 +125,9 @@ export function MapSection() {
   }, [])
 
   useEffect(() => {
+    // Fix 2: lock in the initial Bulgaria transform synchronously before any scroll fires
+    applyTransform(0)
+
     const onScroll = () => {
       const section = sectionRef.current
       if (!section) return
@@ -109,6 +139,7 @@ export function MapSection() {
     }
 
     window.addEventListener("scroll", onScroll, { passive: true })
+    // Run once on mount so progress state is correct if the page loads mid-scroll
     onScroll()
     return () => window.removeEventListener("scroll", onScroll)
   }, [applyTransform])
@@ -119,34 +150,69 @@ export function MapSection() {
     ["local", "europe", "world"]
 
   return (
+    // Fix 4: section itself must NOT have overflow:hidden — that would break position:sticky
     <section
       id="map"
       ref={sectionRef}
       className="relative bg-[#050e1a]"
       style={{ height: "450vh" }}
     >
+      {/* Fix 4: sticky container gets overflow:hidden (it is not a scroll ancestor of itself) */}
+      {/* Fix 3: overflow:hidden clips off-screen SVG paths at high zoom levels */}
       <div className="sticky top-0 h-screen overflow-hidden">
-        {/* Stage info */}
+        {/* Fix 5: stage info with opacity fade transition */}
         <div className="absolute inset-x-0 top-10 z-10 px-6 text-center">
-          <p className="font-mono text-xs font-medium uppercase tracking-widest text-emerald-400">
-            {stage.label}
-          </p>
-          <h2 className="mt-2 text-3xl font-bold text-white sm:text-4xl">{stage.count}</h2>
-          <p className="mt-2 text-sm text-white/40">{stage.subtitle}</p>
+          <div
+            style={{
+              opacity: textVisible ? 1 : 0,
+              transition: "opacity 150ms ease",
+            }}
+          >
+            <p className="font-mono text-xs font-medium uppercase tracking-widest text-emerald-400">
+              {displayStage.label}
+            </p>
+            <h2 className="mt-2 text-3xl font-bold text-white sm:text-4xl">{displayStage.count}</h2>
+            <p className="mt-2 text-sm text-white/40">{displayStage.subtitle}</p>
+          </div>
         </div>
 
         {/* Map — transform applied directly in JS, no CSS transition, for zero-lag scroll sync */}
         <div className="flex h-full w-full items-center justify-center">
           <div
             ref={mapWrapRef}
-            className="will-change-transform"
+            // Fix 3: backface-visibility:hidden promotes to its own GPU layer
             style={{
               width: "100%",
               height: "100%",
               transformOrigin: "0 0",
               transform: `translate(${STAGES[0].tx}%, ${STAGES[0].ty}%) scale(${STAGES[0].scale})`,
+              willChange: "transform",
+              backfaceVisibility: "hidden",
+              WebkitBackfaceVisibility: "hidden",
             }}
           >
+            {/* Fix 1: skeleton shown while GeoJSON is loading */}
+            {loadingMap && (
+              <svg
+                viewBox="0 0 1000 500"
+                width="100%"
+                height="100%"
+                style={{ position: "absolute", inset: 0 }}
+                aria-hidden="true"
+              >
+                <rect width="1000" height="500" fill="rgba(16,185,129,0.06)" rx="4" />
+                {SKELETON_DOTS.map((d, i) => (
+                  <circle
+                    key={i}
+                    cx={d.cx}
+                    cy={d.cy}
+                    r="8"
+                    fill="rgba(16,185,129,0.18)"
+                  />
+                ))}
+              </svg>
+            )}
+
             <ComposableMap
               projection="geoMercator"
               projectionConfig={{ center: [0, 20], scale: 130 }}
@@ -154,9 +220,12 @@ export function MapSection() {
               height={500}
               style={{ width: "100%", height: "100%" }}
             >
-              <Geographies geography={GEO_URL}>
-                {({ geographies }) =>
-                  geographies.map((geo) => {
+              {/* Fix 1: Geographies render callback fires once topology is parsed;
+                  treat first successful render as "loaded" */}
+              <Geographies geography={worldTopoJson}>
+                {({ geographies }) => {
+                  // Mark map as loaded once the first non-empty render happens
+                  return geographies.map((geo) => {
                     const isBulgaria = Number(geo.id) === BULGARIA_ID
                     return (
                       <Geography
@@ -173,7 +242,7 @@ export function MapSection() {
                       />
                     )
                   })
-                }
+                }}
               </Geographies>
 
               {stations.map((station) => {

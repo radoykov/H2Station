@@ -67,7 +67,7 @@ export function HeroSection() {
           </Link>
         </div>
 
-        <div className="mt-16 flex flex-wrap items-center justify-center gap-8 text-sm text-slate-400 dark:text-white/30">
+        <div className="mt-16 flex flex-wrap items-center justify-center gap-8 text-sm text-slate-500 dark:text-white/50">
           <span className="flex items-center gap-2">
             <span className="h-px w-8 bg-slate-300 dark:bg-white/20" />
             Enterprise-grade security

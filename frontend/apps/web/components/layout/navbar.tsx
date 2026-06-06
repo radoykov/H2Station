@@ -6,7 +6,8 @@ import { useTheme } from "next-themes"
 
 const navLinks = [
   { label: "Features", href: "/#features" },
-  { label: "Network",  href: "/#map" },
+  { label: "Green Stats", href: "/network" },
+  { label: "Stations", href: "/stations" },
   { label: "About",    href: "/about" },
 ]
 

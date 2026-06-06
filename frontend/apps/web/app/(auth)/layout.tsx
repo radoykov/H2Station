@@ -1,82 +1,299 @@
 import type { ReactNode } from "react"
 import Link from "next/link"
 
-const stationRows = [
-  { name: "Sofia HQ",       region: "Bulgaria",   uptime: 99, active: true  },
-  { name: "Berlin N3",      region: "Germany",    uptime: 97, active: true  },
-  { name: "Copenhagen S1",  region: "Denmark",    uptime: 72, active: false },
-]
+function HydrogenGlobe() {
+  // Sphere radius and centre (SVG viewport 480×480)
+  const cx = 240
+  const cy = 240
+  const r = 160
 
-function StationRow({
-  name,
-  region,
-  uptime,
-  active,
-}: (typeof stationRows)[number]) {
-  const barColor = active ? "bg-emerald-500" : "bg-amber-400"
-  const dotColor = active ? "bg-emerald-400" : "bg-amber-400"
-  const bars = 6
-  const filledBars = Math.round((uptime / 100) * bars)
+  // --------------- longitude arcs (meridians) ---------------
+  // Each meridian is an ellipse whose minor axis tilts at angle θ from vertical.
+  // We approximate each with a cubic bezier projected onto the sphere.
+  const meridianAngles = [0, 22.5, 45, 67.5, 90, 112.5, 135, 157.5] // 8 meridians
+
+  // Build a meridian as two arcs (upper/lower hemisphere) using SVG arc commands.
+  // For a tilted ellipse with tilt θ: the horizontal radius scales as r·|sin θ|.
+  function meridianPath(angleDeg: number): string {
+    const a = (angleDeg * Math.PI) / 180
+    const rx = Math.abs(Math.sin(a)) * r + 1 // keep min 1 to avoid degenerate arc
+    const ry = r
+    // Large arc, sweep flags chosen so the arc goes around the sphere correctly
+    return (
+      `M ${cx} ${cy - ry} ` +
+      `A ${rx} ${ry} 0 0 1 ${cx} ${cy + ry} ` +
+      `A ${rx} ${ry} 0 0 1 ${cx} ${cy - ry} Z`
+    )
+  }
+
+  // --------------- latitude arcs (parallels) ---------------
+  // Latitudes at regular intervals — only show the half facing us (full ellipse).
+  const latitudeOffsets = [-0.65, -0.35, 0, 0.35, 0.65] // as fraction of r
+
+  function latitudePath(yFrac: number): string {
+    const y = cy + yFrac * r
+    const ell = Math.sqrt(1 - yFrac * yFrac) * r // horizontal semi-axis
+    return (
+      `M ${cx - ell} ${y} ` +
+      `A ${ell} ${ell * 0.28} 0 0 0 ${cx + ell} ${y} ` +
+      `A ${ell} ${ell * 0.28} 0 0 0 ${cx - ell} ${y} Z`
+    )
+  }
+
+  // --------------- station dots ---------------
+  // Positions hand-picked to sit on or near the sphere surface, avoiding dense overlap.
+  const stations = [
+    { x: cx - 110, y: cy - 80 },
+    { x: cx - 50,  y: cy - 130 },
+    { x: cx + 80,  y: cy - 100 },
+    { x: cx + 140, y: cy - 20  },
+    { x: cx + 120, y: cy + 80  },
+    { x: cx + 40,  y: cy + 140 },
+    { x: cx - 80,  y: cy + 120 },
+    { x: cx - 150, y: cy + 30  },
+    { x: cx - 60,  y: cy + 20  },
+    { x: cx + 30,  y: cy - 40  },
+    { x: cx - 10,  y: cy + 70  },
+    { x: cx + 90,  y: cy + 30  },
+  ]
+
+  // --------------- connection lines between stations ---------------
+  // Pairs chosen to create a sparse, elegant network feel.
+  const connections: [number, number][] = [
+    [0, 1], [1, 2], [2, 3], [3, 4], [4, 5],
+    [5, 6], [6, 7], [7, 0], [1, 9], [9, 3],
+    [8, 10], [10, 11], [11, 9], [6, 8], [8, 2],
+  ]
+
+  // Simple quadratic bezier control-point: pull toward the sphere centre slightly.
+  function connectionPath(a: (typeof stations)[0], b: (typeof stations)[0]): string {
+    const midX = (a.x + b.x) / 2
+    const midY = (a.y + b.y) / 2
+    // Nudge control point toward centre for a gentle curve
+    const cpX = midX + (cx - midX) * 0.25
+    const cpY = midY + (cy - midY) * 0.25
+    return `M ${a.x} ${a.y} Q ${cpX} ${cpY} ${b.x} ${b.y}`
+  }
 
   return (
-    <div className="flex items-center justify-between px-4 py-2.5">
-      <div>
-        <p className="text-sm text-white/80">{name}</p>
-        <p className="text-xs text-white/35">{region}</p>
-      </div>
-      <div className="flex items-center gap-2.5">
-        <div className="flex items-end gap-0.5">
-          {Array.from({ length: bars }).map((_, i) => (
-            <div
-              key={i}
-              className={`w-1 rounded-sm ${i < filledBars ? barColor : "bg-white/10"}`}
-              style={{ height: `${8 + i * 2}px` }}
+    <>
+      <style>{`
+        @keyframes arh-pulse {
+          0%, 100% { opacity: 0.7; transform: scale(1);   }
+          50%       { opacity: 1;   transform: scale(1.35); }
+        }
+        @keyframes arh-float {
+          0%, 100% { transform: translateY(0px);   }
+          50%       { transform: translateY(-10px); }
+        }
+        @keyframes arh-glow-spin {
+          from { transform: rotate(0deg);   }
+          to   { transform: rotate(360deg); }
+        }
+        @keyframes arh-flicker {
+          0%, 100% { opacity: 0.45; }
+          40%       { opacity: 0.9;  }
+          70%       { opacity: 0.55; }
+        }
+        .arh-globe-wrap {
+          animation: arh-float 7s ease-in-out infinite;
+        }
+        .arh-station-dot {
+          animation: arh-pulse 3s ease-in-out infinite;
+          transform-origin: center;
+        }
+        .arh-conn-line {
+          animation: arh-flicker 4s ease-in-out infinite;
+        }
+      `}</style>
+
+      <div className="pointer-events-none flex flex-1 select-none items-center justify-center overflow-hidden">
+        <div className="arh-globe-wrap relative">
+          <svg
+            viewBox="0 0 480 480"
+            width="420"
+            height="420"
+            aria-hidden="true"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              {/* Radial glow behind the sphere */}
+              <radialGradient id="arh-bg-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%"   stopColor="#10b981" stopOpacity="0.18" />
+                <stop offset="55%"  stopColor="#06b6d4" stopOpacity="0.07" />
+                <stop offset="100%" stopColor="#0f172a" stopOpacity="0"    />
+              </radialGradient>
+
+              {/* Sphere surface gradient for depth */}
+              <radialGradient id="arh-sphere-fill" cx="38%" cy="35%" r="60%">
+                <stop offset="0%"   stopColor="#10b981" stopOpacity="0.08" />
+                <stop offset="100%" stopColor="#0f172a" stopOpacity="0"    />
+              </radialGradient>
+
+              {/* Glow filter for dots and lines */}
+              <filter id="arh-glow" x="-80%" y="-80%" width="260%" height="260%">
+                <feGaussianBlur stdDeviation="3.5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+
+              {/* Stronger glow for accent dots */}
+              <filter id="arh-glow-strong" x="-120%" y="-120%" width="340%" height="340%">
+                <feGaussianBlur stdDeviation="5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+
+              {/* Clip to sphere boundary */}
+              <clipPath id="arh-sphere-clip">
+                <circle cx={cx} cy={cy} r={r + 2} />
+              </clipPath>
+            </defs>
+
+            {/* ---- Background radial glow ---- */}
+            <ellipse
+              cx={cx} cy={cy}
+              rx={r * 1.5} ry={r * 1.5}
+              fill="url(#arh-bg-glow)"
             />
-          ))}
-        </div>
-        <div className={`h-1.5 w-1.5 rounded-full ${dotColor}`} />
-        <span className="w-9 text-right font-mono text-xs text-white/60">{uptime}%</span>
-      </div>
-    </div>
-  )
-}
 
-function DashboardPreview() {
-  return (
-    <div className="pointer-events-none mx-4 select-none">
-      {/* Station status card */}
-      <div className="overflow-hidden rounded-xl border border-white/10 bg-white/5 backdrop-blur-sm">
-        <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
-          <span className="text-xs font-medium uppercase tracking-wide text-white/50">
-            Station Status
-          </span>
-          <span className="flex items-center gap-1.5 text-xs font-medium text-emerald-400">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-            LIVE
-          </span>
-        </div>
-        <div className="divide-y divide-white/5">
-          {stationRows.map((row) => (
-            <StationRow key={row.name} {...row} />
-          ))}
-        </div>
-      </div>
+            {/* ---- Sphere surface tint ---- */}
+            <circle
+              cx={cx} cy={cy} r={r}
+              fill="url(#arh-sphere-fill)"
+            />
 
-      {/* H₂ dispensed metric */}
-      <div className="mt-3 rounded-xl border border-white/10 bg-white/5 p-4 backdrop-blur-sm">
-        <p className="text-xs font-medium uppercase tracking-wide text-white/40">
-          H₂ Dispensed Today
-        </p>
-        <p className="mt-1 text-2xl font-bold text-white">
-          2,847{" "}
-          <span className="text-sm font-normal text-white/40">kg</span>
-        </p>
-        <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-white/10">
-          <div className="h-full w-[74%] rounded-full bg-gradient-to-r from-emerald-500 to-cyan-400" />
+            {/* ---- Sphere outline ---- */}
+            <circle
+              cx={cx} cy={cy} r={r}
+              fill="none"
+              stroke="#10b981"
+              strokeWidth="0.8"
+              strokeOpacity="0.35"
+              filter="url(#arh-glow)"
+            />
+
+            {/* ---- Meridians (longitude lines) ---- */}
+            <g
+              fill="none"
+              stroke="#06b6d4"
+              strokeWidth="0.7"
+              strokeOpacity="0.22"
+              clipPath="url(#arh-sphere-clip)"
+            >
+              {meridianAngles.map((angle) => (
+                <path key={angle} d={meridianPath(angle)} />
+              ))}
+            </g>
+
+            {/* ---- Parallels (latitude lines) ---- */}
+            <g
+              fill="none"
+              stroke="#10b981"
+              strokeWidth="0.7"
+              strokeOpacity="0.18"
+              clipPath="url(#arh-sphere-clip)"
+            >
+              {latitudeOffsets.map((yFrac) => (
+                <path key={yFrac} d={latitudePath(yFrac)} />
+              ))}
+            </g>
+
+            {/* ---- Connection lines between stations ---- */}
+            {connections.map(([ai, bi], idx) => {
+              const a = stations[ai]!
+              const b = stations[bi]!
+              // Stagger flicker animation per line
+              const delay = `${(idx * 0.27) % 4}s`
+              return (
+                <path
+                  key={idx}
+                  className="arh-conn-line"
+                  d={connectionPath(a, b)}
+                  fill="none"
+                  stroke={idx % 3 === 0 ? "#06b6d4" : "#10b981"}
+                  strokeWidth="0.9"
+                  strokeOpacity="0.55"
+                  filter="url(#arh-glow)"
+                  style={{ animationDelay: delay }}
+                />
+              )
+            })}
+
+            {/* ---- Station dots ---- */}
+            {stations.map((s, idx) => {
+              const isAccent = idx % 4 === 0
+              const delay = `${(idx * 0.41) % 3}s`
+              const color = idx % 2 === 0 ? "#10b981" : "#06b6d4"
+              return (
+                <g
+                  key={idx}
+                  className="arh-station-dot"
+                  style={{ animationDelay: delay }}
+                >
+                  {/* Outer halo */}
+                  <circle
+                    cx={s.x} cy={s.y}
+                    r={isAccent ? 7 : 5}
+                    fill={color}
+                    fillOpacity="0.12"
+                    filter="url(#arh-glow-strong)"
+                  />
+                  {/* Core dot */}
+                  <circle
+                    cx={s.x} cy={s.y}
+                    r={isAccent ? 3 : 2}
+                    fill={color}
+                    fillOpacity="0.95"
+                    filter="url(#arh-glow)"
+                  />
+                </g>
+              )
+            })}
+
+            {/* ---- Central H₂ atom motif ---- */}
+            {/* Electron orbit ring 1 */}
+            <ellipse
+              cx={cx} cy={cy}
+              rx="28" ry="10"
+              fill="none"
+              stroke="#10b981"
+              strokeWidth="1"
+              strokeOpacity="0.5"
+              transform={`rotate(-35 ${cx} ${cy})`}
+              filter="url(#arh-glow)"
+            />
+            {/* Electron orbit ring 2 */}
+            <ellipse
+              cx={cx} cy={cy}
+              rx="28" ry="10"
+              fill="none"
+              stroke="#06b6d4"
+              strokeWidth="1"
+              strokeOpacity="0.4"
+              transform={`rotate(35 ${cx} ${cy})`}
+              filter="url(#arh-glow)"
+            />
+            {/* Nucleus */}
+            <circle
+              cx={cx} cy={cy} r="5"
+              fill="#10b981"
+              fillOpacity="0.9"
+              filter="url(#arh-glow-strong)"
+            />
+            <circle
+              cx={cx} cy={cy} r="2.5"
+              fill="#ffffff"
+              fillOpacity="0.95"
+            />
+          </svg>
         </div>
-        <p className="mt-1.5 text-xs text-emerald-400">↑ 12.4% vs yesterday</p>
       </div>
-    </div>
+    </>
   )
 }
 
@@ -103,17 +320,9 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           <div className="absolute bottom-1/4 right-0 h-64 w-64 translate-x-1/2 rounded-full bg-cyan-500/5 blur-3xl" />
         </div>
 
-        {/* Dashboard mockup */}
-        <div className="relative z-10 flex flex-1 flex-col justify-center gap-6 pb-4">
-          <div className="px-4">
-            <p className="mb-1 px-4 text-xs font-medium uppercase tracking-widest text-emerald-400">
-              Live network overview
-            </p>
-            <p className="px-4 text-sm text-white/40">
-              Real-time data from your hydrogen stations
-            </p>
-          </div>
-          <DashboardPreview />
+        {/* Hydrogen globe illustration */}
+        <div className="relative z-10 flex flex-1 flex-col justify-center">
+          <HydrogenGlobe />
         </div>
 
         {/* Quote */}

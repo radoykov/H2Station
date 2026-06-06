@@ -2,7 +2,7 @@ import Link from "next/link"
 
 const links = {
   Product: [
-    { label: "Dashboard",      href: "/dashboard" },
+    { label: "Dashboard →",    href: "/admin" },
     { label: "Network Map",    href: "/#map" },
     { label: "Analytics",      href: "/dashboard/analytics" },
     { label: "Safety Monitor", href: "/dashboard/safety" },
