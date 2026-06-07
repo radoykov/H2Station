@@ -14,6 +14,8 @@ namespace core {
 
         void controlCoolers();
 
+        //1.Decision-making of production
+        //2.
         void controlStacks();
 
     public:

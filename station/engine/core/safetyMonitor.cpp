@@ -13,6 +13,7 @@ void core::SafetyMonitor::run() {
         checkCoolers();
         checkH2Tanks();
         checkO2Tanks();
+        //Period of checks
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }
 }
@@ -20,6 +21,7 @@ void core::SafetyMonitor::run() {
 void core::SafetyMonitor::requestStop() { stopRequested = true; }
 
 void core::SafetyMonitor::checkStacks() {
+    //!! different submodule advance monitoring
     for (const auto &stack: station.getStacks()) {
     }
 }

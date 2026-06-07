@@ -5,8 +5,8 @@
 #include <memory>
 #include <chrono>
 
-#include "adapters/metrics.h"
-#include "adapters/actions.h"
+#include "adapters/metrics/metrics.h"
+#include "adapters/actions/actions.h"
 #include "store/metrics_store.h"
 #include "createStation/createStation.h"
 
