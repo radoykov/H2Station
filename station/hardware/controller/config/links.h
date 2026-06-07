@@ -10,3 +10,4 @@ namespace hardwareConfig {
     //When inserted new module add here the module
     NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(hardwareConfig::LinksStructure, module1, module2);
 }
+// mqId name_number_subModule

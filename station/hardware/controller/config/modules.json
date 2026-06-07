@@ -1,21 +1,21 @@
 {
   "module1": [
-    "stack_hw_01",
-    "stack_hw_02",
-    "cooler_hw_01",
-    "cooler_hw_02",
-    "water_hw_01",
-    "water_hw_02",
-    "o2_hw_01",
-    "o2_hw_02",
-    "h2_hw_01",
-    "h2_hw_02"
+    "stack_hw_01_1",
+    "stack_hw_02_1",
+    "cooler_hw_01_1",
+    "cooler_hw_02_1",
+    "water_hw_01_1",
+    "water_hw_02_1",
+    "o2_hw_01_1",
+    "o2_hw_02_1",
+    "h2_hw_01_1",
+    "h2_hw_02_1"
   ],
   "module2": [
-    "water_hw_03",
-    "cooler_hw_03",
-    "stack_hw_03",
-    "o2_hw_03",
-    "h2_hw_03"
+    "water_hw_03_2",
+    "cooler_hw_03_2",
+    "stack_hw_03_2",
+    "o2_hw_03_2",
+    "h2_hw_03_2"
   ]
 }

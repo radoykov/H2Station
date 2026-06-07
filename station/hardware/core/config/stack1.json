@@ -1,6 +1,6 @@
 {
   "serialNumber": "SN-2026-0001",
-  "mqId" : "stack_hw_01",
+  "mqId" : "stack_hw_01_1",
   "cellCount": 3,
   "cellActiveArea": 300,
   "thermoneutralVoltage": 1.01,

@@ -12,15 +12,11 @@ namespace core {
         std::unique_ptr<software::Station> station;
         std::atomic<bool> stopRequested{false};
 
-        void controlStacks();
-
-        void controlWaterTanks();
-
         void controlCoolers();
 
-        void controlH2Tanks();
-
-        void controlO2Tanks();
+        //1.Decision-making of production
+        //2.
+        void controlStacks();
 
     public:
         EngineCore() = default;
