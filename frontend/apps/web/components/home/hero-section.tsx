@@ -66,21 +66,6 @@ export function HeroSection() {
             Learn more
           </Link>
         </div>
-
-        <div className="mt-16 flex flex-wrap items-center justify-center gap-8 text-sm text-slate-500 dark:text-white/50">
-          <span className="flex items-center gap-2">
-            <span className="h-px w-8 bg-slate-300 dark:bg-white/20" />
-            Enterprise-grade security
-          </span>
-          <span className="flex items-center gap-2">
-            <span className="h-px w-8 bg-slate-300 dark:bg-white/20" />
-            99.7% uptime SLA
-          </span>
-          <span className="flex items-center gap-2">
-            <span className="h-px w-8 bg-slate-300 dark:bg-white/20" />
-            ISO 27001 compliant
-          </span>
-        </div>
       </div>
 
       {/* Scroll indicator */}

@@ -61,4 +61,26 @@ declare module "react-simple-maps" {
   }
 
   export function Line(props: LineProps): JSX.Element
+
+  export interface ZoomableGroupPosition {
+    coordinates: [number, number]
+    zoom: number
+  }
+
+  export interface ZoomableGroupProps {
+    center?: [number, number]
+    zoom?: number
+    minZoom?: number
+    maxZoom?: number
+    translateExtent?: [[number, number], [number, number]]
+    filterZoomEvent?: (event: unknown) => boolean
+    onMoveStart?: (position: ZoomableGroupPosition, event: unknown) => void
+    onMoveEnd?: (position: ZoomableGroupPosition, event: unknown) => void
+    onMove?: (position: ZoomableGroupPosition, event: unknown) => void
+    className?: string
+    style?: CSSProperties
+    children?: ReactNode
+  }
+
+  export function ZoomableGroup(props: ZoomableGroupProps): JSX.Element
 }

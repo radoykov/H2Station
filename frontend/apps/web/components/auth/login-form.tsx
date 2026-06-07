@@ -24,7 +24,7 @@ export function LoginForm() {
     try {
       // TODO: connect to auth API
       await new Promise((r) => setTimeout(r, 1000))
-      window.location.href = "/dashboard"
+      window.location.href = "/admin"
     } catch {
       setError("Invalid email or password.")
     } finally {

@@ -79,9 +79,9 @@ const uptimeMap: Record<string, number> = {
 
 function StatusBadge({ status }: { status: Station["status"] }) {
   const styles = {
-    active:      "bg-emerald-500/20 text-emerald-400 border-emerald-500/30",
-    maintenance: "bg-amber-500/20 text-amber-400 border-amber-500/30",
-    offline:     "bg-red-500/20 text-red-400 border-red-500/30",
+    active:      "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-400 dark:border-emerald-500/30",
+    maintenance: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/20 dark:text-amber-400 dark:border-amber-500/30",
+    offline:     "bg-red-50 text-red-700 border-red-200 dark:bg-red-500/20 dark:text-red-400 dark:border-red-500/30",
   }
   const labels = {
     active:      "Active",
@@ -103,10 +103,10 @@ function H2Bar({ available, capacity }: { available: number; capacity: number })
                "bg-red-500"
   return (
     <div className="flex items-center gap-2">
-      <div className="h-1.5 w-20 rounded-full bg-white/10">
+      <div className="h-1.5 w-20 rounded-full bg-slate-200 dark:bg-white/10">
         <div className={`h-1.5 rounded-full ${color}`} style={{ width: `${pct}%` }} />
       </div>
-      <span className="text-xs text-white/50">{available} kg</span>
+      <span className="text-xs text-slate-500 dark:text-white/50">{available} kg</span>
     </div>
   )
 }
@@ -119,8 +119,8 @@ export default function StationsPage() {
       {/* Header */}
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-white">All Stations</h1>
-          <p className="mt-1 text-sm text-white/50">Manage and monitor all network stations</p>
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white">All Stations</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-white/50">Manage and monitor all network stations</p>
         </div>
         <button className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-400 transition-colors">
           + Add Station
@@ -128,43 +128,37 @@ export default function StationsPage() {
       </div>
 
       {/* Table */}
-      <div className="rounded-xl border border-white/10 bg-slate-900 overflow-hidden">
+      <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden dark:border-white/10 dark:bg-slate-900 dark:shadow-none">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-white/10">
-                <th className="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-wider text-white/40">ID</th>
-                <th className="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-wider text-white/40">Station</th>
-                <th className="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-wider text-white/40">Country</th>
-                <th className="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-wider text-white/40">Status</th>
-                <th className="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-wider text-white/40">H₂ Available</th>
-                <th className="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-wider text-white/40">Dispensers</th>
-                <th className="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-wider text-white/40">Uptime</th>
-                <th className="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-wider text-white/40">Last Seen</th>
-                <th className="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-wider text-white/40">Actions</th>
+              <tr className="border-b border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-white/5">
+                {["ID", "Station", "Country", "Status", "H₂ Available", "Dispensers", "Uptime", "Last Seen", "Actions"].map((h) => (
+                  <th key={h} className="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-white/40">{h}</th>
+                ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-slate-100 dark:divide-white/5">
               {stations.map((station) => {
                 const flag    = countryFlags[station.country] ?? "🏳"
                 const uptime  = uptimeMap[station.id] ?? 0
                 const lastSeen = lastSeenMap[station.id] ?? "Unknown"
                 const dispensers = dispensersMap[station.id] ?? 0
                 return (
-                  <tr key={station.id} className="hover:bg-white/5 transition-colors">
+                  <tr key={station.id} className="hover:bg-slate-50 transition-colors dark:hover:bg-white/5">
                     {/* ID */}
                     <td className="px-4 py-3">
-                      <span className="rounded bg-white/10 px-2 py-0.5 font-mono text-[10px] text-white/70">
+                      <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[10px] text-slate-600 dark:bg-white/10 dark:text-white/70">
                         {station.id.toUpperCase()}
                       </span>
                     </td>
                     {/* Name + City */}
                     <td className="px-4 py-3">
-                      <p className="font-medium text-white">{station.name}</p>
-                      <p className="text-xs text-white/40">{station.city}</p>
+                      <p className="font-medium text-slate-900 dark:text-white">{station.name}</p>
+                      <p className="text-xs text-slate-400 dark:text-white/40">{station.city}</p>
                     </td>
                     {/* Country */}
-                    <td className="px-4 py-3 text-white/60">
+                    <td className="px-4 py-3 text-slate-600 dark:text-white/60">
                       {flag} {station.country}
                     </td>
                     {/* Status */}
@@ -176,20 +170,20 @@ export default function StationsPage() {
                       <H2Bar available={station.h2Available} capacity={station.dailyCapacity} />
                     </td>
                     {/* Dispensers */}
-                    <td className="px-4 py-3 text-white/60">{dispensers}</td>
+                    <td className="px-4 py-3 text-slate-600 dark:text-white/60">{dispensers}</td>
                     {/* Uptime */}
                     <td className="px-4 py-3">
-                      <span className={uptime >= 95 ? "text-emerald-400" : uptime >= 80 ? "text-amber-400" : "text-red-400"}>
+                      <span className={uptime >= 95 ? "text-emerald-600 dark:text-emerald-400" : uptime >= 80 ? "text-amber-600 dark:text-amber-400" : "text-red-600 dark:text-red-400"}>
                         {uptime.toFixed(1)}%
                       </span>
                     </td>
                     {/* Last Seen */}
-                    <td className="px-4 py-3 text-white/40 text-xs">{lastSeen}</td>
+                    <td className="px-4 py-3 text-slate-400 text-xs dark:text-white/40">{lastSeen}</td>
                     {/* Actions */}
                     <td className="px-4 py-3">
                       <Link
-                        href={`/dashboard/admin/stations/${station.id}`}
-                        className="rounded-md border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/70 hover:bg-white/10 hover:text-white transition-colors"
+                        href={`/admin/stations/${station.id}`}
+                        className="rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors dark:border-white/10 dark:bg-white/5 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white"
                       >
                         View
                       </Link>
@@ -202,16 +196,16 @@ export default function StationsPage() {
         </div>
 
         {/* Pagination footer */}
-        <div className="flex items-center justify-between border-t border-white/10 px-4 py-3">
-          <span className="text-xs text-white/40">Showing 1–16 of 16</span>
+        <div className="flex items-center justify-between border-t border-slate-200 px-4 py-3 dark:border-white/10">
+          <span className="text-xs text-slate-400 dark:text-white/40">Showing 1–16 of 16</span>
           <div className="flex gap-1">
-            <button className="rounded border border-white/10 px-3 py-1 text-xs text-white/40 hover:bg-white/5 transition-colors" disabled>
+            <button className="rounded border border-slate-200 px-3 py-1 text-xs text-slate-400 hover:bg-slate-100 transition-colors dark:border-white/10 dark:text-white/40 dark:hover:bg-white/5" disabled>
               Previous
             </button>
-            <button className="rounded border border-white/10 bg-emerald-500/20 px-3 py-1 text-xs text-emerald-400">
+            <button className="rounded border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs text-emerald-700 dark:border-white/10 dark:bg-emerald-500/20 dark:text-emerald-400">
               1
             </button>
-            <button className="rounded border border-white/10 px-3 py-1 text-xs text-white/40 hover:bg-white/5 transition-colors" disabled>
+            <button className="rounded border border-slate-200 px-3 py-1 text-xs text-slate-400 hover:bg-slate-100 transition-colors dark:border-white/10 dark:text-white/40 dark:hover:bg-white/5" disabled>
               Next
             </button>
           </div>

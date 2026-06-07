@@ -231,7 +231,7 @@ function generateTrend(seed: number): TrendDay[] {
   for (let i = 13; i >= 0; i--) {
     const d = new Date(now)
     d.setDate(d.getDate() - i)
-    const label = d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" }).replace(" ", " ")
+    const label = d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" }).replace(" ", " ")
     const critical = Math.floor(seededRand(seed, i * 11 + 1) * 2.5)
     const warning  = Math.floor(seededRand(seed, i * 11 + 2) * 3.5)
     const info     = Math.floor(seededRand(seed, i * 11 + 3) * 2)
@@ -253,10 +253,10 @@ const HISTORY: HistoryEntry[] = [
 
 function SeverityBadge({ severity }: { severity: FaultSeverity }) {
   const styles: Record<FaultSeverity, string> = {
-    CRITICAL: "bg-red-500/15 text-red-400 border border-red-500/30",
-    WARNING:  "bg-amber-500/15 text-amber-400 border border-amber-500/30",
-    INFO:     "bg-blue-500/15 text-blue-400 border border-blue-500/30",
-    RESOLVED: "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30",
+    CRITICAL: "bg-red-50 text-red-700 border border-red-200 dark:bg-red-500/15 dark:text-red-400 dark:border-red-500/30",
+    WARNING:  "bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-400 dark:border-amber-500/30",
+    INFO:     "bg-blue-50 text-blue-700 border border-blue-200 dark:bg-blue-500/15 dark:text-blue-400 dark:border-blue-500/30",
+    RESOLVED: "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30",
   }
   return (
     <span className={`inline-flex rounded px-1.5 py-0.5 text-[9px] font-bold tracking-wider ${styles[severity]}`}>
@@ -267,9 +267,9 @@ function SeverityBadge({ severity }: { severity: FaultSeverity }) {
 
 function StatusBadge({ status }: { status: FaultStatus }) {
   const styles: Record<FaultStatus, string> = {
-    "OPEN":        "bg-red-500/15 text-red-400 border border-red-500/30",
-    "IN PROGRESS": "bg-amber-500/15 text-amber-400 border border-amber-500/30",
-    "RESOLVED":    "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30",
+    "OPEN":        "bg-red-50 text-red-700 border border-red-200 dark:bg-red-500/15 dark:text-red-400 dark:border-red-500/30",
+    "IN PROGRESS": "bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/15 dark:text-amber-400 dark:border-amber-500/30",
+    "RESOLVED":    "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30",
   }
   return (
     <span className={`inline-flex rounded px-1.5 py-0.5 text-[9px] font-bold tracking-wider ${styles[status]}`}>
@@ -284,25 +284,25 @@ function FaultDetail({ fault }: { fault: Fault }) {
   return (
     <tr>
       <td colSpan={7} className="px-0 py-0">
-        <div className="bg-slate-800/50 border-t border-b border-white/10 px-6 py-5">
+        <div className="bg-slate-50 border-t border-b border-slate-200 px-6 py-5 dark:bg-slate-800/50 dark:border-white/10">
           <div className="grid gap-6 md:grid-cols-3">
             {/* Root Cause */}
             <div className="md:col-span-1">
-              <h4 className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-white/40">
+              <h4 className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-white/40">
                 Root Cause Analysis
               </h4>
-              <p className="text-xs leading-relaxed text-white/70">{fault.rootCause}</p>
+              <p className="text-xs leading-relaxed text-slate-600 dark:text-white/70">{fault.rootCause}</p>
             </div>
 
             {/* Resolution Steps */}
             <div className="md:col-span-1">
-              <h4 className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-white/40">
+              <h4 className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-white/40">
                 Resolution Steps
               </h4>
               <ol className="space-y-1">
                 {fault.resolutionSteps.map((step, i) => (
-                  <li key={i} className="flex gap-2 text-xs text-white/70">
-                    <span className="flex-shrink-0 font-mono text-white/30">{i + 1}.</span>
+                  <li key={i} className="flex gap-2 text-xs text-slate-600 dark:text-white/70">
+                    <span className="flex-shrink-0 font-mono text-slate-400 dark:text-white/30">{i + 1}.</span>
                     <span className="leading-relaxed">{step}</span>
                   </li>
                 ))}
@@ -312,27 +312,27 @@ function FaultDetail({ fault }: { fault: Fault }) {
             {/* Notes + Actions */}
             <div className="md:col-span-1 flex flex-col justify-between gap-4">
               <div>
-                <h4 className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-white/40">
+                <h4 className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-white/40">
                   Maintenance Notes
                 </h4>
-                <p className="text-xs text-white/50">{fault.maintenanceNote}</p>
+                <p className="text-xs text-slate-500 dark:text-white/50">{fault.maintenanceNote}</p>
               </div>
 
               <div>
-                <h4 className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-white/40">
+                <h4 className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-white/40">
                   Assign to
                 </h4>
                 <div className="flex flex-wrap items-center gap-2">
-                  <select className="flex-1 min-w-0 rounded border border-white/10 bg-slate-900 px-2 py-1 text-xs text-white/70 focus:outline-none focus:ring-1 focus:ring-emerald-500/40">
+                  <select className="flex-1 min-w-0 rounded border border-slate-200 bg-white px-2 py-1 text-xs text-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500/40 dark:border-white/10 dark:bg-slate-900 dark:text-white/70">
                     <option value="">— Select technician —</option>
                     <option value="ivanov">M. Ivanov</option>
                     <option value="novak">J. Novák</option>
                     <option value="weber">A. Weber</option>
                   </select>
-                  <button className="rounded border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-white/60 hover:bg-white/10 hover:text-white transition-colors">
+                  <button className="rounded border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors dark:border-white/10 dark:bg-white/5 dark:text-white/60 dark:hover:bg-white/10 dark:hover:text-white">
                     Save
                   </button>
-                  <button className="rounded border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-400 hover:bg-emerald-500/20 transition-colors">
+                  <button className="rounded border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100 transition-colors dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400 dark:hover:bg-emerald-500/20">
                     Resolve
                   </button>
                 </div>
@@ -358,8 +358,8 @@ function ChartTooltip({
 }) {
   if (!active || !payload?.length) return null
   return (
-    <div className="rounded-lg border border-white/10 bg-slate-800 px-3 py-2 text-xs shadow-xl">
-      <p className="mb-1 font-medium text-white/70">{label}</p>
+    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-xl dark:border-white/10 dark:bg-slate-800">
+      <p className="mb-1 font-medium text-slate-600 dark:text-white/70">{label}</p>
       {payload.map((p) => (
         <p key={p.name} style={{ color: p.color }}>
           {p.name}: {p.value}
@@ -390,10 +390,10 @@ export function ErrorLog({ stationId, stationName }: Props) {
 
   const openPillColor =
     criticalCount > 0
-      ? "border-red-500/30 bg-red-500/10 text-red-400"
+      ? "border-red-200 bg-red-50 text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400"
       : openCount > 0
-        ? "border-amber-500/30 bg-amber-500/10 text-amber-400"
-        : "border-emerald-500/30 bg-emerald-500/10 text-emerald-400"
+        ? "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400"
+        : "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400"
 
   return (
     <div className="space-y-6" aria-label={`Error log for ${stationName}`}>
@@ -403,33 +403,33 @@ export function ErrorLog({ stationId, stationName }: Props) {
           <span className="text-lg font-bold">{openCount}</span>
           <span className="text-xs opacity-70">Open Faults</span>
         </div>
-        <div className="flex items-center gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2.5">
-          <span className="text-lg font-bold text-red-400">{criticalCount}</span>
-          <span className="text-xs text-red-400/70">Critical</span>
+        <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 dark:border-red-500/30 dark:bg-red-500/10">
+          <span className="text-lg font-bold text-red-700 dark:text-red-400">{criticalCount}</span>
+          <span className="text-xs text-red-600/70 dark:text-red-400/70">Critical</span>
         </div>
-        <div className="flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5">
-          <span className="text-lg font-bold text-amber-400">{inProgressCount}</span>
-          <span className="text-xs text-amber-400/70">In Progress</span>
+        <div className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 dark:border-amber-500/30 dark:bg-amber-500/10">
+          <span className="text-lg font-bold text-amber-700 dark:text-amber-400">{inProgressCount}</span>
+          <span className="text-xs text-amber-600/70 dark:text-amber-400/70">In Progress</span>
         </div>
-        <div className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5">
-          <span className="text-lg font-bold text-emerald-400">{resolvedCount}</span>
-          <span className="text-xs text-emerald-400/70">Resolved (30d)</span>
+        <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 dark:border-emerald-500/30 dark:bg-emerald-500/10">
+          <span className="text-lg font-bold text-emerald-700 dark:text-emerald-400">{resolvedCount}</span>
+          <span className="text-xs text-emerald-600/70 dark:text-emerald-400/70">Resolved (30d)</span>
         </div>
       </div>
 
       {/* ── Section B: Active Fault Table ─────────────────────────────────────── */}
       <div>
-        <h2 className="mb-3 text-sm font-semibold text-white/80">Active Faults</h2>
-        <div className="overflow-hidden rounded-xl border border-white/10 bg-slate-900">
+        <h2 className="mb-3 text-sm font-semibold text-slate-700 dark:text-white/80">Active Faults</h2>
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-slate-900 dark:shadow-none">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-white/10">
+                <tr className="border-b border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-white/5">
                   {["Fault ID", "Severity", "Component", "Description", "Opened", "Status", "Actions"].map(
                     (col) => (
                       <th
                         key={col}
-                        className="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-wider text-white/40"
+                        className="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-white/40"
                       >
                         {col}
                       </th>
@@ -437,29 +437,29 @@ export function ErrorLog({ stationId, stationName }: Props) {
                   )}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-slate-100 dark:divide-white/5">
                 {faults.map((fault) => (
                   <Fragment key={fault.id}>
                     <tr
                       onClick={() => toggleFault(fault.id)}
-                      className="cursor-pointer transition-colors hover:bg-white/[0.03]"
+                      className="cursor-pointer transition-colors hover:bg-slate-50 dark:hover:bg-white/[0.03]"
                     >
                       <td className="px-4 py-3">
-                        <span className="font-mono text-xs text-white/50">{fault.id}</span>
+                        <span className="font-mono text-xs text-slate-500 dark:text-white/50">{fault.id}</span>
                       </td>
                       <td className="px-4 py-3">
                         <SeverityBadge severity={fault.severity} />
                       </td>
                       <td className="px-4 py-3">
-                        <span className="text-xs font-medium text-white/80">{fault.component}</span>
+                        <span className="text-xs font-medium text-slate-700 dark:text-white/80">{fault.component}</span>
                       </td>
                       <td className="px-4 py-3 max-w-[220px]">
-                        <p className="text-xs leading-relaxed text-white/50 line-clamp-2">
+                        <p className="text-xs leading-relaxed text-slate-500 line-clamp-2 dark:text-white/50">
                           {fault.description}
                         </p>
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                        <span className="font-mono text-[10px] text-white/40">{fault.opened}</span>
+                        <span className="font-mono text-[10px] text-slate-400 dark:text-white/40">{fault.opened}</span>
                       </td>
                       <td className="px-4 py-3">
                         <StatusBadge status={fault.status} />
@@ -469,7 +469,7 @@ export function ErrorLog({ stationId, stationName }: Props) {
                           {fault.status === "OPEN" && (
                             <button
                               onClick={(e) => e.stopPropagation()}
-                              className="rounded border border-blue-500/30 bg-blue-500/10 px-2 py-0.5 text-[10px] font-medium text-blue-400 hover:bg-blue-500/20 transition-colors whitespace-nowrap"
+                              className="rounded border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-medium text-blue-700 hover:bg-blue-100 transition-colors whitespace-nowrap dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-400 dark:hover:bg-blue-500/20"
                             >
                               Start Work
                             </button>
@@ -477,7 +477,7 @@ export function ErrorLog({ stationId, stationName }: Props) {
                           {fault.status !== "RESOLVED" && (
                             <button
                               onClick={(e) => e.stopPropagation()}
-                              className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-400 hover:bg-emerald-500/20 transition-colors whitespace-nowrap"
+                              className="rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700 hover:bg-emerald-100 transition-colors whitespace-nowrap dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400 dark:hover:bg-emerald-500/20"
                             >
                               Mark Resolved
                             </button>
@@ -496,11 +496,11 @@ export function ErrorLog({ stationId, stationName }: Props) {
 
       {/* ── Section C: Fault Trend Chart ──────────────────────────────────────── */}
       <div>
-        <h2 className="mb-3 text-sm font-semibold text-white/80">Fault Trend — Last 14 Days</h2>
-        <div className="rounded-xl border border-white/10 bg-slate-900 p-5">
+        <h2 className="mb-3 text-sm font-semibold text-slate-700 dark:text-white/80">Fault Trend — Last 14 Days</h2>
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-slate-900 dark:shadow-none">
           <ResponsiveContainer width="100%" height={160}>
             <BarChart data={trend} margin={{ top: 4, right: 4, left: -28, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.2)" />
               <XAxis
                 dataKey="date"
                 tick={{ fill: "#64748b", fontSize: 10 }}
@@ -513,7 +513,7 @@ export function ErrorLog({ stationId, stationName }: Props) {
                 tickLine={false}
                 allowDecimals={false}
               />
-              <Tooltip content={<ChartTooltip />} />
+              <Tooltip content={<ChartTooltip />} cursor={{ fill: "rgba(148,163,184,0.12)" }} />
               <Legend
                 wrapperStyle={{ fontSize: "10px", color: "#64748b", paddingTop: "8px" }}
                 iconSize={8}
@@ -528,43 +528,43 @@ export function ErrorLog({ stationId, stationName }: Props) {
 
       {/* ── Section D: Maintenance History ────────────────────────────────────── */}
       <div>
-        <h2 className="mb-3 text-sm font-semibold text-white/80">Maintenance History</h2>
-        <div className="overflow-hidden rounded-xl border border-white/10 bg-slate-900">
+        <h2 className="mb-3 text-sm font-semibold text-slate-700 dark:text-white/80">Maintenance History</h2>
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-slate-900 dark:shadow-none">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-white/10">
+                <tr className="border-b border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-white/5">
                   {["Date", "Technician", "Action", "Duration", "Result"].map((col) => (
                     <th
                       key={col}
-                      className="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-wider text-white/40"
+                      className="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-white/40"
                     >
                       {col}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-slate-100 dark:divide-white/5">
                 {HISTORY.map((entry, i) => (
-                  <tr key={i} className="transition-colors hover:bg-white/[0.03]">
+                  <tr key={i} className="transition-colors hover:bg-slate-50 dark:hover:bg-white/[0.03]">
                     <td className="px-4 py-3">
-                      <span className="font-mono text-xs text-white/50">{entry.date}</span>
+                      <span className="font-mono text-xs text-slate-500 dark:text-white/50">{entry.date}</span>
                     </td>
                     <td className="px-4 py-3">
-                      <span className="text-xs font-medium text-white/70">{entry.technician}</span>
+                      <span className="text-xs font-medium text-slate-600 dark:text-white/70">{entry.technician}</span>
                     </td>
                     <td className="px-4 py-3">
-                      <span className="text-xs text-white/60">{entry.action}</span>
+                      <span className="text-xs text-slate-600 dark:text-white/60">{entry.action}</span>
                     </td>
                     <td className="px-4 py-3">
-                      <span className="text-xs text-white/50">{entry.duration}</span>
+                      <span className="text-xs text-slate-500 dark:text-white/50">{entry.duration}</span>
                     </td>
                     <td className="px-4 py-3">
                       <span
                         className={`inline-flex rounded px-1.5 py-0.5 text-[9px] font-bold tracking-wider ${
                           entry.result === "Pass"
-                            ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
-                            : "bg-red-500/15 text-red-400 border border-red-500/30"
+                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30"
+                            : "bg-red-50 text-red-700 border border-red-200 dark:bg-red-500/15 dark:text-red-400 dark:border-red-500/30"
                         }`}
                       >
                         {entry.result}
@@ -583,10 +583,10 @@ export function ErrorLog({ stationId, stationName }: Props) {
         <button className="rounded-lg bg-emerald-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-400 transition-colors">
           Create Work Order
         </button>
-        <button className="rounded-lg border border-white/10 bg-white/5 px-5 py-2.5 text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white transition-colors">
+        <button className="rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors dark:border-white/10 dark:bg-white/5 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white">
           Schedule Maintenance
         </button>
-        <button className="rounded-lg border border-white/10 bg-white/5 px-5 py-2.5 text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white transition-colors">
+        <button className="rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors dark:border-white/10 dark:bg-white/5 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white">
           Export Fault Report
         </button>
       </div>

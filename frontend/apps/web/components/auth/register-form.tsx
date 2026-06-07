@@ -5,24 +5,11 @@ import Link from "next/link"
 import { Input } from "@workspace/ui/components/input"
 import { Label } from "@workspace/ui/components/label"
 
-type Role = {
-  id: string
-  label: string
-  description: string
-}
-
-const roles: Role[] = [
-  { id: "operator", label: "Station Operator", description: "Manage one or more H2 refueling stations" },
-  { id: "fleet",    label: "Fleet Manager",    description: "Oversee hydrogen vehicle fleets" },
-  { id: "admin",    label: "Network Admin",    description: "Full network and user management" },
-]
-
 export function RegisterForm() {
   const [name, setName]       = useState("")
   const [email, setEmail]     = useState("")
   const [password, setPassword]   = useState("")
   const [confirm, setConfirm]     = useState("")
-  const [role, setRole]       = useState("operator")
   const [loading, setLoading] = useState(false)
   const [error, setError]     = useState("")
 
@@ -43,7 +30,7 @@ export function RegisterForm() {
     try {
       // TODO: connect to registration API
       await new Promise((r) => setTimeout(r, 1000))
-      window.location.href = "/dashboard"
+      window.location.href = "/admin"
     } catch {
       setError("Something went wrong. Please try again.")
     } finally {
@@ -109,36 +96,6 @@ export function RegisterForm() {
             onChange={(e) => setConfirm(e.target.value)}
             required
           />
-        </div>
-
-        <div className="space-y-2">
-          <Label>Your role</Label>
-          <div className="grid gap-2">
-            {roles.map((r) => (
-              <label
-                key={r.id}
-                className={[
-                  "flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors",
-                  role === r.id
-                    ? "border-emerald-500/50 bg-emerald-500/5"
-                    : "border-input hover:border-muted-foreground/30",
-                ].join(" ")}
-              >
-                <input
-                  type="radio"
-                  name="role"
-                  value={r.id}
-                  checked={role === r.id}
-                  onChange={() => setRole(r.id)}
-                  className="mt-0.5 accent-emerald-500"
-                />
-                <div>
-                  <div className="text-sm font-medium text-foreground">{r.label}</div>
-                  <div className="text-xs text-muted-foreground">{r.description}</div>
-                </div>
-              </label>
-            ))}
-          </div>
         </div>
 
         {error && <p className="text-sm text-destructive">{error}</p>}

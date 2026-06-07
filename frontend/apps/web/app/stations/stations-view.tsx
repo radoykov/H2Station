@@ -347,6 +347,7 @@ function DetailPanel({
 
 export function StationsView() {
   const [selectedId, setSelectedId]       = useState<string | null>(null)
+  const [sidebarOpen, setSidebarOpen]     = useState(true)
   const [search, setSearch]               = useState("")
   const [statusFilter, setStatusFilter]   = useState<"all" | Station["status"]>("all")
   const [countryFilter, setCountryFilter] = useState<string>("all")
@@ -531,56 +532,81 @@ export function StationsView() {
         {/* Desktop layout (lg+)                                          */}
         {/* ────────────────────────────────────────────────────────────── */}
         <div className="hidden flex-1 overflow-hidden lg:flex">
-          {/* Left panel — 380 px */}
+          {/* Left panel — 380 px, collapsible */}
           <div
-            className="flex flex-shrink-0 flex-col border-r border-slate-200 bg-white dark:border-white/10 dark:bg-slate-950"
-            style={{ width: 380 }}
+            className="flex flex-shrink-0 flex-col overflow-hidden border-r border-slate-200 bg-white transition-[width] duration-300 ease-in-out dark:border-white/10 dark:bg-slate-950"
+            style={{ width: sidebarOpen ? 380 : 0 }}
           >
-            {/* Header */}
-            <div className="border-b border-slate-200 px-5 pb-4 pt-5 dark:border-white/10">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h1 className="text-base font-bold text-slate-900 dark:text-white">
-                    ARH² Station Finder
-                  </h1>
-                  <p className="mt-0.5 text-xs text-slate-500 dark:text-white/40">
-                    {stations.length} stations worldwide
-                  </p>
+            {/* Inner fixed-width wrapper keeps content from reflowing while collapsing */}
+            <div className="flex h-full w-[380px] flex-col">
+              {/* Header */}
+              <div className="border-b border-slate-200 px-5 pb-4 pt-5 dark:border-white/10">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h1 className="text-base font-bold text-slate-900 dark:text-white">
+                      ARH² Station Finder
+                    </h1>
+                    <p className="mt-0.5 text-xs text-slate-500 dark:text-white/40">
+                      {stations.length} stations worldwide
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {/* Live pulse indicator */}
+                    <div className="flex items-center gap-1.5 text-xs text-emerald-500">
+                      <span className="relative flex h-2 w-2">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                        <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                      </span>
+                      Live
+                    </div>
+                    {/* Collapse sidebar */}
+                    <button
+                      type="button"
+                      onClick={() => setSidebarOpen(false)}
+                      aria-label="Hide panel"
+                      className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-white/8 dark:hover:text-white"
+                    >
+                      <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                      </svg>
+                    </button>
+                  </div>
                 </div>
-                {/* Live pulse indicator */}
-                <div className="flex items-center gap-1.5 text-xs text-emerald-500">
-                  <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-                  </span>
-                  Live
+                <div className="mt-4">
+                  {searchAndFilters}
                 </div>
               </div>
-              <div className="mt-4">
-                {searchAndFilters}
-              </div>
-            </div>
 
-            {/* Content: list → detail transition */}
-            {selectedStation ? (
-              <DetailPanel station={selectedStation} onClose={handleClose} />
-            ) : (
-              stationList
-            )}
+              {/* Content: list → detail transition */}
+              {selectedStation ? (
+                <DetailPanel station={selectedStation} onClose={handleClose} />
+              ) : (
+                stationList
+              )}
+            </div>
           </div>
 
           {/* Map — fills remaining width */}
-          <div className="relative flex-1">
+          <div className="relative flex-1 h-full">
             <StationsMap
               stations={stations}
               selectedId={selectedId}
               onSelect={handleSelect}
             />
 
-            {/* Map attribution (bottom-right) */}
-            <div className="pointer-events-none absolute bottom-2 right-2 z-[500] rounded bg-white/80 px-1.5 py-0.5 text-[10px] text-slate-500 backdrop-blur dark:bg-slate-900/80 dark:text-white/40">
-              © OpenStreetMap contributors
-            </div>
+            {/* Floating "show panel" button (only when collapsed) */}
+            {!sidebarOpen && (
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(true)}
+                aria-label="Show panel"
+                className="absolute left-3 top-3 z-[500] flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-500/30 bg-[#050e1a]/90 text-emerald-400 shadow-lg backdrop-blur transition-colors hover:border-emerald-500/60 hover:bg-emerald-500/15 hover:text-emerald-300"
+              >
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              </button>
+            )}
           </div>
         </div>
 

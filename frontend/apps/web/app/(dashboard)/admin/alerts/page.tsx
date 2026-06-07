@@ -35,9 +35,9 @@ const alerts: Alert[] = [
 
 function SeverityBadge({ severity }: { severity: Severity }) {
   const styles: Record<Severity, string> = {
-    CRITICAL: "bg-red-500/20 text-red-400 border-red-500/30",
-    WARNING:  "bg-amber-500/20 text-amber-400 border-amber-500/30",
-    INFO:     "bg-blue-500/20 text-blue-400 border-blue-500/30",
+    CRITICAL: "bg-red-50 text-red-700 border-red-200 dark:bg-red-500/20 dark:text-red-400 dark:border-red-500/30",
+    WARNING:  "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/20 dark:text-amber-400 dark:border-amber-500/30",
+    INFO:     "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/20 dark:text-blue-400 dark:border-blue-500/30",
   }
   return (
     <span className={`inline-flex rounded border px-1.5 py-0.5 text-[9px] font-bold tracking-wider ${styles[severity]}`}>
@@ -48,9 +48,9 @@ function SeverityBadge({ severity }: { severity: Severity }) {
 
 function StatusBadge({ status }: { status: AlertStatus }) {
   const styles: Record<AlertStatus, string> = {
-    ACTIVE:       "bg-red-500/20 text-red-400 border-red-500/30",
-    ACKNOWLEDGED: "bg-amber-500/20 text-amber-400 border-amber-500/30",
-    RESOLVED:     "bg-emerald-500/20 text-emerald-400 border-emerald-500/30",
+    ACTIVE:       "bg-red-50 text-red-700 border-red-200 dark:bg-red-500/20 dark:text-red-400 dark:border-red-500/30",
+    ACKNOWLEDGED: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/20 dark:text-amber-400 dark:border-amber-500/30",
+    RESOLVED:     "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-400 dark:border-emerald-500/30",
   }
   return (
     <span className={`inline-flex rounded border px-1.5 py-0.5 text-[9px] font-bold tracking-wider ${styles[status]}`}>
@@ -70,26 +70,26 @@ export default function AlertsPage() {
       {/* Header */}
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-white">Alerts</h1>
-          <p className="mt-1 text-sm text-white/50">
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white">Alerts</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-white/50">
             {activeCount} active alerts — {criticalCount} critical
           </p>
         </div>
-        <button className="rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white transition-colors">
+        <button className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors dark:border-white/10 dark:bg-white/5 dark:text-white/70 dark:hover:bg-white/10 dark:hover:text-white">
           Mark all read
         </button>
       </div>
 
       {/* Filter tabs */}
-      <div className="mb-6 flex gap-1 rounded-lg border border-white/10 bg-slate-900 p-1 w-fit">
+      <div className="mb-6 flex gap-1 rounded-lg border border-slate-200 bg-white p-1 w-fit shadow-sm dark:border-white/10 dark:bg-slate-900 dark:shadow-none">
         {(["All", "Critical", "Warning", "Info"] as const).map((tab, i) => (
           <button
             key={tab}
             className={[
               "rounded-md px-4 py-1.5 text-xs font-medium transition-colors",
               i === 0
-                ? "bg-white/10 text-white"
-                : "text-white/50 hover:text-white/80",
+                ? "bg-slate-100 text-slate-900 dark:bg-white/10 dark:text-white"
+                : "text-slate-500 hover:text-slate-700 dark:text-white/50 dark:hover:text-white/80",
             ].join(" ")}
           >
             {tab}
@@ -98,42 +98,38 @@ export default function AlertsPage() {
       </div>
 
       {/* Alerts table */}
-      <div className="rounded-xl border border-white/10 bg-slate-900 overflow-hidden">
+      <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden dark:border-white/10 dark:bg-slate-900 dark:shadow-none">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-white/10">
-                <th className="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-wider text-white/40">ID</th>
-                <th className="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-wider text-white/40">Severity</th>
-                <th className="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-wider text-white/40">Station</th>
-                <th className="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-wider text-white/40">Message</th>
-                <th className="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-wider text-white/40">Timestamp</th>
-                <th className="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-wider text-white/40">Status</th>
-                <th className="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-wider text-white/40">Actions</th>
+              <tr className="border-b border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-white/5">
+                {["ID", "Severity", "Station", "Message", "Timestamp", "Status", "Actions"].map((h) => (
+                  <th key={h} className="px-4 py-3 text-left text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-white/40">{h}</th>
+                ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-slate-100 dark:divide-white/5">
               {alerts.map((alert) => (
-                <tr key={alert.id} className="hover:bg-white/5 transition-colors">
+                <tr key={alert.id} className="hover:bg-slate-50 transition-colors dark:hover:bg-white/5">
                   <td className="px-4 py-3">
-                    <span className="font-mono text-xs text-white/50">{alert.id}</span>
+                    <span className="font-mono text-xs text-slate-500 dark:text-white/50">{alert.id}</span>
                   </td>
                   <td className="px-4 py-3">
                     <SeverityBadge severity={alert.severity} />
                   </td>
                   <td className="px-4 py-3">
                     <Link
-                      href={`/dashboard/admin/stations/${alert.stationId}`}
-                      className="font-mono text-xs text-emerald-400 hover:text-emerald-300 transition-colors"
+                      href={`/admin/stations/${alert.stationId}`}
+                      className="font-mono text-xs text-emerald-600 hover:text-emerald-700 transition-colors dark:text-emerald-400 dark:hover:text-emerald-300"
                     >
                       {alert.stationId}
                     </Link>
                   </td>
                   <td className="px-4 py-3 max-w-xs">
-                    <p className="text-xs text-white/70 leading-relaxed">{alert.message}</p>
+                    <p className="text-xs text-slate-600 leading-relaxed dark:text-white/70">{alert.message}</p>
                   </td>
                   <td className="px-4 py-3">
-                    <span className="font-mono text-xs text-white/40">{alert.timestamp}</span>
+                    <span className="font-mono text-xs text-slate-400 dark:text-white/40">{alert.timestamp}</span>
                   </td>
                   <td className="px-4 py-3">
                     <StatusBadge status={alert.status} />
@@ -141,17 +137,17 @@ export default function AlertsPage() {
                   <td className="px-4 py-3">
                     <div className="flex gap-1.5">
                       {alert.status === "ACTIVE" && (
-                        <button className="rounded border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[10px] font-medium text-amber-400 hover:bg-amber-500/20 transition-colors">
+                        <button className="rounded border border-amber-200 bg-amber-50 px-2.5 py-1 text-[10px] font-medium text-amber-700 hover:bg-amber-100 transition-colors dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400 dark:hover:bg-amber-500/20">
                           Acknowledge
                         </button>
                       )}
                       {alert.status !== "RESOLVED" && (
-                        <button className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-medium text-emerald-400 hover:bg-emerald-500/20 transition-colors">
+                        <button className="rounded border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-medium text-emerald-700 hover:bg-emerald-100 transition-colors dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400 dark:hover:bg-emerald-500/20">
                           Resolve
                         </button>
                       )}
                       {alert.status === "RESOLVED" && (
-                        <span className="text-xs text-white/20">—</span>
+                        <span className="text-xs text-slate-300 dark:text-white/20">—</span>
                       )}
                     </div>
                   </td>
