@@ -2,6 +2,7 @@
 #include <string>
 #include <unordered_map>
 #include <atomic>
+#include <mutex>
 #include <shared_mutex>
 #include "filter.h"
 #include "classes/o2/config/oxyConfig.h"
@@ -73,7 +74,11 @@ namespace store {
      * @breaf Class using metrics and actions comuincations, storing and arregationg data
      * Mutex is invoked in get functions and in ingest function(there are called all push functions), for work on other thread
      */
-    class Store {
+    class Store : public IWaterTankStore,
+                  public ICoolerStore,
+                  public IStackStore,
+                  public IHydrogenStore,
+                  public IOxygenStore {
     private:
         // Communications
         std::unique_ptr<ports::IMetrics> metricsComn;
@@ -86,7 +91,10 @@ namespace store {
         FieldMap<float> fieldsF;
         FieldMap<double> fieldsD;
 
-        mutable std::shared_mutex mtx;
+        //mutable due to usage in const function
+        mutable std::shared_mutex dataMtx;
+        // ZMQ sockets are not thread-safe; serializes command sends (EngineCore + SafetyMonitor threads).
+        std::mutex commandMtx;
 
         // Stop flag for run() loop
         std::atomic<bool> running{false};
@@ -106,40 +114,40 @@ namespace store {
 
         explicit Store(std::unique_ptr<ports::IMetrics> metrics, std::unique_ptr<ports::IAction> actions);
 
-        ~Store() = default;
+        ~Store() override = default;
 
         void run();
 
         void stop();
 
         // Read data
-        softwareConfig::CoolerData getCooler(const std::string &moduleId) const;
+        softwareConfig::CoolerData getCooler(const std::string &moduleId) const override;
 
-        softwareConfig::FuelData getFuelTank(const std::string &moduleId) const;
+        softwareConfig::FuelData getFuelTank(const std::string &moduleId) const override;
 
-        softwareConfig::StackData getStack(const std::string &moduleId) const;
+        softwareConfig::StackData getStack(const std::string &moduleId) const override;
 
-        softwareConfig::HydrogenData getHydrogen(const std::string &moduleId) const;
+        softwareConfig::HydrogenData getHydrogen(const std::string &moduleId) const override;
 
-        softwareConfig::OxygenData getOxygen(const std::string &moduleId) const;
+        softwareConfig::OxygenData getOxygen(const std::string &moduleId) const override;
 
         // Send commands
-        void setCoolerFlow(const std::string &moduleId, float flow);
+        void setCoolerFlow(const std::string &moduleId, float flow) override;
 
-        void setWaterTankFlow(const std::string &moduleId, float flow);
+        void setWaterTankFlow(const std::string &moduleId, float flow) override;
 
-        void setStackCurrentDensity(const std::string &moduleId, float density);
+        void setStackCurrentDensity(const std::string &moduleId, float density) override;
 
-        void setHydrogenValve(const std::string &moduleId, int pos);
+        void setHydrogenValve(const std::string &moduleId, int pos) override;
 
-        void setOxygenValve(const std::string &moduleId, int pos);
+        void setOxygenValve(const std::string &moduleId, int pos) override;
 
-        void startHydrogenRefuel(const std::string &moduleId);
+        void startHydrogenRefuel(const std::string &moduleId) override;
 
-        void stopHydrogenRefuel(const std::string &moduleId);
+        void stopHydrogenRefuel(const std::string &moduleId) override;
 
-        void startOxygenRefuel(const std::string &moduleId);
+        void startOxygenRefuel(const std::string &moduleId) override;
 
-        void stopOxygenRefuel(const std::string &moduleId);
+        void stopOxygenRefuel(const std::string &moduleId) override;
     };
 }

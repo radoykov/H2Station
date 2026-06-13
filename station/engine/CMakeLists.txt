@@ -19,9 +19,24 @@ target_include_directories(Ports INTERFACE .)
 target_link_libraries(Ports INTERFACE Configs HAL)
 
 # Adapters (ZMQ implementations of ports)
-add_library(Adapters INTERFACE)
-target_include_directories(Adapters INTERFACE .)
-target_link_libraries(Adapters INTERFACE Ports external_deps)
+add_library(Adapters STATIC
+        adapters/metrics/metrics.cpp adapters/metrics/metrics.h
+        adapters/actions/actions.cpp adapters/actions/actions.h
+)
+target_include_directories(Adapters PUBLIC .)
+target_link_libraries(Adapters PUBLIC Ports external_deps)
+
+# Cloud adapter (Paho MQTT implementation of ICloudComm) — compiled target
+find_package(PahoMqttCpp CONFIG REQUIRED)
+add_library(CloudComm STATIC
+        adapters/cloudComm/cloudComm.cpp
+        adapters/cloudComm/cloudComm.h
+)
+target_include_directories(CloudComm PUBLIC .)
+target_link_libraries(CloudComm PUBLIC
+        Ports HAL external_deps
+        PahoMqttCpp::paho-mqttpp3-static
+)
 
 # Store (owns ports, translates proto <-> domain structs)
 add_library(Store
@@ -68,7 +83,7 @@ add_library(EngineLogic
         core/safetyMonitor.cpp core/safetyMonitor.h
 )
 target_include_directories(EngineLogic PUBLIC .)
-target_link_libraries(EngineLogic PRIVATE Classes Store)
+target_link_libraries(EngineLogic PRIVATE Classes Store Ports HAL)
 
 # EngineApp
 add_executable(EngineApp main.cpp)
@@ -76,10 +91,7 @@ target_link_libraries(EngineApp PRIVATE
         EngineLogic
         CreateStation
         Adapters
+        CloudComm
         external_deps
         HAL
 )
-#find_package(PahoMqttCpp REQUIRED)
-#
-#add_executable(my_mqtt_app main.cpp)
-#target_link_libraries(my_mqtt_app PRIVATE PahoMqttCpp::paho-mqttpp3)

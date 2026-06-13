@@ -16,13 +16,13 @@ void store::Store::push(const std::string &moduleId, const std::string &field, d
 }
 
 float store::Store::get(const std::string &moduleId, const std::string &field, float) const {
-    std::shared_lock lock(mtx);
+    std::shared_lock lock(dataMtx);
     auto it = fieldsF.find(moduleId + "::" + field);
     return it == fieldsF.end() ? 0.0f : it->second.get();
 }
 
 double store::Store::get(const std::string &moduleId, const std::string &field, double) const {
-    std::shared_lock lock(mtx);
+    std::shared_lock lock(dataMtx);
     auto it = fieldsD.find(moduleId + "::" + field);
     return it == fieldsD.end() ? 0.0 : it->second.get();
 }
@@ -81,7 +81,7 @@ void store::Store::run() {
     while (running) {
         try {
             auto [moduleId, env] = metricsComn->get();
-            std::unique_lock lock(mtx);
+            std::unique_lock lock(dataMtx);
             ingest(moduleId, env);
         } catch (const zmq::error_t &e) {
             if (e.num() == ETERM) break; // context destroyed — clean shutdown
@@ -138,6 +138,7 @@ softwareConfig::OxygenData store::Store::getOxygen(const std::string &moduleId) 
 }
 
 void store::Store::setCoolerFlow(const std::string &moduleId, float flow) {
+    std::lock_guard lock(commandMtx);
     interface::commands::CommandEnvelope env;
     auto *c = env.mutable_cooler();
     c->set_command(interface::commands::Cooler::SetFluidFlow);
@@ -146,6 +147,7 @@ void store::Store::setCoolerFlow(const std::string &moduleId, float flow) {
 }
 
 void store::Store::setWaterTankFlow(const std::string &moduleId, float flow) {
+    std::lock_guard lock(commandMtx);
     interface::commands::CommandEnvelope env;
     auto *w = env.mutable_water();
     w->set_command(interface::commands::WaterTank::SetWaterFlow);
@@ -154,6 +156,7 @@ void store::Store::setWaterTankFlow(const std::string &moduleId, float flow) {
 }
 
 void store::Store::setStackCurrentDensity(const std::string &moduleId, float density) {
+    std::lock_guard lock(commandMtx);
     interface::commands::CommandEnvelope env;
     auto *s = env.mutable_stack();
     s->set_command(interface::commands::Stack::SetCurrentDensity);
@@ -162,6 +165,7 @@ void store::Store::setStackCurrentDensity(const std::string &moduleId, float den
 }
 
 void store::Store::setHydrogenValve(const std::string &moduleId, int pos) {
+    std::lock_guard lock(commandMtx);
     interface::commands::CommandEnvelope env;
     auto *h = env.mutable_hydrogen();
     h->set_command(interface::commands::Hydrogen::SetValve);
@@ -170,18 +174,21 @@ void store::Store::setHydrogenValve(const std::string &moduleId, int pos) {
 }
 
 void store::Store::startHydrogenRefuel(const std::string &moduleId) {
+    std::lock_guard lock(commandMtx);
     interface::commands::CommandEnvelope env;
     env.mutable_hydrogen()->set_command(interface::commands::Hydrogen::StartRefueling);
     actionsComn->sendData(moduleId, std::move(env));
 }
 
 void store::Store::stopHydrogenRefuel(const std::string &moduleId) {
+    std::lock_guard lock(commandMtx);
     interface::commands::CommandEnvelope env;
     env.mutable_hydrogen()->set_command(interface::commands::Hydrogen::StopRefueling);
     actionsComn->sendData(moduleId, std::move(env));
 }
 
 void store::Store::setOxygenValve(const std::string &moduleId, int pos) {
+    std::lock_guard lock(commandMtx);
     interface::commands::CommandEnvelope env;
     auto *o = env.mutable_oxygen();
     o->set_command(interface::commands::Oxygen::SetValve);
@@ -190,12 +197,14 @@ void store::Store::setOxygenValve(const std::string &moduleId, int pos) {
 }
 
 void store::Store::startOxygenRefuel(const std::string &moduleId) {
+    std::lock_guard lock(commandMtx);
     interface::commands::CommandEnvelope env;
     env.mutable_oxygen()->set_command(interface::commands::Oxygen::StartRefueling);
     actionsComn->sendData(moduleId, std::move(env));
 }
 
 void store::Store::stopOxygenRefuel(const std::string &moduleId) {
+    std::lock_guard lock(commandMtx);
     interface::commands::CommandEnvelope env;
     env.mutable_oxygen()->set_command(interface::commands::Oxygen::StopRefueling);
     actionsComn->sendData(moduleId, std::move(env));
