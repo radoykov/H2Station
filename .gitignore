@@ -51,3 +51,6 @@ build/
 
 #custom
 /cmake-build-debug/
+
+# docs (not committed)
+docs/
