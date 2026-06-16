@@ -7,7 +7,7 @@ adapters::Metrics::Metrics()
     connectionOrBindTime = 500;
 }
 
-adapters::Metrics::~Metrics() override { stop(); }
+adapters::Metrics::~Metrics() { stop(); }
 
 void adapters::Metrics::initCommunication(const std::string &port) {
     socket.set(zmq::sockopt::subscribe, "");
@@ -20,7 +20,7 @@ void adapters::Metrics::stop() {
     socket.close();
 }
 
-std::pair<std::string, interface::telemetry::TelemetryEnvelope> adapters::Metrics::get() override {
+std::pair<std::string, interface::telemetry::TelemetryEnvelope> adapters::Metrics::get() {
     interface::telemetry::TelemetryEnvelope envelope{};
 
     zmq::message_t id, payload;
@@ -30,15 +30,16 @@ std::pair<std::string, interface::telemetry::TelemetryEnvelope> adapters::Metric
 
     const std::string topic(static_cast<char *>(id.data()), id.size());
 
-    if (topic.find("stack") != std::string::npos) {
+    // Topic is the module's mqId, e.g. "water_hw_01_1" — route by prefix.
+    if (topic.starts_with("stack")) {
         envelope.mutable_stack()->ParseFromArray(payload.data(), payload.size());
-    } else if (topic.find("fuel") != std::string::npos) {
+    } else if (topic.starts_with("water")) {
         envelope.mutable_fuel()->ParseFromArray(payload.data(), payload.size());
-    } else if (topic.find("cooler") != std::string::npos) {
+    } else if (topic.starts_with("cooler")) {
         envelope.mutable_cooler()->ParseFromArray(payload.data(), payload.size());
-    } else if (topic.find("hyd") != std::string::npos) {
+    } else if (topic.starts_with("h2")) {
         envelope.mutable_hydrogen()->ParseFromArray(payload.data(), payload.size());
-    } else if (topic.find("oxy") != std::string::npos) {
+    } else if (topic.starts_with("o2")) {
         envelope.mutable_oxygen()->ParseFromArray(payload.data(), payload.size());
     }
 

@@ -19,4 +19,3 @@ target_link_libraries(external_deps INTERFACE
 add_subdirectory(station/hal)
 add_subdirectory(station/hardware)
 add_subdirectory(station/engine)
-add_subdirectory(cloud)

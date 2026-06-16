@@ -22,8 +22,7 @@ namespace adapters {
 
         void initCommunication(const std::string &port);
 
-        void sendData(const std::string &mqId, interface::commands::CommandEnvelope cmd) override
-
+        void sendData(const std::string &mqId, interface::commands::CommandEnvelope cmd) override;
 
         //Send data callback
         bool getErrorACKFlag() const override;

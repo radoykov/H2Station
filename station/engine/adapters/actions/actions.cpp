@@ -5,7 +5,7 @@ adapters::Actions::Actions() : ctx(1), socket(ctx, zmq::socket_type::router), er
     pollMsgsTime = 400;
 }
 
-adapters::Actions::~Actions() override {
+adapters::Actions::~Actions() {
     socket.close();
     ctx.shutdown();
     ctx.close();
@@ -17,7 +17,7 @@ void adapters::Actions::initCommunication(const std::string &port) {
     std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<int>(connectionOrBindTime)));
 }
 
-void adapters::Actions::sendData(const std::string &mqId, interface::commands::CommandEnvelope cmd) override {
+void adapters::Actions::sendData(const std::string &mqId, interface::commands::CommandEnvelope cmd) {
     if (!this->socket) return;
 
     // serialize only the inner message based on what's set
@@ -59,11 +59,11 @@ void adapters::Actions::sendData(const std::string &mqId, interface::commands::C
 }
 
 //Send data callback
-bool adapters::Actions::getErrorACKFlag() const override {
+bool adapters::Actions::getErrorACKFlag() const {
     return errorACK;
 }
 
-std::string adapters::Actions::getEmergencyMsg() override {
+std::string adapters::Actions::getEmergencyMsg() {
     zmq::message_t id, payload;
 
     if (!socket.recv(id, zmq::recv_flags::dontwait)) return "";

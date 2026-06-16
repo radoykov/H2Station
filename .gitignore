@@ -54,3 +54,9 @@ build/
 
 # docs (not committed)
 docs/
+**/docs/
+
+# .NET cloud manager
+cloud/**/bin/
+cloud/**/obj/
+cloud/**/*.db
