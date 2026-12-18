@@ -1,0 +1,29 @@
+# Gitleaks config for H2Station.
+# Extends the bundled default ruleset and adds allowlisting for vendored
+# trees and placeholder/example secrets that are committed on purpose.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Vendored trees and example/placeholder secrets"
+
+paths = [
+  '''vcpkg/''',
+  '''paho\.mqtt\.cpp/''',
+  '''frontend/node_modules/''',
+  '''(^|/)build/''',
+  '''cmake-build-.*/''',
+  '''(^|/)bin/''',
+  '''(^|/)obj/''',
+  '''\.terraform/''',
+  # Example / template files carry intentional placeholder values.
+  '''.*\.example$''',
+  '''.*\.tfvars\.example$''',
+  # Local app settings hold dev/test connection strings, not real secrets.
+  '''cloud/.*/appsettings.*\.json$''',
+]
+
+regexes = [
+  '''(?i)(your|example|placeholder|changeme|change_me|dummy|test|sample)[-_]?(secret|password|token|key)''',
+]

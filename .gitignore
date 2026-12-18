@@ -1,6 +1,7 @@
 vcpkg/
-poho.mqtt.cpp/
-# Clion
+paho.mqtt.cpp/
+# JetBrains (CLion / Rider)
+.idea/
 *.xml
 *.iml
 
@@ -48,9 +49,11 @@ poho.mqtt.cpp/
 
 build/
 **/build/
+build-release/
+**/build-release/
 
 #custom
-/cmake-build-debug/
+/cmake-build-*/
 
 # docs (not committed)
 docs/
@@ -60,3 +63,18 @@ docs/
 cloud/**/bin/
 cloud/**/obj/
 cloud/**/*.db
+
+# Terraform (global — providers/state are large and machine-specific)
+**/.terraform/
+*.tfstate
+*.tfstate.*
+
+# Local secrets: copy cloud/.env.example to cloud/.env (or run cloud/infra/dev-env.ps1)
+.env
+.env.*
+!.env.example
+
+# Dev TLS material produced by cloud/infra/certs/gen-dev-certs.*
+cloud/infra/certs/*
+!cloud/infra/certs/gen-dev-certs.sh
+!cloud/infra/certs/gen-dev-certs.ps1

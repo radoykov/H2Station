@@ -1,0 +1,68 @@
+# Pre-commit hooks for the H2Station polyglot monorepo.
+# Install once with:
+#   pre-commit install --hook-type pre-commit --hook-type pre-push
+#
+# Vendored / generated trees are skipped through the global exclude below.
+
+exclude: |
+  (?x)^(
+    vcpkg/.*|
+    paho\.mqtt\.cpp/.*|
+    frontend/node_modules/.*|
+    build/.*|
+    .*/build/.*|
+    cmake-build-debug/.*|
+    cmake-build-.*/.*|
+    .*/bin/.*|
+    .*/obj/.*|
+    .*/\.turbo/.*|
+    \.terraform/.*
+  )$
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-merge-conflict
+      - id: check-added-large-files
+      - id: mixed-line-ending
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks
+
+  - repo: local
+    hooks:
+      # Verify C# formatting on staged files only. Uses the host dotnet,
+      # falling back to the local SDK at ~/.dotnet when it is not on PATH.
+      - id: dotnet-format
+        name: dotnet format (cloud)
+        entry: bash -c 'dotnet="$(command -v dotnet || echo "$HOME/.dotnet/dotnet")"; "$dotnet" format cloud/H2Cloud.sln --verify-no-changes'
+        language: system
+        files: ^cloud/.*\.cs$
+        pass_filenames: false
+
+      # Check C++ formatting for staged station/ sources. Quietly skips when
+      # clang-format is not installed so commits are never blocked by a
+      # missing optional tool.
+      - id: clang-format
+        name: clang-format (station)
+        entry: bash -c 'command -v clang-format >/dev/null || { echo "clang-format not found, skipping"; exit 0; }; clang-format --dry-run --Werror "$@"' --
+        language: system
+        types: [c++]
+        files: ^station/
+
+      # Full Release build of the cloud solution. Only on push, since it is
+      # too slow to run on every commit.
+      - id: cloud-build
+        name: dotnet build cloud (Release)
+        entry: bash -c 'dotnet="$(command -v dotnet || echo "$HOME/.dotnet/dotnet")"; "$dotnet" build cloud/H2Cloud.sln -c Release --nologo'
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
