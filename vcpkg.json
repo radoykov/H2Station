@@ -1,0 +1,14 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "h2station",
+  "version": "1.0.0",
+  "builtin-baseline": "2b65c20fc66eda893aa15a15a453c3cf09500b19",
+  "dependencies": [
+    "cppzmq",
+    "nlohmann-json",
+    "protobuf",
+    "paho-mqttpp3",
+    "spdlog",
+    "cpp-httplib"
+  ]
+}

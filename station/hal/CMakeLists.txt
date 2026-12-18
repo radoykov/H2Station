@@ -6,7 +6,6 @@ add_library(HAL STATIC
         telemetry.proto
         controller.proto
         commands.proto
-        events.proto
 )
 
 # Generates protos
