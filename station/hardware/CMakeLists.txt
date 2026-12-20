@@ -63,3 +63,7 @@ add_hardware_process(cooler cooler)
 add_hardware_process(outputGasH2 outputGases/h2 GasTank)
 add_hardware_process(outputGasO2 outputGases/o2 GasTank)
 add_hardware_process(controller controller)
+
+if(BUILD_TESTS)
+    add_subdirectory(tests)
+endif()
