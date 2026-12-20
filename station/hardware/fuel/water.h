@@ -1,47 +1,39 @@
 #pragma once
 #include <memory>
+#include "commands.pb.h"
 #include "controller.pb.h"
 #include "telemetry.pb.h"
-#include "commands.pb.h"
-#include "./superClass/superClass.h"
 #include "config/waterConfig.h"
+#include "module/hardwareModule.h"
 
 namespace hardware {
-    //Structures in use
-    using configS = hardwareConfig::WaterStructure;
-    using telemetrySendS = interface::telemetry::FuelTank;
-    using comndQRecvS = interface::commands::WaterTank;
-    using syncSendS = interface::controller::WaterTankDataIn;
-    using syncRecvS = interface::controller::WaterTankDataOut;
-
-    class Water : public base::SuperClass<configS, telemetrySendS, comndQRecvS, syncSendS, syncRecvS> {
+    /**
+     * @brief Water supply tank feeding the electrolysis stacks.
+     */
+    class Water : public base::HardwareModule<hardwareConfig::WaterStructure,
+                                              interface::telemetry::FuelTank,
+                                              interface::commands::WaterTank,
+                                              interface::controller::WaterTankDataIn,
+                                              interface::controller::WaterTankDataOut> {
     private:
-        float flow;
-        float temperature;
-        float level;
-        float pressure; // [-10 ; 30] bar
+        float flow = 0.0f; // mL/s
+        float temperature = 25.0f; // deg C
+        float level = 10.0f; // L
+        float pressure = 0.0f; // [-10 ; 30] bar
 
-        //Telemetry
-        telemetrySendS sendTelemetryData() override;
+        interface::telemetry::FuelTank makeTelemetry() const override;
 
-        //Engine commands queue
-        void recvComnData(const comndQRecvS &data);
+        void applyCommand(const interface::commands::WaterTank &command) override;
 
-        //Synchrolizer
-        syncSendS sendSyncData();
+        interface::controller::WaterTankDataIn makeSyncOutput() const override;
 
-        void recvSyncData(const syncRecvS &data);
-
-        void updateObj(int millsecUpdate) override;
+        void applySyncInput(const interface::controller::WaterTankDataOut &input) override;
 
     public:
-        Water();
+        explicit Water(std::unique_ptr<hardwareConfig::WaterStructure> configParam);
 
-        ~Water() override;
+        void update(int elapsedMs) override;
 
-        explicit Water(std::unique_ptr<configS> structure);
-
-        //Getters
         float getLevel() const;
 
         float getTemperature() const;
@@ -50,7 +42,7 @@ namespace hardware {
 
         float getPressure() const;
 
-        //Setters only for simulation
+        // Setters are used by the simulation terminal only
         void setFlow(float flow);
 
         void setLevel(float level);

@@ -1,26 +1,26 @@
 #include "cell.h"
 #include <cmath>
 
-//Cell implementation
-hardware::Cell::Cell() : voltage(0.0f) {
+namespace {
+    constexpr float kCelsiusToKelvin = 273.15f;
+    constexpr float kReferenceTemperature = 298.15f; // K
+    // Reversible voltage at the reference temperature and its linear temperature coefficient
+    constexpr float kReversibleVoltage = 1.23f; // V
+    constexpr float kReversibleVoltageSlope = 0.0008f; // V/K
 }
 
 float hardware::Cell::getVoltage() const {
-    return this->voltage;
+    return voltage;
 }
 
 void hardware::Cell::calculateVoltage(float temperature, float currentDensity) {
-    //Preventing error in calculations
+    // log() is undefined for non-positive current densities
     if (currentDensity <= 0.0f) return;
-    // Convert units
-    float T = temperature + 273.15f; // K
 
-    // Reversible voltage (simple linear approx)
-    float Erev = 1.23f - 0.0008f * (T - 298.15f);
+    const float kelvin = temperature + kCelsiusToKelvin;
+    const float reversibleVoltage = kReversibleVoltage - kReversibleVoltageSlope * (kelvin - kReferenceTemperature);
+    const float activationLoss = kActivationOffset + kTafelSlope * std::log(currentDensity);
+    const float ohmicLoss = currentDensity * kOhmicResistance;
 
-    // Compute voltage
-    float eta_act = a + b * logf(currentDensity);
-    float eta_ohm = currentDensity * R;
-
-    this->voltage = Erev + eta_act + eta_ohm;
+    voltage = reversibleVoltage + activationLoss + ohmicLoss;
 }

@@ -1,50 +1,42 @@
 #pragma once
 #include <memory>
+#include "commands.pb.h"
 #include "controller.pb.h"
 #include "telemetry.pb.h"
-#include "./config/CoolerStructure.h"
-#include "./superClass/superClass.h"
+#include "config/coolerConfig.h"
+#include "module/hardwareModule.h"
 
 namespace hardware {
-    using configS = hardwareConfig::CoolerStructure;
-    using telemetrySendS = interface::telemetry::Cooler;
-    using comndQRecvS = interface::commands::Cooler;
-    using syncSendS = interface::controller::CoolerDataIn;
-    using syncRecvS = interface::controller::CoolerDataOut;
-
-    class Cooler : public base::SuperClass<configS, telemetrySendS, comndQRecvS, syncSendS, syncRecvS> {
+    /**
+     * @brief Coolant loop that removes heat from the stacks.
+     */
+    class Cooler : public base::HardwareModule<hardwareConfig::CoolerStructure,
+                                               interface::telemetry::Cooler,
+                                               interface::commands::Cooler,
+                                               interface::controller::CoolerDataIn,
+                                               interface::controller::CoolerDataOut> {
     private:
-        float temperature;
-        float flow;
-        //Others
-        float stackTemp;
-        //Queues
-        //Telemetry
-        telemetrySendS sendTelemetryData() override;
+        float temperature; // deg C
+        float flow = 0.0f; // L/s
+        float stackTemperature; // deg C, average reported by the controller
 
-        //Engine commands queue
-        void recvComnData(const comndQRecvS &data);
+        interface::telemetry::Cooler makeTelemetry() const override;
 
-        //Synchrolizer
-        syncSendS sendSyncData();
+        void applyCommand(const interface::commands::Cooler &command) override;
 
-        void recvSyncData(const syncRecvS &data);
+        interface::controller::CoolerDataIn makeSyncOutput() const override;
 
-        void updateObj(int millsec) override;
+        void applySyncInput(const interface::controller::CoolerDataOut &input) override;
 
     public:
-        Cooler();
+        explicit Cooler(std::unique_ptr<hardwareConfig::CoolerStructure> configParam);
 
-        explicit Cooler(std::unique_ptr<hardwareConfig::CoolerStructure> structure);
+        void update(int elapsedMs) override;
 
-        ~Cooler() override;
-
-        //Getters
         float getTemperature() const;
 
         float getFlow() const;
 
-        //Setters
         void setTemperature(float temperature);
 
         void setFlow(float flow);

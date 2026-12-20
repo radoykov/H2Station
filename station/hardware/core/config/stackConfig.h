@@ -1,15 +1,16 @@
 #pragma once
+#include <string>
 #include "nlohmann/json.hpp"
-//Exposed from hardware in reality have to be ip, ip in modebus
-//constants only not inital values
+
 namespace hardwareConfig {
+    // Physical constants of a stack; the initial state is derived from them
     struct CellStackStructure {
         int cellCount;
-        int cellActiveArea;
+        int cellActiveArea; // cm2
 
         float thermoneutralVoltage;
         float thermalCapacitance;
-        float thermalResistance; //regulation stack temp vs cooler temp
+        float thermalResistance; // between the stack and the coolant
         float coolantTemperature;
         float min_operating_temperature;
         float max_operating_temperature;
@@ -19,9 +20,8 @@ namespace hardwareConfig {
         float k_cooling;
     };
 
-    //Specification for reading JSON format
     NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(hardwareConfig::CellStackStructure, cellCount, cellActiveArea,
                                        thermoneutralVoltage, thermalCapacitance, thermalResistance, coolantTemperature,
                                        min_operating_temperature, max_operating_temperature, initial_temperature,
-                                       serialNumber, mqId, k_cooling);
-};
+                                       serialNumber, mqId, k_cooling)
+}

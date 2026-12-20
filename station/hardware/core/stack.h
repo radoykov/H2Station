@@ -1,66 +1,56 @@
 #pragma once
 #include <memory>
 #include <vector>
-#include "./cell.h"
+#include "cell.h"
+#include "commands.pb.h"
 #include "controller.pb.h"
 #include "telemetry.pb.h"
-#include "./superClass/superClass.h"
 #include "config/stackConfig.h"
+#include "module/hardwareModule.h"
 
 namespace hardware {
-    using configS = hardwareConfig::CellStackStructure;
-    using telemetrySendS = interface::telemetry::StackData;
-    using comndQRecvS = interface::commands::Stack;
-    using syncSendS = interface::controller::StackDataIn;
-    using syncRecvS = interface::controller::StackDataOut;
-
-    class CellStack : public base::SuperClass<configS, telemetrySendS, comndQRecvS, syncSendS, syncRecvS> {
+    /**
+     * @brief Electrolysis stack: a series of cells sharing current and temperature.
+     */
+    class CellStack : public base::HardwareModule<hardwareConfig::CellStackStructure,
+                                                  interface::telemetry::StackData,
+                                                  interface::commands::Stack,
+                                                  interface::controller::StackDataIn,
+                                                  interface::controller::StackDataOut> {
     private:
         std::vector<Cell> cells;
-        float voltage; //V
-        float temperature; // deg.C
-        float cellCurrentDensity; // A/cm2
-        //Others
-        float coolantTemperature;
+        float voltage = 0.0f; // V
+        float temperature = 25.0f; // deg C
+        float cellCurrentDensity = 0.0f; // A/cm2
+        float coolantTemperature; // deg C, reported by the controller
 
-        /**
-         * @brief Updates temperature on passed duration
-         */
-        void updateTemperature(double sec);
+        void updateTemperature(double seconds);
 
         void calculateVoltage();
 
-        //Telemetry
-        telemetrySendS sendTelemetryData() override;
+        interface::telemetry::StackData makeTelemetry() const override;
 
-        //Engine commands queue
-        void recvComnData(const comndQRecvS &data);
+        void applyCommand(const interface::commands::Stack &command) override;
 
-        //Synchrolizer
-        syncSendS sendSyncData();
+        interface::controller::StackDataIn makeSyncOutput() const override;
 
-        void recvSyncData(const syncRecvS &data);
-
-        void updateObj(int millsec) override;
+        void applySyncInput(const interface::controller::StackDataOut &input) override;
 
     public:
-        CellStack();
+        explicit CellStack(std::unique_ptr<hardwareConfig::CellStackStructure> configParam);
 
-        ~CellStack() override;
+        void update(int elapsedMs) override;
 
-        explicit CellStack(std::unique_ptr<configS> structure);
-
-        //Getters
         float getTemperature() const;
 
         float getVoltage() const;
 
         float getCurrentDensity() const;
 
-        //In main used
+        // Reported to the controller during the handshake
         int getActiveArea() const;
 
-        //Setters for simulation
+        // Setters are used by the simulation terminal only
         void setTemperature(float temperature);
 
         void setVoltage(float voltage);

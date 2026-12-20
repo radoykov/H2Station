@@ -1,9 +1,10 @@
 #pragma once
+#include <memory>
 #include "nlohmann/json.hpp"
 
 namespace hardwareConfig {
     struct Timer {
-        //In milliseconds
+        // All intervals are in milliseconds
         float sync;
         float simulation;
         float telemetry;
@@ -18,14 +19,13 @@ namespace hardwareConfig {
 }
 
 namespace timer {
+    /**
+     * @brief Shared timing settings of all hardware processes, loaded from timer.json.
+     */
     class Timer {
-    private:
-
     public:
         std::unique_ptr<hardwareConfig::Timer> data;
 
         Timer();
-
-        ~Timer();
     };
-};
+}

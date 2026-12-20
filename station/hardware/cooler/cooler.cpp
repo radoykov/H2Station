@@ -1,69 +1,68 @@
 #include "cooler.h"
+#include <algorithm>
 
-hardware::Cooler::Cooler() : temperature(20), flow(0), stackTemp(20) {
+namespace {
+    constexpr float kMsPerSecond = 1000.0f;
+    // Below this flow the pump is considered off
+    constexpr float kPumpOffFlow = 0.001f;
+    // deg C per second lost to the environment while the pump is off
+    constexpr float kNaturalCoolingRate = 0.01f;
 }
 
-hardware::Cooler::Cooler(std::unique_ptr<hardwareConfig::CoolerStructure> structure) : SuperClass(std::move(structure),
-        this, std::bind(&Cooler::recvComnData, this, std::placeholders::_1),
-        std::bind(&Cooler::sendSyncData, this),
-        std::bind(&Cooler::recvSyncData, this, std::placeholders::_1)), temperature(config->initial_temperature),
-    flow(0), stackTemp(config->stack_t_initial) {
-}
-
-hardware::Cooler::~Cooler() {
+hardware::Cooler::Cooler(std::unique_ptr<hardwareConfig::CoolerStructure> configParam)
+    : HardwareModule(std::move(configParam)), temperature(config->initial_temperature),
+      stackTemperature(config->stack_t_initial) {
 }
 
 float hardware::Cooler::getTemperature() const {
-    return this->temperature;
+    return temperature;
 }
 
 float hardware::Cooler::getFlow() const {
-    return this->flow;
+    return flow;
 }
 
-void hardware::Cooler::setTemperature(float temperature) {
-    this->temperature = temperature;
+void hardware::Cooler::setTemperature(float value) {
+    temperature = value;
 }
 
-void hardware::Cooler:: setFlow(float flow) {
-    this->flow = flow;
+void hardware::Cooler::setFlow(float value) {
+    flow = value;
 }
 
-hardware::telemetrySendS hardware::Cooler::sendTelemetryData() {
-    static telemetrySendS sendData;
-    sendData.set_temperature(temperature);
-    sendData.set_flow(flow);
-    return sendData;
+interface::telemetry::Cooler hardware::Cooler::makeTelemetry() const {
+    interface::telemetry::Cooler msg;
+    msg.set_temperature(temperature);
+    msg.set_flow(flow);
+    return msg;
 }
 
-void hardware::Cooler::recvComnData(const comndQRecvS &data) {
-    if (data.command() == comndQRecvS::SetFluidFlow) {
-        this->setFlow(data.value());
+void hardware::Cooler::applyCommand(const interface::commands::Cooler &command) {
+    if (command.command() == interface::commands::Cooler::SetFluidFlow) {
+        setFlow(command.value());
     }
 }
 
-hardware::syncSendS hardware::Cooler::sendSyncData() {
-    static syncSendS sendData;
-    sendData.set_temperature(temperature);
-    sendData.set_flow(flow);
-    return sendData;
+interface::controller::CoolerDataIn hardware::Cooler::makeSyncOutput() const {
+    interface::controller::CoolerDataIn msg;
+    msg.set_temperature(temperature);
+    msg.set_flow(flow);
+    return msg;
 }
 
-void hardware::Cooler::recvSyncData(const syncRecvS &data) {
-    stackTemp = data.stacktemperature();
+void hardware::Cooler::applySyncInput(const interface::controller::CoolerDataOut &input) {
+    stackTemperature = input.stacktemperature();
 }
 
-void hardware::Cooler::updateObj(int millisec) {
-    float dt = millisec / 1000.0f;
+void hardware::Cooler::update(int elapsedMs) {
+    const float seconds = elapsedMs / kMsPerSecond;
 
-    if (flow <= 0.001f) {
-        // Natural cooling when pump is off
-        temperature -= 0.01f * dt;
+    if (flow <= kPumpOffFlow) {
+        temperature -= kNaturalCoolingRate * seconds;
     } else {
-        float heatGain = flow * (stackTemp - temperature) * config->k_exchange;
-        float heatLoss = flow * (temperature - config->initial_temperature) * config->k_cooling;
-
-        temperature += (heatGain - heatLoss) * dt;
+        const float heatGain = flow * (stackTemperature - temperature) * config->k_exchange;
+        const float heatLoss = flow * (temperature - config->initial_temperature) * config->k_cooling;
+        temperature += (heatGain - heatLoss) * seconds;
     }
     temperature = std::clamp(temperature, config->min_operating_temperature, config->max_operating_temperature);
 }

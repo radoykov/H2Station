@@ -1,45 +1,51 @@
 #pragma once
+#include <chrono>
+#include <functional>
+#include <optional>
+#include <string>
 #include <thread>
 #include <zmq_addon.hpp>
+
 #include "controller.pb.h"
+#include "messageQueues/endpoint.h"
+#include "timer/timer.h"
 
 namespace messageQueues {
     /**
-     * @brief Template class managing data transfer between hardware classes
-     * @tparam T Type of function that returns data
-     * @tparam U Type of argument passed to setter function
+     * @brief DEALER socket that exchanges physical quantities with the controller on every clock tick.
+     * @tparam Out Message the module sends to the controller
+     * @tparam In  Message the controller sends back to the module
      */
-    template<typename T, typename U>
+    template<typename Out, typename In>
     class Synchronizer {
     private:
-        //Always ctx have to be initialized first
+        // The context must be constructed before the socket
         zmq::context_t ctx;
         zmq::socket_t socket;
 
         std::string id;
-        std::function<T()> callbackFuncSendData;
-        std::function<void(int millsecUpdate)> callbackUpdateFunc;
-        std::function<void(U)> callbackFuncReceiveData;
+        std::function<void(int elapsedMs)> onTick;
+        std::function<Out()> makeOutput;
+        std::function<void(const In &)> onInput;
         std::string currentPort;
         float connectionOrBindTime;
         float pollMsgsTime;
 
-    public:
-        Synchronizer() : ctx(1), socket(ctx, zmq::socket_type::dealer) {
-            auto timer = timer::Timer();
-            this->connectionOrBindTime = timer.data->connectionOrBind;
-            this->pollMsgsTime = timer.data->pollMsgs;
+        bool waitForMessage(zmq::message_t &payload) {
+            zmq::pollitem_t items[] = {{socket, 0, ZMQ_POLLIN, 0}};
+            const auto timeout = std::chrono::milliseconds(static_cast<int>(pollMsgsTime));
+            if (zmq::poll(items, 1, timeout) <= 0 || !(items[0].revents & ZMQ_POLLIN)) return false;
+            return static_cast<bool>(socket.recv(payload, zmq::recv_flags::none));
         }
 
-        explicit Synchronizer(const std::string &idParam, std::function<void(int)> updateFunc,
-                              std::function<T()> funcSend,
-                              std::function<void(U)> funcReceive)
-            : ctx(1), socket(ctx, zmq::socket_type::dealer), id(idParam), callbackFuncSendData(funcSend),
-              callbackUpdateFunc(updateFunc) {
-            callbackFuncReceiveData = funcReceive;
-            auto timer = timer::Timer();
-            this->connectionOrBindTime = timer.data->connectionOrBind;
-            this->pollMsgsTime = timer.data->pollMsgs;
+    public:
+        Synchronizer(const std::string &idParam, std::function<void(int)> tickHandler,
+                     std::function<Out()> outputBuilder, std::function<void(const In &)> inputHandler)
+            : ctx(1), socket(ctx, zmq::socket_type::dealer), id(idParam), onTick(std::move(tickHandler)),
+              makeOutput(std::move(outputBuilder)), onInput(std::move(inputHandler)) {
+            const timer::Timer timer;
+            connectionOrBindTime = timer.data->connectionOrBind;
+            pollMsgsTime = timer.data->pollMsgs;
         }
 
         ~Synchronizer() {
@@ -49,14 +55,15 @@ namespace messageQueues {
         }
 
         /**
-        * @brief Configure the port and initialize communication
+        * @brief Connects to the controller and performs the Hello/ACK handshake.
+        * @param cellActiveArea Reported only by stacks; the controller needs it for flow calculations
+        * @return true when the controller acknowledged the module
         */
-        bool initSynchronizer(const std::string &port, float cellActiveArea = 0) {
-            //Create fresh socket
+        bool initSynchronizer(const std::string &port, float cellActiveArea = 0.0f) {
             socket = zmq::socket_t(ctx, zmq::socket_type::dealer);
             currentPort = port;
             socket.set(zmq::sockopt::routing_id, id);
-            socket.connect("tcp://127.0.0.1:" + port);
+            socket.connect(tcpEndpoint(port));
             std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<int>(connectionOrBindTime)));
 
             interface::controller::HandshakeMsg hello;
@@ -64,57 +71,40 @@ namespace messageQueues {
             hello.set_cellactivearea(cellActiveArea);
             socket.send(zmq::buffer(hello.SerializeAsString()), zmq::send_flags::none);
 
-            zmq::pollitem_t items[] = {{socket, 0, ZMQ_POLLIN, 0}};
             zmq::message_t payload;
-            // Wait up to timeout_ms for a message
-            interface::controller::HandshakeMsg msg;
-            if (zmq::poll(items, 1, std::chrono::milliseconds(static_cast<int>(pollMsgsTime))) > 0 && (
-                    items[0].revents & ZMQ_POLLIN)) {
-                if (!socket.recv(payload)) return false;
-                if (msg.ParseFromArray(payload.data(), payload.size()) && msg.type() ==
-                    interface::controller::HandshakeMsg::ACK)
-                    return true;
-            }
-            return false;
+            if (!waitForMessage(payload)) return false;
+
+            interface::controller::HandshakeMsg reply;
+            return reply.ParseFromArray(payload.data(), static_cast<int>(payload.size())) &&
+                   reply.type() == interface::controller::HandshakeMsg::ACK;
         }
 
         /**
-        * @brief Listens for clock and do what needed
+        * @brief On a controller clock: advances the simulation, sends our data and applies the reply.
         */
-        void checkForMsg(int millsecUpdate) {
-            if (!this->socket) return;
-            //Check for messages
-            if (!callbackFuncSendData) return;
+        void checkForMsg(int elapsedMs) {
+            if (!socket || !makeOutput) return;
+
             zmq::message_t payload;
-            //We need non-blocking flag unless we have pollitem.
-            if (!socket.recv(payload, zmq::recv_flags::dontwait))
-                return;
-            interface::controller::Clock dataClock;
-            if (!dataClock.ParseFromArray(payload.data(), payload.size())) return;
-            //Update obj
-            callbackUpdateFunc(millsecUpdate);
+            if (!socket.recv(payload, zmq::recv_flags::dontwait)) return;
 
-            //Send data
-            auto funcData = callbackFuncSendData();
-            socket.send(zmq::buffer(funcData.SerializeAsString()), zmq::send_flags::none);
+            interface::controller::Clock clock;
+            if (!clock.ParseFromArray(payload.data(), static_cast<int>(payload.size()))) return;
 
-            //Resive data
-            zmq::pollitem_t items[] = {{socket, 0, ZMQ_POLLIN, 0}};
-            // Wait up to timeout_ms for a message
-            if (zmq::poll(items, 1, std::chrono::milliseconds(static_cast<int>(pollMsgsTime))) > 0 && (
-                    items[0].revents & ZMQ_POLLIN)) {
-                U data;
-                if (!socket.recv(payload)) return;
-                data.ParseFromArray(payload.data(), payload.size());
-                callbackFuncReceiveData(data);
+            onTick(elapsedMs);
+
+            const Out output = makeOutput();
+            socket.send(zmq::buffer(output.SerializeAsString()), zmq::send_flags::none);
+
+            if (!waitForMessage(payload)) return;
+            In input;
+            if (input.ParseFromArray(payload.data(), static_cast<int>(payload.size()))) {
+                onInput(input);
             }
         }
 
-        /**
-        * @brief Pause communication
-        */
         void stopSynchronizer() {
-            this->socket.close();
+            socket.close();
             currentPort.clear();
         }
 
@@ -123,4 +113,4 @@ namespace messageQueues {
             return currentPort;
         }
     };
-};
+}

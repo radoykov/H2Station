@@ -1,77 +1,73 @@
 #include "water.h"
 
-hardware::Water::Water() : flow(0.0f), temperature(25.0f), level(10.0f), pressure(0) {
+namespace {
+    constexpr float kMsPerSecond = 1000.0f;
+    constexpr float kMlPerLiter = 1000.0f;
+    // How strongly the supply/demand imbalance reported by the controller moves tank pressure
+    constexpr float kPressureResponse = 10.0f;
 }
 
-hardware::Water::Water(std::unique_ptr<configS> structure)
-    : SuperClass(std::move(structure), this, std::bind(&Water::recvComnData, this, std::placeholders::_1),
-                 std::bind(&Water::sendSyncData, this),
-                 std::bind(&Water::recvSyncData, this, std::placeholders::_1)), flow(0.0f), temperature(25.0f),
-      level(10.0f), pressure(0) {
-}
-
-hardware::Water::~Water() {
+hardware::Water::Water(std::unique_ptr<hardwareConfig::WaterStructure> configParam)
+    : HardwareModule(std::move(configParam)) {
 }
 
 float hardware::Water::getLevel() const {
-    return this->level;
+    return level;
 }
 
 float hardware::Water::getTemperature() const {
-    return this->temperature;
+    return temperature;
 }
 
 float hardware::Water::getFlow() const {
-    return this->flow;
+    return flow;
 }
 
 float hardware::Water::getPressure() const {
-    return this->pressure;
+    return pressure;
 }
 
-void hardware::Water::setFlow(const float flow) {
-    this->flow = flow;
+void hardware::Water::setFlow(float value) {
+    flow = value;
 }
 
-void hardware::Water::setLevel(const float level) {
-    this->level = level;
+void hardware::Water::setLevel(float value) {
+    level = value;
 }
 
-void hardware::Water::setTemperature(const float temperature) {
-    this->temperature = temperature;
+void hardware::Water::setTemperature(float value) {
+    temperature = value;
 }
 
-void hardware::Water::setPressure(const float pressure) {
-    this->pressure = pressure;
+void hardware::Water::setPressure(float value) {
+    pressure = value;
 }
 
-void hardware::Water::updateObj(int millsecUpdate) {
-    // ml/s * s -> / 1000 -> liters
-    this->level -= (this->flow * (millsecUpdate / 1000.0f)) / 1000.0f;
+void hardware::Water::update(int elapsedMs) {
+    const float seconds = elapsedMs / kMsPerSecond;
+    level -= flow * seconds / kMlPerLiter;
 }
 
-hardware::telemetrySendS hardware::Water::sendTelemetryData() {
-    //Allocate only once and encapsulated in the method
-    static telemetrySendS itank;
-    itank.set_flow(this->flow);
-    itank.set_temperature(this->temperature);
-    itank.set_level(this->level);
-    return itank;
+interface::telemetry::FuelTank hardware::Water::makeTelemetry() const {
+    interface::telemetry::FuelTank msg;
+    msg.set_flow(flow);
+    msg.set_temperature(temperature);
+    msg.set_level(level);
+    return msg;
 }
 
-void hardware::Water::recvComnData(const comndQRecvS &data) {
-    if (data.command() == comndQRecvS::SetWaterFlow) {
-        this->setFlow(data.value());
+void hardware::Water::applyCommand(const interface::commands::WaterTank &command) {
+    if (command.command() == interface::commands::WaterTank::SetWaterFlow) {
+        setFlow(command.value());
     }
 }
 
-hardware::syncSendS hardware::Water::sendSyncData() {
-    static syncSendS clockData;
-    clockData.set_flow(this->flow);
-    return clockData;
+interface::controller::WaterTankDataIn hardware::Water::makeSyncOutput() const {
+    interface::controller::WaterTankDataIn msg;
+    msg.set_flow(flow);
+    return msg;
 }
 
-void hardware::Water::recvSyncData(const syncRecvS &data) {
-    static float k = 10.0f;
-    this->pressure +=  k * data.pressure();
+void hardware::Water::applySyncInput(const interface::controller::WaterTankDataOut &input) {
+    pressure += kPressureResponse * input.pressure();
 }

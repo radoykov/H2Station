@@ -1,36 +1,39 @@
 #include "scheduler.h"
+#include <algorithm>
+#include <csignal>
+#include <thread>
 
-scheduler::Scheduler::Scheduler() : running(true) {
+namespace {
+    // Upper bound on how long the loop sleeps, so a stop signal is noticed promptly
+    constexpr std::chrono::milliseconds kMaxIdle{1000};
 }
 
-scheduler::Scheduler::~Scheduler() {
-    // Signal and join all blocking threads on destruction
-    running = false;
-    for (auto &t: blockingThreads) {
-        if (t.joinable()) t.join();
-    }
+std::atomic<bool> scheduler::Scheduler::stopRequested{false};
+
+scheduler::Scheduler::Scheduler() {
+    std::signal(SIGTERM, onSignal);
+    std::signal(SIGINT, onSignal);
 }
 
-void scheduler::Scheduler::addTask(const std::string &name, int intervalMs, const std::function<void()> &cb) {
-    tasks.push_back({name, intervalMs, cb, std::chrono::steady_clock::now()});
+void scheduler::Scheduler::onSignal(int) {
+    stopRequested = true;
+}
+
+void scheduler::Scheduler::addTask(const std::string &name, int intervalMs, std::function<void()> callback) {
+    tasks.push_back({name, std::chrono::milliseconds(intervalMs), std::move(callback), std::chrono::steady_clock::now()});
 }
 
 void scheduler::Scheduler::run() {
-    while (true) {
-        auto now = std::chrono::steady_clock::now();
-        auto nextWakeUp = now + std::chrono::milliseconds(1000);
+    while (!stopRequested) {
+        const auto now = std::chrono::steady_clock::now();
+        auto nextWakeUp = now + kMaxIdle;
 
         for (auto &task: tasks) {
-            auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(now - task.lastRun).count();
-            if (elapsed >= task.intervalMs) {
+            if (now - task.lastRun >= task.interval) {
                 task.callback();
                 task.lastRun = now;
             }
-
-            auto nextRun = task.lastRun + std::chrono::milliseconds(task.intervalMs);
-            if (nextRun < nextWakeUp) {
-                nextWakeUp = nextRun;
-            }
+            nextWakeUp = std::min(nextWakeUp, task.lastRun + task.interval);
         }
 
         std::this_thread::sleep_until(nextWakeUp);
