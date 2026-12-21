@@ -1,4 +1,5 @@
 #pragma once
+#include <algorithm>
 #include <chrono>
 #include <functional>
 #include <optional>
@@ -30,6 +31,20 @@ namespace messageQueues {
         std::string currentPort;
         float connectionOrBindTime;
         float pollMsgsTime;
+        // Simulation speed multiplier applied to the physics time step only
+        double speedFactor;
+
+        // Longest simulated time a single update may cover; a sped-up tick is split into steps of this size
+        // so feedback inside a module (e.g. cell voltage vs stack temperature) stays accurate
+        static constexpr int kMaxStepMs = 1000;
+
+        void advanceSimulation(int simulatedMs) {
+            while (simulatedMs > 0) {
+                const int stepMs = std::min(simulatedMs, kMaxStepMs);
+                onTick(stepMs);
+                simulatedMs -= stepMs;
+            }
+        }
 
         bool waitForMessage(zmq::message_t &payload) {
             zmq::pollitem_t items[] = {{socket, 0, ZMQ_POLLIN, 0}};
@@ -46,6 +61,7 @@ namespace messageQueues {
             const timer::Timer timer;
             connectionOrBindTime = timer.data->connectionOrBind;
             pollMsgsTime = timer.data->pollMsgs;
+            speedFactor = timer.data->speedFactor;
         }
 
         ~Synchronizer() {
@@ -91,7 +107,7 @@ namespace messageQueues {
             interface::controller::Clock clock;
             if (!clock.ParseFromArray(payload.data(), static_cast<int>(payload.size()))) return;
 
-            onTick(elapsedMs);
+            advanceSimulation(static_cast<int>(elapsedMs * speedFactor));
 
             const Out output = makeOutput();
             socket.send(zmq::buffer(output.SerializeAsString()), zmq::send_flags::none);

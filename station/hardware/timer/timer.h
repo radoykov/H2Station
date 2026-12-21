@@ -12,10 +12,12 @@ namespace hardwareConfig {
         float terminal;
         float connectionOrBind;
         float pollMsgs;
+        // Simulation speed multiplier (>1 = faster physics). Defaults to 1.0 when absent.
+        double speedFactor = 1.0;
     };
 
-    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(hardwareConfig::Timer, sync, simulation, telemetry, commands, terminal,
-                                       connectionOrBind, pollMsgs)
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(hardwareConfig::Timer, sync, simulation, telemetry, commands,
+                                                    terminal, connectionOrBind, pollMsgs, speedFactor)
 }
 
 namespace timer {

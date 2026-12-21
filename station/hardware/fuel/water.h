@@ -20,6 +20,7 @@ namespace hardware {
         float temperature = 25.0f; // deg C
         float level = 10.0f; // L
         float pressure = 0.0f; // [-10 ; 30] bar
+        float supplySurplus = 0.0f; // this tank's share of the water surplus, reported by the controller
 
         interface::telemetry::FuelTank makeTelemetry() const override;
 

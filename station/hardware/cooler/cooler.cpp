@@ -1,5 +1,6 @@
 #include "cooler.h"
 #include <algorithm>
+#include <cmath>
 
 namespace {
     constexpr float kMsPerSecond = 1000.0f;
@@ -60,9 +61,14 @@ void hardware::Cooler::update(int elapsedMs) {
     if (flow <= kPumpOffFlow) {
         temperature -= kNaturalCoolingRate * seconds;
     } else {
-        const float heatGain = flow * (stackTemperature - temperature) * config->k_exchange;
-        const float heatLoss = flow * (temperature - config->initial_temperature) * config->k_cooling;
-        temperature += (heatGain - heatLoss) * seconds;
+        // dT/dt = exchangeRate * (Tstack - T) - coolingRate * (T - Tambient) relaxes exponentially
+        // towards a weighted mean of both; using the exact solution keeps any step size stable
+        const float exchangeRate = flow * config->k_exchange;
+        const float coolingRate = flow * config->k_cooling;
+        const float relaxationRate = exchangeRate + coolingRate;
+        const float equilibrium =
+                (exchangeRate * stackTemperature + coolingRate * config->initial_temperature) / relaxationRate;
+        temperature = equilibrium + (temperature - equilibrium) * std::exp(-relaxationRate * seconds);
     }
     temperature = std::clamp(temperature, config->min_operating_temperature, config->max_operating_temperature);
 }

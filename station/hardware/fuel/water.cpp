@@ -3,8 +3,9 @@
 namespace {
     constexpr float kMsPerSecond = 1000.0f;
     constexpr float kMlPerLiter = 1000.0f;
-    // How strongly the supply/demand imbalance reported by the controller moves tank pressure
-    constexpr float kPressureResponse = 10.0f;
+    // Pressure change per second per unit of supply surplus reported by the controller
+    // (10 per 20 ms simulation step)
+    constexpr float kPressureResponse = 500.0f;
 }
 
 hardware::Water::Water(std::unique_ptr<hardwareConfig::WaterStructure> configParam)
@@ -46,6 +47,8 @@ void hardware::Water::setPressure(float value) {
 void hardware::Water::update(int elapsedMs) {
     const float seconds = elapsedMs / kMsPerSecond;
     level -= flow * seconds / kMlPerLiter;
+    // Integrated over simulated time, so a faster simulation also moves the pressure faster
+    pressure += kPressureResponse * supplySurplus * seconds;
 }
 
 interface::telemetry::FuelTank hardware::Water::makeTelemetry() const {
@@ -69,5 +72,5 @@ interface::controller::WaterTankDataIn hardware::Water::makeSyncOutput() const {
 }
 
 void hardware::Water::applySyncInput(const interface::controller::WaterTankDataOut &input) {
-    pressure += kPressureResponse * input.pressure();
+    supplySurplus = input.pressure();
 }

@@ -1,4 +1,5 @@
 #pragma once
+#include <algorithm>
 #include <iostream>
 #include <optional>
 #include <string>
@@ -89,8 +90,15 @@ namespace runtime {
         scheduler::Scheduler scheduler;
         scheduler.addTask("Sync", static_cast<int>(timing.sync),
                           [&module, simulationStepMs] { module.sync.checkForMsg(simulationStepMs); });
-        scheduler.addTask("Telemetry", static_cast<int>(timing.telemetry), [&module] { module.telemetry.send(); });
-        scheduler.addTask("Commands", static_cast<int>(timing.commands), [&module] { module.commands.checkMsgs(); });
+        // A sped-up simulation is reported and controlled proportionally more often, but never more often
+        // than the sync tick; slowing the simulation down keeps the configured intervals
+        const double speedUp = std::max(1.0, timing.speedFactor);
+        const auto scaledInterval = [&timing, speedUp](float intervalMs) {
+            return static_cast<int>(std::max(static_cast<double>(timing.sync), intervalMs / speedUp));
+        };
+
+        scheduler.addTask("Telemetry", scaledInterval(timing.telemetry), [&module] { module.telemetry.send(); });
+        scheduler.addTask("Commands", scaledInterval(timing.commands), [&module] { module.commands.checkMsgs(); });
         scheduler.addTask("Terminal", static_cast<int>(timing.terminal), [&menu] { menu.poll(); });
         scheduler.run();
         return 0;

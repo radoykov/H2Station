@@ -5,5 +5,6 @@
   "commands": 200,
   "terminal": 100,
   "connectionOrBind": 2000,
-  "pollMsgs": 2000
+  "pollMsgs": 2000,
+  "speedFactor": 1.0
 }

@@ -1,5 +1,6 @@
 #include "stack.h"
 #include <algorithm>
+#include <cmath>
 
 namespace {
     constexpr double kMsPerSecond = 1000.0;
@@ -55,10 +56,12 @@ void hardware::CellStack::updateTemperature(double seconds) {
     // All cells see the same operating point, so one cell times the count is the stack heat
     const double heatGenerated = current * (cells.front().getVoltage() - config->thermoneutralVoltage) *
                                  static_cast<double>(cells.size());
-    const double heatRemoved = (temperature - coolantTemperature) / config->thermalResistance;
-    const double temperatureRate = (heatGenerated - heatRemoved) / config->thermalCapacitance;
+    // C * dT/dt = Qgen - (T - Tcoolant) / R relaxes exponentially towards Tcoolant + R * Qgen
+    // with time constant R * C; using the exact solution keeps any step size stable
+    const double equilibrium = coolantTemperature + config->thermalResistance * heatGenerated;
+    const double timeConstant = config->thermalResistance * config->thermalCapacitance;
 
-    temperature += static_cast<float>(temperatureRate * seconds);
+    temperature = static_cast<float>(equilibrium + (temperature - equilibrium) * std::exp(-seconds / timeConstant));
     temperature = std::clamp(temperature, config->initial_temperature, config->max_operating_temperature);
 }
 

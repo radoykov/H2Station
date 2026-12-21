@@ -12,7 +12,11 @@ FetchContent_MakeAvailable(googletest)
 add_executable(HardwareTests
     gasTankTests.cpp
     cellTests.cpp
+    coolerTests.cpp
+    stackTests.cpp
     ../core/cell.cpp
+    ../core/stack.cpp
+    ../cooler/cooler.cpp
 )
 
 target_link_libraries(HardwareTests PRIVATE GTest::gtest_main GasTank)
