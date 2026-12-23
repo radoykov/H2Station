@@ -8,7 +8,8 @@ namespace {
 
 hardware::CellStack::CellStack(std::unique_ptr<hardwareConfig::CellStackStructure> configParam)
     : HardwareModule(std::move(configParam)), cells(config->cellCount),
-      coolantTemperature(config->coolantTemperature) {
+      temperature(config->initial_temperature), coolantTemperature(config->initial_temperature) {
+    calculateVoltage();
 }
 
 void hardware::CellStack::calculateVoltage() {
@@ -32,8 +33,8 @@ float hardware::CellStack::getCurrentDensity() const {
     return cellCurrentDensity;
 }
 
-int hardware::CellStack::getActiveArea() const {
-    return config->cellActiveArea;
+float hardware::CellStack::getElectrodeArea() const {
+    return static_cast<float>(config->cellActiveArea * config->cellCount);
 }
 
 void hardware::CellStack::setTemperature(float value) {
@@ -56,19 +57,21 @@ void hardware::CellStack::updateTemperature(double seconds) {
     // All cells see the same operating point, so one cell times the count is the stack heat
     const double heatGenerated = current * (cells.front().getVoltage() - config->thermoneutralVoltage) *
                                  static_cast<double>(cells.size());
-    // C * dT/dt = Qgen - (T - Tcoolant) / R relaxes exponentially towards Tcoolant + R * Qgen
-    // with time constant R * C; using the exact solution keeps any step size stable
-    const double equilibrium = coolantTemperature + config->thermalResistance * heatGenerated;
-    const double timeConstant = config->thermalResistance * config->thermalCapacitance;
+    // C * dT/dt = Qgen - G * (T - Tcoolant) relaxes exponentially towards Tcoolant + Qgen / G
+    // with time constant C / G; using the exact solution keeps any step size stable
+    const double conductance = config->passiveCooling + config->coolantCooling * coolantFlow;
+    const double equilibrium = coolantTemperature + heatGenerated / conductance;
+    const double timeConstant = config->thermalCapacitance / conductance;
 
     temperature = static_cast<float>(equilibrium + (temperature - equilibrium) * std::exp(-seconds / timeConstant));
-    temperature = std::clamp(temperature, config->initial_temperature, config->max_operating_temperature);
+    temperature = std::clamp(temperature, config->initial_temperature, config->max_temperature);
 }
 
 interface::telemetry::StackData hardware::CellStack::makeTelemetry() const {
     interface::telemetry::StackData msg;
     msg.set_currentdensity(cellCurrentDensity);
-    msg.set_current(cellCurrentDensity * config->cellActiveArea * config->cellCount);
+    // The cells are in series, so they all carry the same current
+    msg.set_current(cellCurrentDensity * static_cast<float>(config->cellActiveArea));
     msg.set_temperature(temperature);
     msg.set_voltage(voltage);
     return msg;
@@ -94,4 +97,5 @@ interface::controller::StackDataIn hardware::CellStack::makeSyncOutput() const {
 
 void hardware::CellStack::applySyncInput(const interface::controller::StackDataOut &input) {
     coolantTemperature = input.coolanttemperature();
+    coolantFlow = input.coolantflow();
 }

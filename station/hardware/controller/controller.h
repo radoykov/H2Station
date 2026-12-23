@@ -15,7 +15,7 @@ namespace controller {
     struct ModuleEntry {
         std::string id;
         ModuleKind kind;
-        // Reported by stacks in the handshake; needed for the gas and water flows
+        // Reported by stacks in the handshake, summed over all cells; needed for the gas and water flows
         float cellActiveArea = 0.0f;
     };
 
@@ -46,7 +46,8 @@ namespace controller {
 
         std::chrono::milliseconds handshakeTimeout() const;
 
-        void answerHello(const std::string &id, const zmq::message_t &payload);
+        // False when the payload is not a Hello
+        bool answerHello(const std::string &id, const zmq::message_t &payload);
 
         bool registerModule(const std::string &id, float cellActiveArea);
 
@@ -72,11 +73,11 @@ namespace controller {
 
         const ModuleEntry *findModule(const std::string &id) const;
 
-        static float calculateWaterFlow(float area, float currentDensity);
+        static float calculateWaterFlow(float cellAmperes);
 
-        static float calculateH2Flow(float area, float currentDensity);
+        static float calculateH2Flow(float cellAmperes);
 
-        static float calculateO2Flow(float area, float currentDensity);
+        static float calculateO2Flow(float cellAmperes);
 
     public:
         explicit Controller(std::unique_ptr<hardwareConfig::LinksStructure> links);

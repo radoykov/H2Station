@@ -1,46 +1,44 @@
 #include "gasTank.h"
 #include <algorithm>
+#include <cmath>
 
 namespace {
     constexpr float kMsPerSecond = 1000.0f;
+    constexpr float kGramsPerKg = 1000.0f;
+    constexpr double kLineTimeConstant = 30.0; // s, pressure in front of the valve
+    constexpr double kThermalTimeConstant = 600.0; // s, gas against the tank wall
     constexpr float kValveClosed = 0.0f;
     constexpr float kValveOpen = 1.0f;
-}
 
-template<typename Traits>
-hardware::GasTank<Traits>::GasTank(std::unique_ptr<hardwareConfig::GasTankStructure> configParam)
-    : Base(std::move(configParam)), temperature(this->config->temperature) {
-}
-
-template<typename Traits>
-void hardware::GasTank<Traits>::update(int elapsedMs) {
-    const float seconds = elapsedMs / kMsPerSecond;
-    accumulateGas(seconds);
-    if (isRefueling()) {
-        drawRefuelingGas(seconds);
+    // Exact first-order approach to a target, stable for any step size
+    double relax(double value, double target, double seconds, double timeConstant) {
+        return target + (value - target) * std::exp(-seconds / timeConstant);
     }
 }
 
 template<typename Traits>
-void hardware::GasTank<Traits>::accumulateGas(float seconds) {
-    const auto &cfg = *this->config;
-    const float passedFlow = incomingFlow * valve;
-    const float blockedFlow = incomingFlow * (kValveOpen - valve);
-
-    // Only the gas held back by the valve builds pressure in front of it
-    outerPressure += blockedFlow * cfg.outer_pressure_gain * seconds;
-    outerPressure -= cfg.k_loose * seconds;
-    outerPressure = std::clamp(outerPressure, 0.0, static_cast<double>(cfg.max_outer_pressure));
-
-    innerPressure += passedFlow * cfg.inner_pressure_gain * seconds / cfg.capacity;
-    temperature += passedFlow * cfg.temp_gain * seconds;
+hardware::GasTank<Traits>::GasTank(std::unique_ptr<hardwareConfig::GasTankStructure> configParam)
+    : Base(std::move(configParam)), temperature(this->config->temperature),
+      innerPressure(this->config->pressure) {
 }
 
 template<typename Traits>
-void hardware::GasTank<Traits>::drawRefuelingGas(float seconds) {
+void hardware::GasTank<Traits>::update(int elapsedMs) {
     const auto &cfg = *this->config;
-    innerPressure -= refuelingFlow * cfg.inner_pressure_gain * seconds;
-    temperature -= refuelingFlow * cfg.temp_cooling_gain * seconds;
+    const float seconds = elapsedMs / kMsPerSecond;
+    const float passedFlow = incomingFlow * valve;
+    const float blockedFlow = incomingFlow * (kValveOpen - valve);
+    // An empty tank has nothing left to draw
+    const float drawnFlow = innerPressure > 0.0 ? refuelingFlow : 0.0f;
+
+    // Only the gas held back by the valve builds pressure in front of it
+    outerPressure = relax(outerPressure, blockedFlow * cfg.outer_pressure_gain, seconds, kLineTimeConstant);
+
+    const double barPerGram = cfg.max_pressure / (cfg.capacity * kGramsPerKg);
+    innerPressure = std::max(innerPressure + (passedFlow - drawnFlow) * barPerGram * seconds, 0.0);
+
+    const float heating = passedFlow * cfg.temp_gain - drawnFlow * cfg.temp_cooling_gain;
+    temperature = static_cast<float>(relax(temperature, cfg.temperature + heating, seconds, kThermalTimeConstant));
 }
 
 template<typename Traits>
@@ -105,11 +103,6 @@ float hardware::GasTank<Traits>::getTemperature() const {
 template<typename Traits>
 float hardware::GasTank<Traits>::getValve() const {
     return valve;
-}
-
-template<typename Traits>
-float hardware::GasTank<Traits>::getIncomingFlow() const {
-    return incomingFlow;
 }
 
 template<typename Traits>

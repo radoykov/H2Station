@@ -6,39 +6,54 @@ namespace {
     std::unique_ptr<hardwareConfig::CellStackStructure> stackConfig() {
         auto config = std::make_unique<hardwareConfig::CellStackStructure>();
         config->mqId = "stack_test";
-        config->cellCount = 3;
-        config->cellActiveArea = 300;
-        config->thermoneutralVoltage = 1.01f;
-        config->thermalCapacitance = 5000.0f;
-        config->thermalResistance = 0.10f;
-        config->coolantTemperature = 20.0f;
+        config->cellCount = 24;
+        config->cellActiveArea = 740;
+        config->thermoneutralVoltage = 1.48f;
+        config->thermalCapacitance = 1'500'000.0f;
+        config->passiveCooling = 100.0f;
+        config->coolantCooling = 60.0f;
         config->initial_temperature = 20.0f;
-        config->min_operating_temperature = 50.0f;
-        config->max_operating_temperature = 80.0f;
+        config->max_temperature = 150.0f;
         return config;
     }
 
     constexpr int kOneHourMs = 3'600'000;
+    constexpr int kTenDaysMs = 240 * kOneHourMs;
 }
 
-TEST(StackTest, IdleStackStaysAtCoolantTemperature) {
+TEST(StackTest, IdleStackStaysAtInitialTemperatureAndOpenCircuitVoltage) {
     hardware::CellStack stack(stackConfig());
-    stack.setTemperature(20.0f);
 
     stack.update(kOneHourMs);
 
     EXPECT_FLOAT_EQ(stack.getTemperature(), 20.0f);
+    EXPECT_NEAR(stack.getVoltage() / 24, 1.234f, 1e-3f); // the engine must not read a stopped stack as 0 V
 }
 
-TEST(StackTest, LargeStepApproachesEquilibriumWithoutOvershoot) {
+TEST(StackTest, ReportsTheElectrodeAreaOfAllCells) {
     hardware::CellStack stack(stackConfig());
-    stack.setTemperature(20.0f);
-    stack.setCurrentDensity(1.0f);
+
+    EXPECT_FLOAT_EQ(stack.getElectrodeArea(), 24 * 740.0f);
+}
+
+TEST(StackTest, OverheatsAtFullLoadWithoutCooling) {
+    hardware::CellStack stack(stackConfig());
+    stack.setCurrentDensity(3.0f);
 
     stack.update(kOneHourMs);
+    const float afterOneHour = stack.getTemperature();
+    for (int i = 0; i < 24; ++i) stack.update(kOneHourMs);
 
-    // Cell voltage at 20 deg C is 1.286 V, so Qgen = 300 A * (1.286 - 1.01) V * 3 cells = 248.4 W
-    // and the equilibrium is 20 + 0.1 * 248.4 = 44.84 deg C; one hour is 7.2 time constants (R * C = 500 s)
-    EXPECT_NEAR(stack.getTemperature(), 44.82f, 0.01f);
-    EXPECT_LT(stack.getTemperature(), 44.84f);
+    EXPECT_GT(afterOneHour, 30.0f);
+    EXPECT_GT(stack.getTemperature(), 88.0f); // engine limit of stack 1: a cooling failure can be demonstrated
+}
+
+TEST(StackTest, LargeStepsNeverOvershootTheModelRange) {
+    hardware::CellStack stack(stackConfig());
+    stack.setCurrentDensity(3.0f);
+
+    stack.update(kTenDaysMs);
+
+    EXPECT_LE(stack.getTemperature(), 150.0f);
+    EXPECT_GT(stack.getTemperature(), 20.0f);
 }

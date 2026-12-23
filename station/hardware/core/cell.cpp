@@ -14,11 +14,14 @@ float hardware::Cell::getVoltage() const {
 }
 
 void hardware::Cell::calculateVoltage(float temperature, float currentDensity) {
-    // log() is undefined for non-positive current densities
-    if (currentDensity <= 0.0f) return;
-
     const float kelvin = temperature + kCelsiusToKelvin;
     const float reversibleVoltage = kReversibleVoltage - kReversibleVoltageSlope * (kelvin - kReferenceTemperature);
+    // log() is undefined for non-positive current densities
+    if (currentDensity <= 0.0f) {
+        voltage = reversibleVoltage;
+        return;
+    }
+
     const float activationLoss = kActivationOffset + kTafelSlope * std::log(currentDensity);
     const float ohmicLoss = currentDensity * kOhmicResistance;
 

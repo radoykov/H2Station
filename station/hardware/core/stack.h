@@ -20,9 +20,10 @@ namespace hardware {
     private:
         std::vector<Cell> cells;
         float voltage = 0.0f; // V
-        float temperature = 25.0f; // deg C
+        float temperature; // deg C
         float cellCurrentDensity = 0.0f; // A/cm2
         float coolantTemperature; // deg C, reported by the controller
+        float coolantFlow = 0.0f; // L/min, reported by the controller
 
         void updateTemperature(double seconds);
 
@@ -47,8 +48,8 @@ namespace hardware {
 
         float getCurrentDensity() const;
 
-        // Reported to the controller during the handshake
-        int getActiveArea() const;
+        // Summed over all cells (cm2); reported to the controller during the handshake
+        float getElectrodeArea() const;
 
         // Setters are used by the simulation terminal only
         void setTemperature(float temperature);

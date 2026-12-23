@@ -18,22 +18,18 @@ namespace messageQueues {
     template<typename T>
     class Commands {
     private:
-        static constexpr int kAckAttempts = 3;
-
         zmq::context_t ctx;
         zmq::socket_t socket;
         std::function<void(const T &)> onCommand;
         std::string id;
         std::string currentPort;
         float connectionOrBindTime;
-        float pollMsgsTime;
 
     public:
         Commands(const std::string &idParam, std::function<void(const T &)> commandHandler)
             : ctx(1), socket(ctx, zmq::socket_type::dealer), onCommand(std::move(commandHandler)), id(idParam) {
             const timer::Timer timer;
             connectionOrBindTime = timer.data->connectionOrBind;
-            pollMsgsTime = timer.data->pollMsgs;
         }
 
         ~Commands() {
@@ -68,31 +64,6 @@ namespace messageQueues {
 
             const interface::commands::ModuleACK ack;
             socket.send(zmq::buffer(ack.SerializeAsString()), zmq::send_flags::none);
-        }
-
-        /**
-        * @brief Reports a critical hardware error to the engine.
-        * @return true when the engine acknowledged the message
-        */
-        bool sendMsgs(const std::string &text) {
-            if (!socket) return false;
-
-            interface::commands::HardwareMsg msg;
-            msg.set_errormsg(text);
-            socket.send(zmq::buffer(msg.SerializeAsString()), zmq::send_flags::none);
-
-            const auto timeout = std::chrono::milliseconds(static_cast<int>(pollMsgsTime));
-            for (int attempt = 0; attempt < kAckAttempts; ++attempt) {
-                zmq::pollitem_t items[] = {{socket, 0, ZMQ_POLLIN, 0}};
-                if (zmq::poll(items, 1, timeout) <= 0 || !(items[0].revents & ZMQ_POLLIN)) continue;
-
-                zmq::message_t payload;
-                if (!socket.recv(payload, zmq::recv_flags::none)) continue;
-
-                interface::commands::ModuleACK ack;
-                if (ack.ParseFromArray(payload.data(), static_cast<int>(payload.size()))) return true;
-            }
-            return false;
         }
 
         void destroyCommandQ() {

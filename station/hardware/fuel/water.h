@@ -19,7 +19,8 @@ namespace hardware {
         float flow = 0.0f; // mL/s
         float temperature = 25.0f; // deg C
         float level = 10.0f; // L
-        float pressure = 0.0f; // [-10 ; 30] bar
+        bool refilling = false; // mains valve open
+        float pressure = 0.0f; // bar, relative to the balanced line
         float supplySurplus = 0.0f; // this tank's share of the water surplus, reported by the controller
 
         interface::telemetry::FuelTank makeTelemetry() const override;

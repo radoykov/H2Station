@@ -11,24 +11,7 @@ message CommandEnvelope {
   }
 }
 
-message HandshakeMsg{
-  enum Handshake{
-    Hello = 0;
-    ACK = 1;
-  }
-  enum ModuleType{
-    WaterTank = 0;
-    Stack = 1;
-  }
-  Handshake type = 1;
-  ModuleType module = 2;
-}
-
 //Hardware Messages
-message HardwareMsg{
-  string errorMsg = 1;
-}
-
 message ModuleACK{
 }
 

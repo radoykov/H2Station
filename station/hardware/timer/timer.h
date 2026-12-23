@@ -6,17 +6,17 @@ namespace hardwareConfig {
     struct Timer {
         // All intervals are in milliseconds
         float sync;
-        float simulation;
         float telemetry;
         float commands;
         float terminal;
         float connectionOrBind;
         float pollMsgs;
-        // Simulation speed multiplier (>1 = faster physics). Defaults to 1.0 when absent.
+        // Simulation speed multiplier (>1 = faster physics). Defaults to 1.0 when absent;
+        // H2_SIM_SPEED in the environment overrides it.
         double speedFactor = 1.0;
     };
 
-    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(hardwareConfig::Timer, sync, simulation, telemetry, commands,
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(hardwareConfig::Timer, sync, telemetry, commands,
                                                     terminal, connectionOrBind, pollMsgs, speedFactor)
 }
 

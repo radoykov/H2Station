@@ -14,8 +14,9 @@ namespace {
     // Electrons transferred per produced/consumed molecule
     constexpr float kElectronsPerH2 = 2.0f;
     constexpr float kElectronsPerO2 = 4.0f;
-    // kg/s -> mL/s, taking 1 kg as 1 L
-    constexpr float kMlPerKg = 1000.0f;
+    constexpr float kGramsPerKg = 1000.0f;
+    // A module polls for the clock every 20 ms; one that needs longer than this is not answering
+    constexpr std::chrono::milliseconds kReplyTimeout{500};
     // Coolant temperature assumed when no cooler reports
     constexpr float kAmbientTemperature = 25.0f; // deg C
 
@@ -34,10 +35,9 @@ namespace {
         return std::nullopt;
     }
 
-    // Molar flow from Faraday's law converted to a volumetric flow
-    float faradayFlowMl(float area, float currentDensity, float electronsPerMolecule, float molarMass) {
-        const float molPerSecond = currentDensity * area / (electronsPerMolecule * kFaraday);
-        return molPerSecond * molarMass * kMlPerKg;
+    // Faraday's law: mass flow in g/s for the current summed over all cells
+    float faradayFlow(float cellAmperes, float electronsPerMolecule, float molarMass) {
+        return cellAmperes / (electronsPerMolecule * kFaraday) * molarMass * kGramsPerKg;
     }
 }
 
@@ -87,26 +87,29 @@ void controller::Controller::handshakes() {
 }
 
 std::chrono::milliseconds controller::Controller::handshakeTimeout() const {
-    // While every module answers, only take what is already queued: waiting here would hold back the tick
-    const bool allAnswering = !modules.empty() && missedCount == 0;
-    return std::chrono::milliseconds(allAnswering ? 0 : static_cast<int>(pollMsgsTime));
+    // With modules running, only take what is already queued: waiting here would hold back the tick
+    return std::chrono::milliseconds(modules.empty() ? static_cast<int>(pollMsgsTime) : 0);
 }
 
-void controller::Controller::answerHello(const std::string &id, const zmq::message_t &payload) {
+bool controller::Controller::answerHello(const std::string &id, const zmq::message_t &payload) {
     interface::controller::HandshakeMsg hello;
-    if (!hello.ParseFromArray(payload.data(), static_cast<int>(payload.size()))) return;
-    if (hello.type() != interface::controller::HandshakeMsg::Hello) return;
-    if (!registerModule(id, hello.cellactivearea())) return;
+    if (!hello.ParseFromArray(payload.data(), static_cast<int>(payload.size()))) return false;
+    if (hello.type() != interface::controller::HandshakeMsg::Hello) return false;
+    if (!registerModule(id, hello.cellactivearea())) return true;
 
     interface::controller::HandshakeMsg ack;
     ack.set_type(interface::controller::HandshakeMsg::ACK);
     sendTo(id, ack);
+    return true;
 }
 
 bool controller::Controller::registerModule(const std::string &id, float cellActiveArea) {
     const auto kind = kindFromId(id);
     if (!kind) return false;
-    if (findModule(id)) return true;
+    if (auto it = std::ranges::find(modules, id, &ModuleEntry::id); it != modules.end()) {
+        it->cellActiveArea = cellActiveArea; // restarted, possibly with another config
+        return true;
+    }
 
     const float area = *kind == ModuleKind::Stack ? cellActiveArea : 0.0f;
     const auto pos = std::ranges::upper_bound(modules, *kind, {}, &ModuleEntry::kind);
@@ -120,22 +123,18 @@ void controller::Controller::recvMessages(std::size_t expected) {
     zmq::pollitem_t items[] = {{socket, 0, ZMQ_POLLIN, 0}};
     zmq::message_t identity, payload;
     const auto start = std::chrono::steady_clock::now();
-    const auto timeout = std::chrono::milliseconds(static_cast<int>(pollMsgsTime));
 
     while (messages.size() < expected) {
         const auto elapsed = std::chrono::steady_clock::now() - start;
-        if (elapsed >= timeout) break;
+        if (elapsed >= kReplyTimeout) break;
 
-        const auto remaining = std::chrono::duration_cast<std::chrono::milliseconds>(timeout - elapsed);
+        const auto remaining = std::chrono::duration_cast<std::chrono::milliseconds>(kReplyTimeout - elapsed);
         if (zmq::poll(items, 1, remaining) <= 0 || !(items[0].revents & ZMQ_POLLIN)) continue;
         if (!socket.recv(identity) || !socket.recv(payload)) continue;
 
         const std::string id = identity.to_string();
-        if (findModule(id)) {
-            storeMessage(id, payload);
-        } else {
-            answerHello(id, payload); // a module that connected mid-tick; it is clocked from the next one
-        }
+        // A module may connect, or come back after a restart, while the others are answering
+        if (!answerHello(id, payload)) storeMessage(id, payload);
     }
 }
 
@@ -201,7 +200,7 @@ void controller::Controller::sendMessages() {
 }
 
 void controller::Controller::processModule(const std::vector<std::string> &module) {
-    float sumStackCurrentDensity = 0.0f, sumStackTemperature = 0.0f, sumArea = 0.0f;
+    float cellAmperes = 0.0f, sumStackTemperature = 0.0f;
     float sumWaterFlow = 0.0f;
     float totalCoolerFlow = 0.0f, weightedCoolerTempSum = 0.0f, coolerTempSum = 0.0f;
     float sumValvesO2 = 0.0f, sumValvesH2 = 0.0f;
@@ -215,9 +214,8 @@ void controller::Controller::processModule(const std::vector<std::string> &modul
 
         switch (entry->kind) {
             case ModuleKind::Stack:
-                sumStackCurrentDensity += msg->stack().cellcurrentdensity();
+                cellAmperes += msg->stack().cellcurrentdensity() * entry->cellActiveArea;
                 sumStackTemperature += msg->stack().temperature();
-                sumArea += entry->cellActiveArea;
                 nStacks++;
                 break;
             case ModuleKind::Water:
@@ -240,10 +238,9 @@ void controller::Controller::processModule(const std::vector<std::string> &modul
         }
     }
 
-    const float avgCurrentDensity = nStacks > 0 ? sumStackCurrentDensity / nStacks : 0.0f;
-    const float waterSurplus = sumWaterFlow - calculateWaterFlow(sumArea, avgCurrentDensity);
-    const float h2TotalFlow = calculateH2Flow(sumArea, avgCurrentDensity);
-    const float o2TotalFlow = calculateO2Flow(sumArea, avgCurrentDensity);
+    const float waterSurplus = sumWaterFlow - calculateWaterFlow(cellAmperes);
+    const float h2TotalFlow = calculateH2Flow(cellAmperes);
+    const float o2TotalFlow = calculateO2Flow(cellAmperes);
 
     // Flow-weighted coolant temperature; plain average when all pumps are off
     float coolantTemperature = kAmbientTemperature;
@@ -263,6 +260,7 @@ void controller::Controller::processModule(const std::vector<std::string> &modul
             case ModuleKind::Stack: {
                 interface::controller::StackDataOut reply;
                 reply.set_coolanttemperature(coolantTemperature);
+                reply.set_coolantflow(totalCoolerFlow / nStacks);
                 sendTo(id, reply);
                 break;
             }
@@ -318,15 +316,15 @@ const controller::ModuleEntry *controller::Controller::findModule(const std::str
     return it == modules.end() ? nullptr : &*it;
 }
 
-float controller::Controller::calculateWaterFlow(float area, float currentDensity) {
-    // Water is consumed at the same molar rate as hydrogen is produced
-    return faradayFlowMl(area, currentDensity, kElectronsPerH2, kWaterMolarMass);
+float controller::Controller::calculateWaterFlow(float cellAmperes) {
+    // Water is consumed at the same molar rate as hydrogen is produced; 1 g of it is 1 mL
+    return faradayFlow(cellAmperes, kElectronsPerH2, kWaterMolarMass);
 }
 
-float controller::Controller::calculateH2Flow(float area, float currentDensity) {
-    return faradayFlowMl(area, currentDensity, kElectronsPerH2, kH2MolarMass);
+float controller::Controller::calculateH2Flow(float cellAmperes) {
+    return faradayFlow(cellAmperes, kElectronsPerH2, kH2MolarMass);
 }
 
-float controller::Controller::calculateO2Flow(float area, float currentDensity) {
-    return faradayFlowMl(area, currentDensity, kElectronsPerO2, kO2MolarMass);
+float controller::Controller::calculateO2Flow(float cellAmperes) {
+    return faradayFlow(cellAmperes, kElectronsPerO2, kO2MolarMass);
 }

@@ -19,8 +19,8 @@ void scheduler::Scheduler::onSignal(int) {
     stopRequested = true;
 }
 
-void scheduler::Scheduler::addTask(const std::string &name, int intervalMs, std::function<void()> callback) {
-    tasks.push_back({name, std::chrono::milliseconds(intervalMs), std::move(callback), std::chrono::steady_clock::now()});
+void scheduler::Scheduler::addTask(int intervalMs, std::function<void()> callback) {
+    tasks.push_back({std::chrono::milliseconds(intervalMs), std::move(callback), std::chrono::steady_clock::now()});
 }
 
 void scheduler::Scheduler::run() {

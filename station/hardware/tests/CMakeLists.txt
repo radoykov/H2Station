@@ -15,10 +15,12 @@ add_executable(HardwareTests
     coolerTests.cpp
     stackTests.cpp
     controllerTests.cpp
+    waterTests.cpp
     ../core/cell.cpp
     ../core/stack.cpp
     ../cooler/cooler.cpp
     ../controller/controller.cpp
+    ../fuel/water.cpp
 )
 
 target_link_libraries(HardwareTests PRIVATE GTest::gtest_main GasTank MessageQueues)

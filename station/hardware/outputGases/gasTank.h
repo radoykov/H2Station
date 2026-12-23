@@ -32,13 +32,9 @@ namespace hardware {
         float temperature; // deg C
         float valve = 0.0f; // 0.0 closed - 1.0 open
         double outerPressure = 0.0; // bar
-        double innerPressure = 0.0; // bar
-        float incomingFlow = 0.0f; // from the controller
-        float refuelingFlow = 0.0f; // ISO 13984
-
-        void accumulateGas(float seconds);
-
-        void drawRefuelingGas(float seconds);
+        double innerPressure; // bar
+        float incomingFlow = 0.0f; // g/s, from the controller
+        float refuelingFlow = 0.0f; // g/s
 
         TelemetryMsg makeTelemetry() const override;
 
@@ -60,8 +56,6 @@ namespace hardware {
         float getTemperature() const;
 
         float getValve() const;
-
-        float getIncomingFlow() const;
 
         float getRefuelingFlow() const;
 

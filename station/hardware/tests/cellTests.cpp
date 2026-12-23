@@ -2,12 +2,12 @@
 #include <cmath>
 #include "core/cell.h"
 
-TEST(CellTest, IgnoresNonPositiveCurrentDensity) {
+TEST(CellTest, RestsAtOpenCircuitVoltageWithoutCurrent) {
     hardware::Cell cell;
 
     cell.calculateVoltage(25.0f, 0.0f);
 
-    EXPECT_FLOAT_EQ(cell.getVoltage(), 0.0f);
+    EXPECT_FLOAT_EQ(cell.getVoltage(), 1.23f);
 }
 
 TEST(CellTest, MatchesPolarizationCurveAtReferenceTemperature) {
@@ -15,8 +15,8 @@ TEST(CellTest, MatchesPolarizationCurveAtReferenceTemperature) {
 
     cell.calculateVoltage(25.0f, 1.0f);
 
-    // At 298.15 K and 1 A/cm2: 1.23 + 0.05 + 0.03 * ln(1) + 0.002
-    EXPECT_NEAR(cell.getVoltage(), 1.282f, 1e-4f);
+    // At 298.15 K and 1 A/cm2: 1.23 + 0.05 + 0.03 * ln(1) + 0.20 * 1
+    EXPECT_NEAR(cell.getVoltage(), 1.48f, 1e-4f);
 }
 
 TEST(CellTest, VoltageDropsAsTemperatureRises) {

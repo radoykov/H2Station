@@ -13,10 +13,10 @@ int main(int argc, char *argv[]) {
 
     hardware::CellStack stack(
         jsonTools::readConfig<hardwareConfig::CellStackStructure>(CONFIG_DIR + args->configFile));
-    const auto activeArea = static_cast<float>(stack.getActiveArea());
+    const float electrodeArea = stack.getElectrodeArea();
 
     terminal::TerminalMenu menu("Stack");
-    runtime::addCommunicationEntries(menu, stack, activeArea);
+    runtime::addCommunicationEntries(menu, stack, electrodeArea);
     menu.addSeparator();
     menu.addInfo("Get voltage", [&stack] { std::cout << "Current voltage: " << stack.getVoltage() << std::endl; });
     menu.addInfo("Get current density",
@@ -30,5 +30,5 @@ int main(int argc, char *argv[]) {
     menu.addInput<float>("Set temperature", "New temperature: ",
                          [&stack](float value) { stack.setTemperature(value); });
 
-    return runtime::runModule(stack, *args, menu, activeArea);
+    return runtime::runModule(stack, *args, menu, electrodeArea);
 }

@@ -2,12 +2,10 @@
 #include <atomic>
 #include <chrono>
 #include <functional>
-#include <string>
 #include <vector>
 
 namespace scheduler {
     struct Task {
-        std::string name;
         std::chrono::milliseconds interval;
         std::function<void()> callback;
         std::chrono::steady_clock::time_point lastRun;
@@ -27,7 +25,7 @@ namespace scheduler {
     public:
         Scheduler();
 
-        void addTask(const std::string &name, int intervalMs, std::function<void()> callback);
+        void addTask(int intervalMs, std::function<void()> callback);
 
         /**
          * @brief Runs the tasks; returns once the process receives a stop signal.

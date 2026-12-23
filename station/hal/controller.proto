@@ -3,11 +3,12 @@ package interface.controller;
 
 message HandshakeMsg{
   enum Handshake{
-    Hello = 0;
-    ACK = 1; //acknowledge
+    Unknown = 0; //what a data message or a clock parses to
+    Hello = 1;
+    ACK = 2; //acknowledge
   }
   Handshake type = 1;
-  //Only for stacks
+  //Only for stacks: electrode area summed over all cells, cm2
   float cellActiveArea = 2;
 }
 
@@ -23,15 +24,6 @@ message DataTypesIn{
     HydrogenDataIn hydrogen = 5;
   }
 };
-message DataTypesOut{
-  oneof types {
-    StackDataOut stack = 1;
-    WaterTankDataOut water = 2;
-    CoolerDataOut cooler = 3;
-    OxygenDataOut oxygen = 4;
-    HydrogenDataOut hydrogen = 5;
-  }
-};
 //Stack
 //Difference cellDencity, flow, valve -> pressureDif
 //Flow, dencity do not have access to other value , but valve doesn't need
@@ -41,6 +33,7 @@ message StackDataIn {
 }
 message StackDataOut {
   float coolantTemperature = 4;
+  float coolantFlow = 5; //share of one stack, L/min
 }
 
 message WaterTankDataIn {

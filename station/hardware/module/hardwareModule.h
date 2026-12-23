@@ -52,7 +52,5 @@ namespace base {
         // The queues keep pointers back to this object, so it must stay where it was built
         HardwareModule(const HardwareModule &) = delete;
         HardwareModule &operator=(const HardwareModule &) = delete;
-
-        const Config &getConfig() const { return *config; }
     };
 }

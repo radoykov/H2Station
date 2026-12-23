@@ -17,7 +17,7 @@ namespace hardware {
                                                interface::controller::CoolerDataOut> {
     private:
         float temperature; // deg C
-        float flow = 0.0f; // L/s
+        float flow = 0.0f; // L/min
         float stackTemperature; // deg C, average reported by the controller
 
         interface::telemetry::Cooler makeTelemetry() const override;
