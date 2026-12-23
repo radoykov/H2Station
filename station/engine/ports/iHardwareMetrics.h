@@ -5,11 +5,11 @@ namespace ports {
     /**
      * @brief Read-only port for live sensor data.
      */
-    class IMetrics {
+    class IHardwareMetrics {
     public:
-        virtual ~IMetrics() = default;
+        virtual ~IHardwareMetrics() = default;
 
-        //Gets coresponding structure
+        /** @brief Next (moduleId, telemetry) pair; the id is empty when nothing is queued. */
         virtual std::pair<std::string, interface::telemetry::TelemetryEnvelope> get() = 0;
     };
 }
