@@ -2,12 +2,9 @@
 #include <memory>
 #include "classes/base/base.h"
 #include "config/hydConfig.h"
-#include "store/metrics_store.h"
 
 namespace software {
     class H2 : public Base<softwareConfig::H2Struct, store::IHydrogenStore> {
-    private:
-
     public:
         H2() = default;
 
@@ -33,11 +30,24 @@ namespace software {
 
         float getValvePos() const;
 
+        float getFillFraction() const;
+
+        double getPressureMarginBar() const;
+
         // Safety checks
         bool isOuterPressureSafe() const;
 
         bool isInnerPressureSafe() const;
 
         bool isTemperatureSafe() const;
+
+        // IModule
+        ModuleType type() const override;
+
+        ModuleDescriptor describe() const override;
+
+        bool setParameter(Param p, double value) override;
+
+        void safeStop() override;
     };
 }

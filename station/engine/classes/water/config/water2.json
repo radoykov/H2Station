@@ -1,11 +1,13 @@
 {
   "name": "tank 2",
-  "mqId": "water_hw_02",
+  "mqId": "water_hw_02_1",
   "min_temperature": 5.0,
   "ideal_temperature_min": 15.0,
   "ideal_temperature_max": 25.0,
   "max_temperature": 40.0,
   "min_level": 2.0,
   "min_pressure": -10,
-  "max_pressure": 10
+  "max_pressure": 10,
+  "min_flow": 0.0,
+  "max_flow": 60.0
 }

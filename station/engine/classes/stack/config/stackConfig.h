@@ -14,6 +14,7 @@ namespace softwareConfig {
         float max_current_density;
         float min_voltage;
         float max_voltage;
+        int cell_count; // series cells; reported voltage is the stack total
     };
 
     struct StackData {
@@ -24,7 +25,7 @@ namespace softwareConfig {
     };
 
 
-    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(softwareConfig::StackStruct, name, min_temperature, max_temperature,
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(softwareConfig::StackStruct, name, mqId, min_temperature, max_temperature,
                                        min_operating_temperature, max_operating_temperature, min_current_density, max_current_density,
-                                       min_voltage, max_voltage);
+                                       min_voltage, max_voltage, cell_count);
 }

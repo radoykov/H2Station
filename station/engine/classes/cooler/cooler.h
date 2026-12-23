@@ -1,6 +1,6 @@
 #pragma once
 #include <memory>
-#include "./classes/base/base.h"
+#include "classes/base/base.h"
 #include "config/coolerConfig.h"
 
 namespace software {
@@ -22,7 +22,20 @@ namespace software {
 
         float getFlow() const;
 
+        float getThermalHeadroom() const;
+
+        float getThermalLoad() const;
+
         // Safety check
         bool isTemperatureSafe() const;
+
+        // IModule
+        ModuleType type() const override;
+
+        ModuleDescriptor describe() const override;
+
+        bool setParameter(Param p, double value) override;
+
+        void safeStop() override;
     };
 }

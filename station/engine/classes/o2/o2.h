@@ -30,11 +30,25 @@ namespace software {
 
         float getValvePos() const;
 
+        // Derived values (for dashboards / decision logic)
+        float getFillFraction() const;
+
+        double getPressureMarginBar() const;
+
         // Safety checks
         bool isOuterPressureSafe() const;
 
         bool isInnerPressureSafe() const;
 
         bool isTemperatureSafe() const;
+
+        // IModule
+        ModuleType type() const override;
+
+        ModuleDescriptor describe() const override;
+
+        bool setParameter(Param p, double value) override;
+
+        void safeStop() override;
     };
 }

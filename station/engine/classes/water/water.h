@@ -26,6 +26,16 @@ namespace software {
 
         float getPressure() const;
 
+        // Derived values (for dashboards / decision logic)
+        float getFlowUtilization() const;
+
+        float getLevelMargin() const;
+
+        // Config limits (read-only, for decision logic)
+        float getMinFlow() const;
+
+        float getMaxFlow() const;
+
         // Safety checks
         bool isLevelSafe() const;
 
@@ -34,5 +44,14 @@ namespace software {
         bool isPressureSafe() const;
 
         bool isTemperatureIdeal() const;
+
+        // IModule
+        ModuleType type() const override;
+
+        ModuleDescriptor describe() const override;
+
+        bool setParameter(Param p, double value) override;
+
+        void safeStop() override;
     };
 }

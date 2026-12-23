@@ -26,6 +26,22 @@ namespace software {
 
         float getVoltage() const;
 
+        // Derived values (for dashboards / decision logic)
+        float getPowerKw() const;
+
+        float getHydrogenRateKgPerHour() const;
+
+        float getEfficiency() const;
+
+        float getLoadFactor() const;
+
+        // Config limits (read-only, for decision logic)
+        float getMinCurrentDensity() const;
+
+        float getMaxCurrentDensity() const;
+
+        float getMaxOperatingTemperature() const;
+
         // Safety checks
         bool isTemperatureSafe() const;
 
@@ -34,5 +50,14 @@ namespace software {
         bool isCurrentDensitySafe() const;
 
         bool isVoltageSafe() const;
+
+        // IModule
+        ModuleType type() const override;
+
+        ModuleDescriptor describe() const override;
+
+        bool setParameter(Param p, double value) override;
+
+        void safeStop() override;
     };
 }

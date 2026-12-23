@@ -1,6 +1,6 @@
 {
   "name": "cooler 2",
-  "mqId": "cooler_hw_02",
+  "mqId": "cooler_hw_02_1",
   "min_temperature": 20,
   "max_temperature": 90
 }

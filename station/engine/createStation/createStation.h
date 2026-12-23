@@ -1,24 +1,11 @@
 #pragma once
 #include <memory>
-#include <vector>
-#include "../classes/station/station.h"
-#include "../store/metrics_store.h"
+#include "classes/station/station.h"
+#include "store/store.h"
 
 /**
- * @brief Factory — builds a fully wired Station from station.json.
- * @param store  Shared store — injected into every device class.
- *               The store already owns both communications internally.
- * @return Fully populated Station ready for EngineCore.
+ * @brief Builds the station from the per-type config folders (PATH_*_CONFIG),
+ *        one module per JSON file. Every config is validated before use.
+ * @param store Shared store handed to every module.
  */
 std::unique_ptr<software::Station> createStation(const std::shared_ptr<store::Store> &store);
-
-/**
- * @brief Internal helper — reads config, instantiates one device vector.
- *
- * @tparam T softwareConfig struct
- * @tparam U software class
- * @param dirPath     Path to station.json
- * @param store    Injected store
- */
-template<typename T, typename U>
-std::vector<std::unique_ptr<U>> buildDevices(const char *dirPath, std::shared_ptr<store::Store> store);

@@ -1,16 +1,22 @@
 #pragma once
 #include <memory>
 #include <string>
-#include "../../store/metrics_store.h"
+#include "iModule.h"
+#include "store/moduleStores.h"
 
 namespace software {
     /**
      * @brief Base class for all engine-side software representations.
-     * @tparam T  Config struc
+     *
+     * Implements the IModule identity (getId/getName) once for every module;
+     * concrete modules supply the type-specific half (type/describe/
+     * setParameter/safeStop).
+     *
+     * @tparam T Config struct
      * @tparam U Store interface
      */
     template<typename T, typename U>
-    class Base {
+    class Base : public IModule {
     protected:
         std::unique_ptr<T> props;
         std::shared_ptr<U> store;
@@ -22,8 +28,15 @@ namespace software {
             : props(std::move(cfg)), store(std::move(st)) {
         }
 
-        virtual ~Base() = default;
+        ~Base() override = default;
 
-        const std::string &getId() const { return props->mqId; }
+        const std::string &getId() const override { return props->mqId; }
+
+        std::string getName() const override { return props->name; }
+
+    protected:
+        /** @brief The module's full config (every limit) as JSON, straight from
+         *         the config struct's NLOHMANN_DEFINE_TYPE — no duplicated list. */
+        nlohmann::json configJson() const { return nlohmann::json(*props); }
     };
 }
