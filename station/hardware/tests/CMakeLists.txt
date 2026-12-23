@@ -14,12 +14,14 @@ add_executable(HardwareTests
     cellTests.cpp
     coolerTests.cpp
     stackTests.cpp
+    controllerTests.cpp
     ../core/cell.cpp
     ../core/stack.cpp
     ../cooler/cooler.cpp
+    ../controller/controller.cpp
 )
 
-target_link_libraries(HardwareTests PRIVATE GTest::gtest_main GasTank)
+target_link_libraries(HardwareTests PRIVATE GTest::gtest_main GasTank MessageQueues)
 
 include(GoogleTest)
 gtest_discover_tests(HardwareTests)

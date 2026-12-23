@@ -79,22 +79,28 @@ void controller::Controller::sendClock() {
 void controller::Controller::handshakes() {
     zmq::pollitem_t items[] = {{socket, 0, ZMQ_POLLIN, 0}};
     zmq::message_t identity, payload;
-    const auto timeout = std::chrono::milliseconds(static_cast<int>(pollMsgsTime));
 
-    while (zmq::poll(items, 1, timeout) > 0 && (items[0].revents & ZMQ_POLLIN)) {
+    while (zmq::poll(items, 1, handshakeTimeout()) > 0 && (items[0].revents & ZMQ_POLLIN)) {
         if (!socket.recv(identity) || !socket.recv(payload)) continue;
-
-        interface::controller::HandshakeMsg hello;
-        if (!hello.ParseFromArray(payload.data(), static_cast<int>(payload.size()))) continue;
-        if (hello.type() != interface::controller::HandshakeMsg::Hello) continue;
-
-        const std::string id = identity.to_string();
-        if (!registerModule(id, hello.cellactivearea())) continue;
-
-        interface::controller::HandshakeMsg ack;
-        ack.set_type(interface::controller::HandshakeMsg::ACK);
-        sendTo(id, ack);
+        answerHello(identity.to_string(), payload);
     }
+}
+
+std::chrono::milliseconds controller::Controller::handshakeTimeout() const {
+    // While every module answers, only take what is already queued: waiting here would hold back the tick
+    const bool allAnswering = !modules.empty() && missedCount == 0;
+    return std::chrono::milliseconds(allAnswering ? 0 : static_cast<int>(pollMsgsTime));
+}
+
+void controller::Controller::answerHello(const std::string &id, const zmq::message_t &payload) {
+    interface::controller::HandshakeMsg hello;
+    if (!hello.ParseFromArray(payload.data(), static_cast<int>(payload.size()))) return;
+    if (hello.type() != interface::controller::HandshakeMsg::Hello) return;
+    if (!registerModule(id, hello.cellactivearea())) return;
+
+    interface::controller::HandshakeMsg ack;
+    ack.set_type(interface::controller::HandshakeMsg::ACK);
+    sendTo(id, ack);
 }
 
 bool controller::Controller::registerModule(const std::string &id, float cellActiveArea) {
@@ -124,7 +130,12 @@ void controller::Controller::recvMessages(std::size_t expected) {
         if (zmq::poll(items, 1, remaining) <= 0 || !(items[0].revents & ZMQ_POLLIN)) continue;
         if (!socket.recv(identity) || !socket.recv(payload)) continue;
 
-        storeMessage(identity.to_string(), payload);
+        const std::string id = identity.to_string();
+        if (findModule(id)) {
+            storeMessage(id, payload);
+        } else {
+            answerHello(id, payload); // a module that connected mid-tick; it is clocked from the next one
+        }
     }
 }
 

@@ -1,4 +1,5 @@
 #pragma once
+#include <chrono>
 #include <memory>
 #include <string>
 #include <utility>
@@ -42,6 +43,10 @@ namespace controller {
         float pollMsgsTime;
 
         void handshakes();
+
+        std::chrono::milliseconds handshakeTimeout() const;
+
+        void answerHello(const std::string &id, const zmq::message_t &payload);
 
         bool registerModule(const std::string &id, float cellActiveArea);
 
