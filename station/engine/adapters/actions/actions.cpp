@@ -1,8 +1,13 @@
 #include "actions.h"
+#include <chrono>
+
+namespace {
+    // Modules look for commands every 50 ms
+    constexpr std::chrono::milliseconds kAckTimeout{300};
+}
 
 adapters::Actions::Actions() : ctx(1), socket(ctx, zmq::socket_type::router), errorACK(false) {
     connectionOrBindTime = 500;
-    pollMsgsTime = 400;
 }
 
 adapters::Actions::~Actions() {
@@ -13,19 +18,21 @@ adapters::Actions::~Actions() {
 
 void adapters::Actions::initCommunication(const std::string &port) {
     socket.bind("tcp://127.0.0.1:" + port);
-    //Wait for connection
+    // Give the hardware processes time to connect before the first send.
     std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<int>(connectionOrBindTime)));
 }
 
 void adapters::Actions::sendData(const std::string &mqId, interface::commands::CommandEnvelope cmd) {
     if (!this->socket) return;
 
-    // serialize only the inner message based on what's set
+    // The hardware side expects the bare module message, not the envelope.
     std::string payload;
     switch (cmd.payload_case()) {
         case interface::commands::CommandEnvelope::kStack: payload = cmd.stack().SerializeAsString();
             break;
         case interface::commands::CommandEnvelope::kWater: payload = cmd.water().SerializeAsString();
+            break;
+        case interface::commands::CommandEnvelope::kCooler: payload = cmd.cooler().SerializeAsString();
             break;
         case interface::commands::CommandEnvelope::kHydrogen: payload = cmd.hydrogen().SerializeAsString();
             break;
@@ -34,43 +41,27 @@ void adapters::Actions::sendData(const std::string &mqId, interface::commands::C
         default: return;
     }
 
+    std::lock_guard<std::mutex> lock(sockMtx);
     socket.send(zmq::buffer(mqId), zmq::send_flags::sndmore);
     socket.send(zmq::buffer(payload), zmq::send_flags::none);
 
-    //Recv ACK
-    int times = 0;
-    bool recv = false;
-    while (times < 3 && !recv) {
+    const auto deadline = std::chrono::steady_clock::now() + kAckTimeout;
+    bool acknowledged = false;
+    while (!acknowledged) {
+        const auto remaining = std::chrono::duration_cast<std::chrono::milliseconds>(
+            deadline - std::chrono::steady_clock::now());
         zmq::pollitem_t items[] = {{socket, 0, ZMQ_POLLIN, 0}};
-        if (zmq::poll(items, 1, std::chrono::milliseconds(static_cast<int>(pollMsgsTime))) > 0
-            && (items[0].revents & ZMQ_POLLIN)) {
-            zmq::message_t id, msg;
-            (void) socket.recv(id, zmq::recv_flags::none);
-            (void) socket.recv(msg, zmq::recv_flags::none);
+        if (remaining.count() <= 0 || zmq::poll(items, 1, remaining) <= 0) break;
 
-            interface::commands::ModuleACK ackRecv;
-            if (ackRecv.ParseFromArray(msg.data(), msg.size())) {
-                recv = true;
-            }
-        }
-        times++;
+        zmq::message_t id, msg;
+        (void) socket.recv(id, zmq::recv_flags::none);
+        (void) socket.recv(msg, zmq::recv_flags::none);
+        // A late ACK of another module must not confirm this command
+        acknowledged = id.to_string_view() == mqId;
     }
-    if (!recv) errorACK = true;
+    errorACK = !acknowledged; // reflect this send; don't latch a transient miss forever
 }
 
-//Send data callback
 bool adapters::Actions::getErrorACKFlag() const {
     return errorACK;
-}
-
-std::string adapters::Actions::getEmergencyMsg() {
-    zmq::message_t id, payload;
-
-    if (!socket.recv(id, zmq::recv_flags::dontwait)) return "";
-    (void) socket.recv(payload, zmq::recv_flags::none);
-
-    interface::commands::HardwareMsg msg;
-    if (!msg.ParseFromArray(payload.data(), payload.size())) return "";
-
-    return msg.errormsg();
 }

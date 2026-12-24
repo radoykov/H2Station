@@ -12,7 +12,7 @@ adapters::Metrics::~Metrics() { stop(); }
 void adapters::Metrics::initCommunication(const std::string &port) {
     socket.set(zmq::sockopt::subscribe, "");
     socket.bind("tcp://127.0.0.1:" + port);
-    //Wait for connection
+    // Give the hardware processes time to connect before the first read.
     std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<int>(connectionOrBindTime)));
 }
 
