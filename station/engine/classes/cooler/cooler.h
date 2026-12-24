@@ -6,8 +6,6 @@
 namespace software {
     class Cooler : public Base<softwareConfig::CoolerStruct, store::ICoolerStore> {
     public:
-        Cooler() = default;
-
         ~Cooler() override = default;
 
         Cooler(std::unique_ptr<softwareConfig::CoolerStruct> cfg, std::shared_ptr<store::ICoolerStore> st);

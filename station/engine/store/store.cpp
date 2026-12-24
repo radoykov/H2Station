@@ -1,6 +1,6 @@
 #include "store.h"
 
-store::Store::Store(std::unique_ptr<ports::IMetrics> metrics, std::unique_ptr<ports::IAction> actions)
+store::Store::Store(std::unique_ptr<ports::IHardwareMetrics> metrics, std::unique_ptr<ports::IHardwareActions> actions)
     : telemetry(std::move(metrics)), commands(std::move(actions)) {
 }
 
@@ -10,6 +10,10 @@ void store::Store::run() {
 
 void store::Store::stop() {
     telemetry.stop();
+}
+
+store::ModuleLink store::Store::getLink(const std::string &moduleId) const {
+    return telemetry.getLink(moduleId);
 }
 
 softwareConfig::CoolerData store::Store::getCooler(const std::string &moduleId) const {
@@ -52,16 +56,16 @@ void store::Store::setOxygenValve(const std::string &moduleId, float pos) {
     commands.setOxygenValve(moduleId, pos);
 }
 
-void store::Store::startHydrogenRefuel(const std::string &moduleId) {
-    commands.startHydrogenRefuel(moduleId);
+void store::Store::startHydrogenRefuel(const std::string &moduleId, float flow) {
+    commands.startHydrogenRefuel(moduleId, flow);
 }
 
 void store::Store::stopHydrogenRefuel(const std::string &moduleId) {
     commands.stopHydrogenRefuel(moduleId);
 }
 
-void store::Store::startOxygenRefuel(const std::string &moduleId) {
-    commands.startOxygenRefuel(moduleId);
+void store::Store::startOxygenRefuel(const std::string &moduleId, float flow) {
+    commands.startOxygenRefuel(moduleId, flow);
 }
 
 void store::Store::stopOxygenRefuel(const std::string &moduleId) {

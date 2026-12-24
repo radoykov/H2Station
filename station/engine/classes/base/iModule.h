@@ -46,6 +46,12 @@ namespace software {
         virtual const std::string &getId() const = 0;
         virtual std::string getName() const = 0;
 
+        /** @brief Its hardware is sending telemetry right now. */
+        virtual bool isOnline() const = 0;
+
+        /** @brief Its hardware was online and went silent. */
+        virtual bool isLost() const = 0;
+
         /** @brief Config limits + a live gauge snapshot for the inventory feed. */
         virtual ModuleDescriptor describe() const = 0;
 

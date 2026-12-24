@@ -48,11 +48,6 @@ bool software::Water::isPressureSafe() const {
     return p >= props->min_pressure && p <= props->max_pressure;
 }
 
-bool software::Water::isTemperatureIdeal() const {
-    float t = getTemperature();
-    return t >= props->ideal_temperature_min && t <= props->ideal_temperature_max;
-}
-
 software::ModuleType software::Water::type() const { return ModuleType::Water; }
 
 software::ModuleDescriptor software::Water::describe() const {

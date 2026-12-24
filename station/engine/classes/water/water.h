@@ -6,8 +6,6 @@
 namespace software {
     class Water : public Base<softwareConfig::WaterStruct, store::IWaterTankStore> {
     public:
-        Water() = default;
-
         ~Water() override = default;
 
         Water(std::unique_ptr<softwareConfig::WaterStruct> cfg, std::shared_ptr<store::IWaterTankStore> st);
@@ -43,7 +41,6 @@ namespace software {
 
         bool isPressureSafe() const;
 
-        bool isTemperatureIdeal() const;
 
         // IModule
         ModuleType type() const override;

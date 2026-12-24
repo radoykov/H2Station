@@ -6,8 +6,6 @@
 namespace software {
     class Stack : public Base<softwareConfig::StackStruct, store::IStackStore> {
     public:
-        Stack() = default;
-
         ~Stack() override = default;
 
         Stack(std::unique_ptr<softwareConfig::StackStruct> cfg, std::shared_ptr<store::IStackStore> st);
@@ -40,12 +38,13 @@ namespace software {
 
         float getMaxCurrentDensity() const;
 
+        float getMinOperatingTemperature() const;
+
         float getMaxOperatingTemperature() const;
 
         // Safety checks
         bool isTemperatureSafe() const;
 
-        bool isTemperatureIdeal() const;
 
         bool isCurrentDensitySafe() const;
 

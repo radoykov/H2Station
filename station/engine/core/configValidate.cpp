@@ -50,10 +50,8 @@ void validate(const softwareConfig::CoolerStruct &c) {
 
 void validate(const softwareConfig::H2Struct &c) {
     const auto &n = c.name;
-    require(c.min_outer_pressure >= 0.0f, n, "min_outer_pressure < 0");
-    require(c.max_outer_pressure > c.min_outer_pressure, n, "max_outer_pressure <= min_outer_pressure");
-    require(c.min_inner_pressure >= 0.0f, n, "min_inner_pressure < 0");
-    require(c.max_inner_pressure > c.min_inner_pressure, n, "max_inner_pressure <= min_inner_pressure");
+    require(c.max_outer_pressure > 0.0f, n, "max_outer_pressure <= 0");
+    require(c.max_inner_pressure > 0.0f, n, "max_inner_pressure <= 0");
     require(c.min_temperature > -274.0f, n, "min_temperature below absolute zero");
     require(c.max_temperature > c.min_temperature, n, "max_temperature <= min_temperature");
     require(c.min_valve_pos >= 0.0f, n, "min_valve_pos < 0");
@@ -63,10 +61,8 @@ void validate(const softwareConfig::H2Struct &c) {
 
 void validate(const softwareConfig::O2Struct &c) {
     const auto &n = c.name;
-    require(c.min_outer_pressure >= 0.0f, n, "min_outer_pressure < 0");
-    require(c.max_outer_pressure > c.min_outer_pressure, n, "max_outer_pressure <= min_outer_pressure");
-    require(c.min_inner_pressure >= 0.0f, n, "min_inner_pressure < 0");
-    require(c.max_inner_pressure > c.min_inner_pressure, n, "max_inner_pressure <= min_inner_pressure");
+    require(c.max_outer_pressure > 0.0f, n, "max_outer_pressure <= 0");
+    require(c.max_inner_pressure > 0.0f, n, "max_inner_pressure <= 0");
     require(c.min_temperature > -274.0f, n, "min_temperature below absolute zero");
     require(c.max_temperature > c.min_temperature, n, "max_temperature <= min_temperature");
     require(c.min_valve_pos >= 0.0f, n, "min_valve_pos < 0");

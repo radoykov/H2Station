@@ -1,12 +1,11 @@
 #include "commandDispatch.h"
 #include "commands.pb.h"
 
-store::CommandDispatch::CommandDispatch(std::unique_ptr<ports::IAction> actions)
+store::CommandDispatch::CommandDispatch(std::unique_ptr<ports::IHardwareActions> actions)
     : actionsComn(std::move(actions)) {
 }
 
 void store::CommandDispatch::setCoolerFlow(const std::string &moduleId, float flow) {
-    std::lock_guard lock(commandMtx);
     interface::commands::CommandEnvelope env;
     auto *c = env.mutable_cooler();
     c->set_command(interface::commands::Cooler::SetFluidFlow);
@@ -15,7 +14,6 @@ void store::CommandDispatch::setCoolerFlow(const std::string &moduleId, float fl
 }
 
 void store::CommandDispatch::setWaterTankFlow(const std::string &moduleId, float flow) {
-    std::lock_guard lock(commandMtx);
     interface::commands::CommandEnvelope env;
     auto *w = env.mutable_water();
     w->set_command(interface::commands::WaterTank::SetWaterFlow);
@@ -24,7 +22,6 @@ void store::CommandDispatch::setWaterTankFlow(const std::string &moduleId, float
 }
 
 void store::CommandDispatch::setStackCurrentDensity(const std::string &moduleId, float density) {
-    std::lock_guard lock(commandMtx);
     interface::commands::CommandEnvelope env;
     auto *s = env.mutable_stack();
     s->set_command(interface::commands::Stack::SetCurrentDensity);
@@ -33,7 +30,6 @@ void store::CommandDispatch::setStackCurrentDensity(const std::string &moduleId,
 }
 
 void store::CommandDispatch::setHydrogenValve(const std::string &moduleId, float pos) {
-    std::lock_guard lock(commandMtx);
     interface::commands::CommandEnvelope env;
     auto *h = env.mutable_hydrogen();
     h->set_command(interface::commands::Hydrogen::SetValve);
@@ -41,22 +37,21 @@ void store::CommandDispatch::setHydrogenValve(const std::string &moduleId, float
     actionsComn->sendData(moduleId, std::move(env));
 }
 
-void store::CommandDispatch::startHydrogenRefuel(const std::string &moduleId) {
-    std::lock_guard lock(commandMtx);
+void store::CommandDispatch::startHydrogenRefuel(const std::string &moduleId, float flow) {
     interface::commands::CommandEnvelope env;
-    env.mutable_hydrogen()->set_command(interface::commands::Hydrogen::StartRefueling);
+    auto *h = env.mutable_hydrogen();
+    h->set_command(interface::commands::Hydrogen::StartRefueling);
+    h->set_value(flow);
     actionsComn->sendData(moduleId, std::move(env));
 }
 
 void store::CommandDispatch::stopHydrogenRefuel(const std::string &moduleId) {
-    std::lock_guard lock(commandMtx);
     interface::commands::CommandEnvelope env;
     env.mutable_hydrogen()->set_command(interface::commands::Hydrogen::StopRefueling);
     actionsComn->sendData(moduleId, std::move(env));
 }
 
 void store::CommandDispatch::setOxygenValve(const std::string &moduleId, float pos) {
-    std::lock_guard lock(commandMtx);
     interface::commands::CommandEnvelope env;
     auto *o = env.mutable_oxygen();
     o->set_command(interface::commands::Oxygen::SetValve);
@@ -64,15 +59,15 @@ void store::CommandDispatch::setOxygenValve(const std::string &moduleId, float p
     actionsComn->sendData(moduleId, std::move(env));
 }
 
-void store::CommandDispatch::startOxygenRefuel(const std::string &moduleId) {
-    std::lock_guard lock(commandMtx);
+void store::CommandDispatch::startOxygenRefuel(const std::string &moduleId, float flow) {
     interface::commands::CommandEnvelope env;
-    env.mutable_oxygen()->set_command(interface::commands::Oxygen::StartRefueling);
+    auto *o = env.mutable_oxygen();
+    o->set_command(interface::commands::Oxygen::StartRefueling);
+    o->set_value(flow);
     actionsComn->sendData(moduleId, std::move(env));
 }
 
 void store::CommandDispatch::stopOxygenRefuel(const std::string &moduleId) {
-    std::lock_guard lock(commandMtx);
     interface::commands::CommandEnvelope env;
     env.mutable_oxygen()->set_command(interface::commands::Oxygen::StopRefueling);
     actionsComn->sendData(moduleId, std::move(env));

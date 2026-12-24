@@ -1,9 +1,7 @@
 {
   "name": "H2 tank 2",
   "mqId": "h2_hw_02_1",
-  "min_outer_pressure": 200,
   "max_outer_pressure": 700,
-  "min_inner_pressure": 350,
   "max_inner_pressure": 700,
   "min_temperature": 10,
   "max_temperature": 55,

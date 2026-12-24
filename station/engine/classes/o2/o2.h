@@ -6,14 +6,12 @@
 namespace software {
     class O2 : public Base<softwareConfig::O2Struct, store::IOxygenStore> {
     public:
-        O2() = default;
-
         ~O2() override = default;
 
         O2(std::unique_ptr<softwareConfig::O2Struct> cfg, std::shared_ptr<store::IOxygenStore> st);
 
         // Commands
-        bool startRefueling();
+        bool startRefueling(float flow);
 
         bool stopRefueling();
 

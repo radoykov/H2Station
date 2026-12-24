@@ -3,7 +3,7 @@
 #include <vector>
 #include <string>
 #include <shared_mutex>
-#include <unordered_map>
+#include <map>
 #include "nlohmann/json.hpp"
 #include "classes/base/iModule.h"
 #include "classes/stack/stack.h"
@@ -44,8 +44,9 @@ namespace software {
         // runtime (addFromConfig) with the same hardware-facing connection.
         std::shared_ptr<store::Store> store;
 
-        // Non-owning id -> module index, rebuilt whenever the set changes.
-        std::unordered_map<std::string, IModule *> index;
+        // Non-owning id -> module index, rebuilt whenever the set changes. Ordered,
+        // so the inventory lists the modules the same way every time.
+        std::map<std::string, IModule *> index;
 
         mutable std::shared_mutex mtx;
 

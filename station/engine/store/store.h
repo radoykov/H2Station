@@ -20,15 +20,15 @@ namespace store {
         CommandDispatch commands;
 
     public:
-        Store() = default;
-
-        explicit Store(std::unique_ptr<ports::IMetrics> metrics, std::unique_ptr<ports::IAction> actions);
+        explicit Store(std::unique_ptr<ports::IHardwareMetrics> metrics, std::unique_ptr<ports::IHardwareActions> actions);
 
         ~Store() override = default;
 
         void run();
 
         void stop();
+
+        ModuleLink getLink(const std::string &moduleId) const override;
 
         softwareConfig::CoolerData getCooler(const std::string &moduleId) const override;
 
@@ -50,11 +50,11 @@ namespace store {
 
         void setOxygenValve(const std::string &moduleId, float pos) override;
 
-        void startHydrogenRefuel(const std::string &moduleId) override;
+        void startHydrogenRefuel(const std::string &moduleId, float flow) override;
 
         void stopHydrogenRefuel(const std::string &moduleId) override;
 
-        void startOxygenRefuel(const std::string &moduleId) override;
+        void startOxygenRefuel(const std::string &moduleId, float flow) override;
 
         void stopOxygenRefuel(const std::string &moduleId) override;
     };

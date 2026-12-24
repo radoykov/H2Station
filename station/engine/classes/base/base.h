@@ -22,8 +22,6 @@ namespace software {
         std::shared_ptr<U> store;
 
     public:
-        Base() = default;
-
         Base(std::unique_ptr<T> cfg, std::shared_ptr<U> st)
             : props(std::move(cfg)), store(std::move(st)) {
         }
@@ -33,6 +31,10 @@ namespace software {
         const std::string &getId() const override { return props->mqId; }
 
         std::string getName() const override { return props->name; }
+
+        bool isOnline() const override { return store->getLink(getId()) == store::ModuleLink::Online; }
+
+        bool isLost() const override { return store->getLink(getId()) == store::ModuleLink::Lost; }
 
     protected:
         /** @brief The module's full config (every limit) as JSON, straight from

@@ -2,15 +2,17 @@
 #include <string>
 #include <unordered_map>
 #include <atomic>
+#include <chrono>
 #include <memory>
 #include <shared_mutex>
 #include "filter.h"
+#include "moduleStores.h"
 #include "classes/o2/config/oxyConfig.h"
 #include "classes/h2/config/hydConfig.h"
 #include "classes/cooler/config/coolerConfig.h"
 #include "classes/stack/config/stackConfig.h"
 #include "classes/water/config/waterConfig.h"
-#include "ports/iMetrics.h"
+#include "ports/iHardwareMetrics.h"
 
 namespace store {
     constexpr int aggregationValues = 5;
@@ -23,7 +25,7 @@ namespace store {
      */
     class TelemetryCache {
     private:
-        std::unique_ptr<ports::IMetrics> metricsComn;
+        std::unique_ptr<ports::IHardwareMetrics> metricsComn;
 
         // Keyed by "<moduleId>::<field>".
         template<typename T>
@@ -31,6 +33,8 @@ namespace store {
 
         FieldMap<float> fieldsF;
         FieldMap<double> fieldsD;
+
+        std::unordered_map<std::string, std::chrono::steady_clock::time_point> lastSeen;
 
         mutable std::shared_mutex dataMtx;
 
@@ -47,13 +51,13 @@ namespace store {
         void ingest(const std::string &moduleId, const interface::telemetry::TelemetryEnvelope &env);
 
     public:
-        TelemetryCache() = default;
-
-        explicit TelemetryCache(std::unique_ptr<ports::IMetrics> metrics);
+        explicit TelemetryCache(std::unique_ptr<ports::IHardwareMetrics> metrics);
 
         void run();
 
         void stop();
+
+        ModuleLink getLink(const std::string &moduleId) const;
 
         softwareConfig::CoolerData getCooler(const std::string &moduleId) const;
 

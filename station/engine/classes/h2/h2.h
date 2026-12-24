@@ -6,14 +6,12 @@
 namespace software {
     class H2 : public Base<softwareConfig::H2Struct, store::IHydrogenStore> {
     public:
-        H2() = default;
-
         ~H2() override = default;
 
         H2(std::unique_ptr<softwareConfig::H2Struct> cfg, std::shared_ptr<store::IHydrogenStore> st);
 
         // Commands
-        bool startRefueling();
+        bool startRefueling(float flow);
 
         bool stopRefueling();
 

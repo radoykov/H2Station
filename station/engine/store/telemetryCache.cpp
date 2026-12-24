@@ -4,7 +4,12 @@
 #include <thread>
 #include <chrono>
 
-store::TelemetryCache::TelemetryCache(std::unique_ptr<ports::IMetrics> metrics)
+namespace {
+    // Modules publish every 50 ms, so this much silence means the process is gone
+    constexpr std::chrono::seconds kSilenceLimit{2};
+}
+
+store::TelemetryCache::TelemetryCache(std::unique_ptr<ports::IHardwareMetrics> metrics)
     : metricsComn(std::move(metrics)) {
 }
 
@@ -88,6 +93,7 @@ void store::TelemetryCache::run() {
             }
             std::unique_lock lock(dataMtx);
             ingest(moduleId, env);
+            lastSeen[moduleId] = std::chrono::steady_clock::now();
         } catch (const zmq::error_t &e) {
             if (e.num() == ETERM) break; // context destroyed — clean shutdown
             throw;
@@ -97,6 +103,14 @@ void store::TelemetryCache::run() {
 
 void store::TelemetryCache::stop() {
     running = false;
+}
+
+store::ModuleLink store::TelemetryCache::getLink(const std::string &moduleId) const {
+    std::shared_lock lock(dataMtx);
+    const auto it = lastSeen.find(moduleId);
+    if (it == lastSeen.end()) return ModuleLink::NeverSeen;
+    const auto silence = std::chrono::steady_clock::now() - it->second;
+    return silence <= kSilenceLimit ? ModuleLink::Online : ModuleLink::Lost;
 }
 
 softwareConfig::CoolerData store::TelemetryCache::getCooler(const std::string &moduleId) const {

@@ -27,7 +27,9 @@ std::shared_lock<std::shared_mutex> software::Station::readScope() const {
 void software::Station::reindex() {
     index.clear();
     auto add = [&](auto &vec) {
-        for (const auto &m: vec) index[m->getId()] = m.get();
+        for (const auto &m: vec)
+            if (!index.emplace(m->getId(), m.get()).second)
+                throw std::runtime_error("two modules share the id " + m->getId());
     };
     add(stacks);
     add(tanks);
@@ -140,50 +142,61 @@ std::vector<software::ModuleDescriptor> software::Station::describe() const {
     std::shared_lock lock(mtx);
     std::vector<ModuleDescriptor> out;
     out.reserve(index.size());
-    for (const auto &[id, mod]: index) out.push_back(mod->describe());
+    for (const auto &[id, mod]: index) {
+        out.push_back(mod->describe());
+        out.back().gauges["online"] = mod->isOnline() ? 1.0 : 0.0;
+    }
     return out;
 }
 
 bool software::Station::isSafe() const {
+    // A silent module can't be judged by its last readings. One that never
+    // reported has nothing to judge yet, so its zeros must not count either.
+    for (const auto &[id, mod]: index)
+        if (mod->isLost()) return false;
     for (const auto &s: stacks)
-        if (!s->isTemperatureSafe() || !s->isCurrentDensitySafe() || !s->isVoltageSafe())
+        if (s->isOnline() && (!s->isTemperatureSafe() || !s->isCurrentDensitySafe() || !s->isVoltageSafe()))
             return false;
     for (const auto &w: tanks)
-        if (!w->isLevelSafe() || !w->isTemperatureSafe() || !w->isPressureSafe())
+        if (w->isOnline() && (!w->isLevelSafe() || !w->isTemperatureSafe() || !w->isPressureSafe()))
             return false;
     for (const auto &c: coolers)
-        if (!c->isTemperatureSafe())
+        if (c->isOnline() && (!c->isTemperatureSafe()))
             return false;
     for (const auto &h: h2Tanks)
-        if (!h->isOuterPressureSafe() || !h->isInnerPressureSafe() || !h->isTemperatureSafe())
+        if (h->isOnline() && (!h->isOuterPressureSafe() || !h->isInnerPressureSafe() || !h->isTemperatureSafe()))
             return false;
     for (const auto &o: o2Tanks)
-        if (!o->isOuterPressureSafe() || !o->isInnerPressureSafe() || !o->isTemperatureSafe())
+        if (o->isOnline() && (!o->isOuterPressureSafe() || !o->isInnerPressureSafe() || !o->isTemperatureSafe()))
             return false;
     return true;
 }
 
 float software::Station::totalPowerKw() const {
     float sum = 0.0f;
-    for (const auto &s: stacks) sum += s->getPowerKw();
+    for (const auto &s: stacks) if (s->isOnline()) sum += s->getPowerKw();
     return sum;
 }
 
 float software::Station::totalHydrogenRateKgPerHour() const {
     float sum = 0.0f;
-    for (const auto &s: stacks) sum += s->getHydrogenRateKgPerHour();
+    for (const auto &s: stacks) if (s->isOnline()) sum += s->getHydrogenRateKgPerHour();
     return sum;
 }
 
 float software::Station::averageH2Fill() const {
-    if (h2Tanks.empty()) return 0.0f;
     float sum = 0.0f;
-    for (const auto &t: h2Tanks) sum += t->getFillFraction();
-    return sum / static_cast<float>(h2Tanks.size());
+    int reporting = 0;
+    for (const auto &t: h2Tanks) {
+        if (!t->isOnline()) continue;
+        sum += t->getFillFraction();
+        ++reporting;
+    }
+    return reporting > 0 ? sum / static_cast<float>(reporting) : 0.0f;
 }
 
 float software::Station::maxStackTemperature() const {
     float max = 0.0f;
-    for (const auto &s: stacks) max = std::max(max, s->getTemperature());
+    for (const auto &s: stacks) if (s->isOnline()) max = std::max(max, s->getTemperature());
     return max;
 }

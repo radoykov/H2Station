@@ -5,8 +5,9 @@ software::H2::H2(std::unique_ptr<softwareConfig::H2Struct> cfg, std::shared_ptr<
     : Base(std::move(cfg), std::move(st)) {
 }
 
-bool software::H2::startRefueling() {
-    store->startHydrogenRefuel(getId());
+bool software::H2::startRefueling(float flow) {
+    if (flow <= 0.0f) return false;
+    store->startHydrogenRefuel(getId(), flow);
     return true;
 }
 

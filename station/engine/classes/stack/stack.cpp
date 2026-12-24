@@ -61,16 +61,12 @@ float software::Stack::getLoadFactor() const {
 
 float software::Stack::getMinCurrentDensity() const { return props->min_current_density; }
 float software::Stack::getMaxCurrentDensity() const { return props->max_current_density; }
+float software::Stack::getMinOperatingTemperature() const { return props->min_operating_temperature; }
 float software::Stack::getMaxOperatingTemperature() const { return props->max_operating_temperature; }
 
 bool software::Stack::isTemperatureSafe() const {
     float t = getTemperature();
     return t >= props->min_temperature && t <= props->max_temperature;
-}
-
-bool software::Stack::isTemperatureIdeal() const {
-    float t = getTemperature();
-    return t >= props->min_operating_temperature && t <= props->max_operating_temperature;
 }
 
 // Below min_current_density is idle, not a hazard — only over-max trips.
